@@ -1,8 +1,19 @@
 {
- "counter": 0,
- "last_time": 0,
+ "counter": 1,
+ "last_time": 1797114879.9561262,
  "pending": [],
- "history": [],
- "kcount": {},
+ "history": [
+  {
+   "kind": "cups",
+   "id": "cups-0-20332+cta",
+   "n": 0,
+   "post": "122097695235582818",
+   "video": "1964346827876352",
+   "t": "2026-12-12 22:34"
+  }
+ ],
+ "kcount": {
+  "cups": 1
+ },
  "marathon": 1
 }
