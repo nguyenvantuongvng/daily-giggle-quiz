@@ -523,7 +523,7 @@ def main():
         if kind and kind in (cfg.get('disabled') or []): print('Bảng điều khiển: loạt', kind, 'đang tắt, bỏ qua.'); return
         if q.get('on') and ((q.get('from', 23) <= hr or hr < q.get('to', 5)) if q.get('from', 23) > q.get('to', 5) else (q.get('from', 23) <= hr < q.get('to', 5))):
             print('Bảng điều khiển: đang trong giờ im lặng, bỏ qua.'); return
-    if kind in ('meo', 'odd', 'emoji', 'dungsai', 'quyluat', 'tienganh', 'vuatv'):  # BẢN MỚI: gameshow Mèo Vui + Robot Tây (reel/show.py)
+    if kind in ('meo', 'odd', 'emoji', 'dungsai', 'quyluat', 'tienganh', 'vuatv', 'matht', 'link', 'trivia'):  # BẢN MỚI: gameshow Mèo Vui + Robot Tây (reel/show.py)
         import show
         D = P.get('data') or {}
         if isinstance(D, str): D = json.loads(D or '{}')
