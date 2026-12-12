@@ -514,6 +514,16 @@ def main():
     if not PREVIEW and not FORCE and now - float(st.get('last_time', 0)) < 40 * 60:
         print('Vừa đăng cách đây dưới 40 phút, bỏ qua (dùng force để ép).'); return
     kind = str(P.get('kind') or os.environ.get('IN_KIND') or '').strip().lower()
+    if not kind and os.environ.get('EVENT_NAME') == 'schedule':  # GitHub cron: pick the series of the nearest slot (Vietnam time)
+        import show as _sh
+        _vn = now + 7 * 3600; _day = int(_vn // 86400) - _sh._epoch_day(); _nm = (_vn % 86400) / 60; _best = None
+        for _d in (_day - 1, _day, _day + 1):
+            if _d < 0: continue
+            for _i, (_h, _m) in enumerate(_sh.DAY_TIMES[_d % 7]):
+                _diff = abs((_d - _day) * 1440 + _h * 60 + _m - _nm)
+                if _best is None or _diff < _best[0]: _best = (_diff, _sh.slot_kind(_d, _i))
+        if not _best or _best[0] > 90: print('No slot near now, skipping.'); return
+        kind = _best[1]; print('Scheduled slot ->', kind)
     if not PREVIEW and not FORCE:  # cấu hình từ bảng điều khiển (config.json)
         try:
             cfg = json.load(open(os.path.join(ROOT, 'config.json'), encoding='utf8'))
