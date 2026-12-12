@@ -6,8 +6,8 @@ import make as M
 import show
 
 WORK = M.WORK
-PLAN = ['odd', 'meo', 'emoji', 'quyluat', 'dungsai', 'vuatv', 'tienganh', 'odd', 'meo', 'emoji', 'dungsai', 'vuatv']
-NAMES = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib', 'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather'}
+PLAN = ['odd', 'meo', 'trivia', 'matht', 'emoji', 'link', 'dungsai', 'vuatv', 'tienganh', 'trivia', 'matht', 'link']
+NAMES = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib', 'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time'}
 
 
 def main():
