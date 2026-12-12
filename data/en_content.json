@@ -1,0 +1,3410 @@
+{
+"riddles": [
+{
+"id": "R001",
+"q": "What has hands but can't clap?",
+"a": "A clock",
+"g": "A very shy gorilla?"
+},
+{
+"id": "R002",
+"q": "What has to be broken before you can use it?",
+"a": "An egg",
+"g": "A promise made of glass?"
+},
+{
+"id": "R003",
+"q": "I'm tall when I'm young and short when I'm old. What am I?",
+"a": "A candle",
+"g": "A basketball player?"
+},
+{
+"id": "R004",
+"q": "What gets wetter the more it dries?",
+"a": "A towel",
+"g": "A very thirsty sponge?"
+},
+{
+"id": "R005",
+"q": "What has a neck but no head?",
+"a": "A bottle",
+"g": "A headless giraffe?"
+},
+{
+"id": "R006",
+"q": "What can you catch but not throw?",
+"a": "A cold",
+"g": "A very slow fish?"
+},
+{
+"id": "R007",
+"q": "What has keys but can't open a lock?",
+"a": "A piano",
+"g": "A keychain with no door?"
+},
+{
+"id": "R008",
+"q": "What goes up but never comes down?",
+"a": "Your age",
+"g": "A balloon with no strings?"
+},
+{
+"id": "R009",
+"q": "What has one eye but cannot see?",
+"a": "A needle",
+"g": "A sleepy pirate?"
+},
+{
+"id": "R010",
+"q": "What has a heart that doesn't beat?",
+"a": "An artichoke",
+"g": "A robot in love?"
+},
+{
+"id": "R011",
+"q": "What runs but never walks?",
+"a": "Water",
+"g": "A very lazy marathon runner?"
+},
+{
+"id": "R012",
+"q": "What has many teeth but never bites?",
+"a": "A comb",
+"g": "A friendly shark?"
+},
+{
+"id": "R013",
+"q": "What can travel around the world while staying in a corner?",
+"a": "A stamp",
+"g": "A lost postman?"
+},
+{
+"id": "R014",
+"q": "What has words but never speaks?",
+"a": "A book",
+"g": "A parrot on mute?"
+},
+{
+"id": "R015",
+"q": "The more you take, the more you leave behind. What are they?",
+"a": "Footsteps",
+"g": "Cookies at a party?"
+},
+{
+"id": "R016",
+"q": "What building has the most stories?",
+"a": "A library",
+"g": "A skyscraper full of gossip?"
+},
+{
+"id": "R017",
+"q": "What can fill a room but takes up no space?",
+"a": "Light",
+"g": "Invisible elephants?"
+},
+{
+"id": "R018",
+"q": "What is always in front of you but can't be seen?",
+"a": "The future",
+"g": "A very clean window?"
+},
+{
+"id": "R019",
+"q": "What has a thumb and four fingers but isn't alive?",
+"a": "A glove",
+"g": "A robot hand that quit?"
+},
+{
+"id": "R020",
+"q": "What comes once in a minute, twice in a moment, but never in a thousand years?",
+"a": "The letter M",
+"g": "A very punctual ghost?"
+},
+{
+"id": "R021",
+"q": "What is full of holes but still holds water?",
+"a": "A sponge",
+"g": "A leaky submarine?"
+},
+{
+"id": "R022",
+"q": "What can you break without touching it?",
+"a": "A promise",
+"g": "A very loud sound?"
+},
+{
+"id": "R023",
+"q": "What has four legs in the morning, two at noon, and three in the evening?",
+"a": "A human being",
+"g": "A confused table?"
+},
+{
+"id": "R024",
+"q": "What begins with T, ends with T, and has T in it?",
+"a": "A teapot",
+"g": "A tiny tiger tent?"
+},
+{
+"id": "R025",
+"q": "What kind of room has no doors or windows?",
+"a": "A mushroom",
+"g": "A very secret bathroom?"
+},
+{
+"id": "R026",
+"q": "What gets bigger the more you take away from it?",
+"a": "A hole",
+"g": "A pizza that's shy?"
+},
+{
+"id": "R027",
+"q": "What invention lets you look right through a wall?",
+"a": "A window",
+"g": "X-ray socks?"
+},
+{
+"id": "R028",
+"q": "I have cities but no houses, forests but no trees, and water but no fish. What am I?",
+"a": "A map",
+"g": "A very strange dream?"
+},
+{
+"id": "R029",
+"q": "What has a ring but no finger?",
+"a": "A telephone",
+"g": "A lonely doorbell?"
+},
+{
+"id": "R030",
+"q": "What can you hold in your right hand but never in your left?",
+"a": "Your left hand",
+"g": "A very sneaky sandwich?"
+},
+{
+"id": "R031",
+"q": "What flies without wings?",
+"a": "Time",
+"g": "A paper airplane in disguise?"
+},
+{
+"id": "R032",
+"q": "What belongs to you but is used more by other people?",
+"a": "Your name",
+"g": "My pizza, apparently!"
+},
+{
+"id": "R033",
+"q": "What has 13 hearts but no other organs?",
+"a": "A deck of cards",
+"g": "A very romantic octopus?"
+},
+{
+"id": "R034",
+"q": "What has a head and a tail but no body?",
+"a": "A coin",
+"g": "A snake in a hurry?"
+},
+{
+"id": "R035",
+"q": "What goes up and down but never moves?",
+"a": "A staircase",
+"g": "A sleepy elevator?"
+},
+{
+"id": "R036",
+"q": "What is so fragile that saying its name breaks it?",
+"a": "Silence",
+"g": "A glass mouse?"
+},
+{
+"id": "R037",
+"q": "What has legs but doesn't walk?",
+"a": "A table",
+"g": "A very tired chair?"
+},
+{
+"id": "R038",
+"q": "What is easy to lift but hard to throw?",
+"a": "A feather",
+"g": "A jellyfish?"
+},
+{
+"id": "R039",
+"q": "What gets sharper the more you use it?",
+"a": "Your brain",
+"g": "A very busy pencil?"
+},
+{
+"id": "R040",
+"q": "What kind of band never plays music?",
+"a": "A rubber band",
+"g": "A band of silent mimes?"
+},
+{
+"id": "R041",
+"q": "What is black and white and read all over?",
+"a": "A newspaper",
+"g": "A sunburned zebra?"
+},
+{
+"id": "R042",
+"q": "Where does today come before yesterday?",
+"a": "In the dictionary",
+"g": "In a broken time machine?"
+},
+{
+"id": "R043",
+"q": "What question can you never answer yes to?",
+"a": "Are you asleep yet?",
+"g": "Do robots dream?"
+},
+{
+"id": "R044",
+"q": "What word becomes shorter when you add two letters to it?",
+"a": "Short",
+"g": "Tiny?"
+},
+{
+"id": "R045",
+"q": "What has branches but no leaves, and no fruit either?",
+"a": "A bank",
+"g": "A very sad tree?"
+},
+{
+"id": "R046",
+"q": "What can you serve but never eat?",
+"a": "A tennis ball",
+"g": "A soup of silence?"
+},
+{
+"id": "R047",
+"q": "What is always coming but never arrives?",
+"a": "Tomorrow",
+"g": "A pizza delivery guy?"
+},
+{
+"id": "R048",
+"q": "What can be cracked, made, told, and played?",
+"a": "A joke",
+"g": "A very busy egg?"
+},
+{
+"id": "R049",
+"q": "What has a spine but no bones?",
+"a": "A book",
+"g": "A cactus?"
+},
+{
+"id": "R050",
+"q": "What kind of tree can you carry in your hand?",
+"a": "A palm",
+"g": "A bonsai giant?"
+},
+{
+"id": "R051",
+"q": "What has an eye but cannot see, and a tail but cannot wag?",
+"a": "A needle",
+"g": "A cyclops dog?"
+},
+{
+"id": "R052",
+"q": "What gets broken but never falls?",
+"a": "A record",
+"g": "A very tough cookie?"
+},
+{
+"id": "R053",
+"q": "What month of the year has 28 days?",
+"a": "All of them",
+"g": "February, obviously!"
+},
+{
+"id": "R054",
+"q": "Which room has no walls, floor, or ceiling?",
+"a": "A mushroom",
+"g": "A very airy bathroom?"
+},
+{
+"id": "R055",
+"q": "What is bigger than an elephant but weighs nothing?",
+"a": "Its shadow",
+"g": "A balloon elephant?"
+},
+{
+"id": "R056",
+"q": "What has four wheels and flies?",
+"a": "A garbage truck",
+"g": "A pizza helicopter?"
+},
+{
+"id": "R057",
+"q": "A man pushes his car to a hotel and tells the owner he's bankrupt. Why?",
+"a": "He's playing Monopoly",
+"g": "His car ran out of money?"
+},
+{
+"id": "R058",
+"q": "What can run but never walks, has a mouth but never talks, has a bed but never sleeps?",
+"a": "A river",
+"g": "A very odd marathon?"
+},
+{
+"id": "R059",
+"q": "What can you keep after giving it to someone?",
+"a": "Your word",
+"g": "A cookie, if you're quick!"
+},
+{
+"id": "R060",
+"q": "What is in the middle of Paris?",
+"a": "The letter R",
+"g": "A giant baguette?"
+},
+{
+"id": "R061",
+"q": "I shave every day, but my beard stays the same. Who am I?",
+"a": "A barber",
+"g": "A very confused robot?"
+},
+{
+"id": "R062",
+"q": "What is at the end of a rainbow?",
+"a": "The letter W",
+"g": "A pot of gold, duh!"
+},
+{
+"id": "R063",
+"q": "What starts with an E, ends with an E, but only has one letter?",
+"a": "An envelope",
+"g": "An elephant with no body?"
+},
+{
+"id": "R064",
+"q": "What has no beginning, middle, or end?",
+"a": "A circle",
+"g": "A donut?"
+},
+{
+"id": "R065",
+"q": "The more of me you have, the less you see. What am I?",
+"a": "Darkness",
+"g": "Fog in my processor?"
+},
+{
+"id": "R066",
+"q": "What do you call a bear with no teeth?",
+"a": "A gummy bear",
+"g": "A very polite bear?"
+},
+{
+"id": "R067",
+"q": "Why can't a bicycle stand up by itself?",
+"a": "It's two tired",
+"g": "It forgot how?"
+},
+{
+"id": "R068",
+"q": "What has a bark but no bite?",
+"a": "A tree",
+"g": "A puppy with a dentist?"
+},
+{
+"id": "R069",
+"q": "What kind of cup doesn't hold water?",
+"a": "A cupcake",
+"g": "A broken trophy?"
+},
+{
+"id": "R070",
+"q": "What do you get when you cross a snowman and a vampire?",
+"a": "Frostbite",
+"g": "A very cold hug?"
+},
+{
+"id": "R071",
+"q": "What did the ocean say to the beach?",
+"a": "Nothing, it just waved",
+"g": "Hello, sand!"
+},
+{
+"id": "R072",
+"q": "What do you call a fake noodle?",
+"a": "An impasta",
+"g": "A spaghetti robot?"
+},
+{
+"id": "R073",
+"q": "Why did the scarecrow win an award?",
+"a": "He was outstanding in his field",
+"g": "He scared all the judges?"
+},
+{
+"id": "R074",
+"q": "What do you call cheese that isn't yours?",
+"a": "Nacho cheese",
+"g": "Stolen cheese?"
+},
+{
+"id": "R075",
+"q": "Why don't eggs tell jokes?",
+"a": "They'd crack each other up",
+"g": "They have no sense of humor?"
+},
+{
+"id": "R076",
+"q": "What's brown and sticky?",
+"a": "A stick",
+"g": "Chocolate glue?"
+},
+{
+"id": "R077",
+"q": "What did one wall say to the other?",
+"a": "I'll meet you at the corner",
+"g": "Nice paint job!"
+},
+{
+"id": "R078",
+"q": "Why did the bicycle fall over?",
+"a": "It was two tired",
+"g": "It saw a ghost?"
+},
+{
+"id": "R079",
+"q": "What do you call a sleeping bull?",
+"a": "A bulldozer",
+"g": "A very lazy cow?"
+},
+{
+"id": "R080",
+"q": "What kind of music do mummies listen to?",
+"a": "Wrap music",
+"g": "Heavy metal bandages?"
+},
+{
+"id": "R081",
+"q": "Why can't you trust an atom?",
+"a": "They make up everything",
+"g": "They are too tiny?"
+},
+{
+"id": "R082",
+"q": "What do you call a dinosaur that never gives up?",
+"a": "Try-try-try-ceratops",
+"g": "A very stubborn lizard?"
+},
+{
+"id": "R083",
+"q": "What do you call an alligator in a vest?",
+"a": "An investigator",
+"g": "A fancy crocodile?"
+},
+{
+"id": "R084",
+"q": "Why did the cookie go to the doctor?",
+"a": "It felt crummy",
+"g": "Too many chocolate chips?"
+},
+{
+"id": "R085",
+"q": "What do you call a pig that does karate?",
+"a": "A pork chop",
+"g": "Bacon belt?"
+},
+{
+"id": "R086",
+"q": "What has ears but cannot hear?",
+"a": "A cornfield",
+"g": "A deaf rabbit?"
+},
+{
+"id": "R087",
+"q": "What goes on four legs, then two legs, then three legs?",
+"a": "A person through their life",
+"g": "A very confused dog?"
+},
+{
+"id": "R088",
+"q": "What has a face and two hands but no arms or legs?",
+"a": "A clock",
+"g": "A scarecrow?"
+},
+{
+"id": "R089",
+"q": "What's the best way to catch a squirrel?",
+"a": "Climb a tree and act like a nut",
+"g": "With a very small net?"
+},
+{
+"id": "R090",
+"q": "What did the zero say to the eight?",
+"a": "Nice belt!",
+"g": "You look round!"
+},
+{
+"id": "R091",
+"q": "Why was the math book sad?",
+"a": "It had too many problems",
+"g": "Nobody opened it?"
+},
+{
+"id": "R092",
+"q": "What do you call a boomerang that doesn't come back?",
+"a": "A stick",
+"g": "A lost airplane?"
+},
+{
+"id": "R093",
+"q": "What kind of key opens a banana?",
+"a": "A monkey",
+"g": "A donkey key?"
+},
+{
+"id": "R094",
+"q": "What has to be wet to dry things?",
+"a": "A towel",
+"g": "A rainy hairdryer?"
+},
+{
+"id": "R095",
+"q": "What is a witch's favorite subject in school?",
+"a": "Spelling",
+"g": "Broomstick science?"
+},
+{
+"id": "R096",
+"q": "What do you call a bee that can't make up its mind?",
+"a": "A maybe",
+"g": "A confused honey?"
+},
+{
+"id": "R097",
+"q": "What did the big flower say to the little flower?",
+"a": "Hi, bud!",
+"g": "I'm petal than you!"
+},
+{
+"id": "R098",
+"q": "What do elves learn in school?",
+"a": "The elf-abet",
+"g": "Gift wrapping?"
+},
+{
+"id": "R099",
+"q": "What is orange and sounds like a parrot?",
+"a": "A carrot",
+"g": "A very loud pumpkin?"
+},
+{
+"id": "R100",
+"q": "Why did the golfer bring two pairs of pants?",
+"a": "In case he got a hole in one",
+"g": "In case of rain?"
+},
+{
+"id": "R101",
+"q": "What do you call a lazy kangaroo?",
+"a": "A pouch potato",
+"g": "A sleepy hop?"
+},
+{
+"id": "R102",
+"q": "Why are ghosts bad liars?",
+"a": "You can see right through them",
+"g": "They keep floating away?"
+},
+{
+"id": "R103",
+"q": "What's a cat's favorite color?",
+"a": "Purr-ple",
+"g": "Meow-roon?"
+},
+{
+"id": "R104",
+"q": "What do you call a dog magician?",
+"a": "A labracadabrador",
+"g": "A pup-pet master?"
+},
+{
+"id": "R105",
+"q": "Why did the banana go to the doctor?",
+"a": "It wasn't peeling well",
+"g": "It slipped on itself?"
+},
+{
+"id": "R106",
+"q": "What do you call a factory that makes okay products?",
+"a": "A satisfactory",
+"g": "A meh-chine?"
+},
+{
+"id": "R107",
+"q": "Why did the computer go to the doctor?",
+"a": "It had a virus",
+"g": "It had too many bytes?"
+},
+{
+"id": "R108",
+"q": "What do you call a belt made of watches?",
+"a": "A waist of time",
+"g": "A very punctual belt?"
+},
+{
+"id": "R109",
+"q": "Where do polar bears vote?",
+"a": "The North Poll",
+"g": "The Ice Booth?"
+},
+{
+"id": "R110",
+"q": "What kind of shoes do ninjas wear?",
+"a": "Sneakers",
+"g": "Quiet boots?"
+},
+{
+"id": "R111",
+"q": "What do you call a fish wearing a bowtie?",
+"a": "Sofishticated",
+"g": "A formal salmon?"
+},
+{
+"id": "R112",
+"q": "What do you call two birds in love?",
+"a": "Tweethearts",
+"g": "Love-birds with Wi-Fi?"
+},
+{
+"id": "R113",
+"q": "What do you call a pile of cats?",
+"a": "A meow-ntain",
+"g": "A fur sandwich?"
+},
+{
+"id": "R114",
+"q": "What's a skeleton's favorite instrument?",
+"a": "The trombone",
+"g": "The xylophone, of course!"
+},
+{
+"id": "R115",
+"q": "What do you call a snowman in July?",
+"a": "A puddle",
+"g": "A sad popsicle?"
+},
+{
+"id": "R116",
+"q": "Why did the tomato turn red?",
+"a": "It saw the salad dressing",
+"g": "It was embarrassed?"
+},
+{
+"id": "R117",
+"q": "What do you call a bear in the rain?",
+"a": "A drizzly bear",
+"g": "A wet teddy?"
+},
+{
+"id": "R118",
+"q": "What did the left eye say to the right eye?",
+"a": "Between us, something smells",
+"g": "Let's blink together!"
+},
+{
+"id": "R119",
+"q": "What is a vampire's favorite fruit?",
+"a": "A blood orange",
+"g": "A neck-tarine?"
+},
+{
+"id": "R120",
+"q": "What did the pirate say on his 80th birthday?",
+"a": "Aye matey!",
+"g": "I'm too old for the sea!"
+},
+{
+"id": "R121",
+"q": "Why did the student eat his homework?",
+"a": "The teacher said it was a piece of cake",
+"g": "He was very hungry?"
+}
+],
+"emoji": [
+{
+"id": "E001",
+"emoji": "🍰 🚶",
+"ans": "Piece of cake",
+"cat": "Idiom",
+"mean": "Something very easy",
+"g": "A walking dessert?"
+},
+{
+"id": "E002",
+"emoji": "🌧️ 🐱 🐶",
+"ans": "Raining cats and dogs",
+"cat": "Idiom",
+"mean": "Raining very hard",
+"g": "A pet shop storm?"
+},
+{
+"id": "E003",
+"emoji": "🧊 🔨",
+"ans": "Break the ice",
+"cat": "Idiom",
+"mean": "Start a conversation",
+"g": "A frozen hammer?"
+},
+{
+"id": "E004",
+"emoji": "🦵 💥",
+"ans": "Break a leg",
+"cat": "Idiom",
+"mean": "Good luck!",
+"g": "An injured table?"
+},
+{
+"id": "E005",
+"emoji": "🐘 🏠",
+"ans": "Elephant in the room",
+"cat": "Idiom",
+"mean": "A big problem nobody mentions",
+"g": "A very large pet?"
+},
+{
+"id": "E006",
+"emoji": "🌙 🔵",
+"ans": "Once in a blue moon",
+"cat": "Idiom",
+"mean": "Very rarely",
+"g": "A sad moon?"
+},
+{
+"id": "E007",
+"emoji": "🐦 🐦 🪨",
+"ans": "Kill two birds with one stone",
+"cat": "Idiom",
+"mean": "Solve two problems at once",
+"g": "Angry Birds?"
+},
+{
+"id": "E008",
+"emoji": "🔥 ✈️",
+"ans": "Fire away",
+"cat": "Idiom",
+"mean": "Go ahead and ask!",
+"g": "A burning plane?"
+},
+{
+"id": "E009",
+"emoji": "🍎 👨‍⚕️ 🚫",
+"ans": "An apple a day keeps the doctor away",
+"cat": "Idiom",
+"mean": "Healthy habits help",
+"g": "Apples hate doctors?"
+},
+{
+"id": "E010",
+"emoji": "🐴 🛒",
+"ans": "Don't put the cart before the horse",
+"cat": "Idiom",
+"mean": "Do things in order",
+"g": "A horse shopping?"
+},
+{
+"id": "E011",
+"emoji": "🌈 🏆",
+"ans": "Pot of gold at the end of the rainbow",
+"cat": "Idiom",
+"mean": "A dream reward",
+"g": "A colorful trophy?"
+},
+{
+"id": "E012",
+"emoji": "🦉 🌙",
+"ans": "Night owl",
+"cat": "Idiom",
+"mean": "Someone who stays up late",
+"g": "A sleepy bird?"
+},
+{
+"id": "E013",
+"emoji": "🐝 🌸",
+"ans": "Busy bee",
+"cat": "Idiom",
+"mean": "A very hardworking person",
+"g": "A bee with a flower job?"
+},
+{
+"id": "E014",
+"emoji": "🐟 💧 🚫",
+"ans": "Fish out of water",
+"cat": "Idiom",
+"mean": "Feeling out of place",
+"g": "A dry fish?"
+},
+{
+"id": "E015",
+"emoji": "🍋 🍋",
+"ans": "When life gives you lemons",
+"cat": "Idiom",
+"mean": "Make the best of bad times",
+"g": "A sour pair?"
+},
+{
+"id": "E016",
+"emoji": "🐑 ⚫",
+"ans": "Black sheep",
+"cat": "Idiom",
+"mean": "The odd one out in a family",
+"g": "A dark wool coat?"
+},
+{
+"id": "E017",
+"emoji": "🧠 🌪️",
+"ans": "Brainstorm",
+"cat": "Word",
+"mean": "Throwing out lots of ideas",
+"g": "A stormy brain?"
+},
+{
+"id": "E018",
+"emoji": "☀️ 🌻",
+"ans": "Sunflower",
+"cat": "Word",
+"mean": "A tall yellow flower",
+"g": "A hot lawn?"
+},
+{
+"id": "E019",
+"emoji": "🌽 🐕",
+"ans": "Corn dog",
+"cat": "Food",
+"mean": "A fair food on a stick",
+"g": "A farm puppy?"
+},
+{
+"id": "E020",
+"emoji": "🍔 👑",
+"ans": "Burger King",
+"cat": "Food",
+"mean": "A fast-food crown",
+"g": "A royal sandwich?"
+},
+{
+"id": "E021",
+"emoji": "🍯 🐻",
+"ans": "Honey bear",
+"cat": "Food",
+"mean": "A sweet bottle shape",
+"g": "A grizzly snack?"
+},
+{
+"id": "E022",
+"emoji": "🌭 🐕",
+"ans": "Hot dog",
+"cat": "Food",
+"mean": "A sausage in a bun",
+"g": "A very warm puppy?"
+},
+{
+"id": "E023",
+"emoji": "🍌 🍞",
+"ans": "Banana bread",
+"cat": "Food",
+"mean": "A sweet baked treat",
+"g": "Monkey toast?"
+},
+{
+"id": "E024",
+"emoji": "🥞 🍁",
+"ans": "Pancakes with maple syrup",
+"cat": "Food",
+"mean": "A classic breakfast",
+"g": "Round blankets?"
+},
+{
+"id": "E025",
+"emoji": "🍕 ❤️",
+"ans": "Pizza love",
+"cat": "Food",
+"mean": "Everybody's favorite",
+"g": "A cheese romance?"
+},
+{
+"id": "E026",
+"emoji": "🍦 ☀️",
+"ans": "Ice cream in summer",
+"cat": "Food",
+"mean": "A cool treat on a hot day",
+"g": "A melting sun?"
+},
+{
+"id": "E027",
+"emoji": "🍫 🥛",
+"ans": "Chocolate milk",
+"cat": "Food",
+"mean": "A brown drink",
+"g": "A cow in a candy store?"
+},
+{
+"id": "E028",
+"emoji": "☕ ⏰",
+"ans": "Coffee break",
+"cat": "Idiom",
+"mean": "A short rest from work",
+"g": "A cracked mug?"
+},
+{
+"id": "E029",
+"emoji": "🌮 🗓️ 2️⃣",
+"ans": "Taco Tuesday",
+"cat": "Food",
+"mean": "A weekly taco tradition",
+"g": "Two tacos on a calendar?"
+},
+{
+"id": "E030",
+"emoji": "🍎 🥧",
+"ans": "Apple pie",
+"cat": "Food",
+"mean": "A classic American dessert",
+"g": "A fruit pie fight?"
+},
+{
+"id": "E031",
+"emoji": "🦈 🎶",
+"ans": "Baby Shark",
+"cat": "Song",
+"mean": "A super catchy kids' song",
+"g": "A musical fish?"
+},
+{
+"id": "E032",
+"emoji": "⭐ ✨ 🌃",
+"ans": "Twinkle twinkle little star",
+"cat": "Song",
+"mean": "A famous lullaby",
+"g": "A sparkly night club?"
+},
+{
+"id": "E033",
+"emoji": "🚌 🎡",
+"ans": "The wheels on the bus",
+"cat": "Song",
+"mean": "Go round and round",
+"g": "A Ferris bus?"
+},
+{
+"id": "E034",
+"emoji": "🕷️ 💧",
+"ans": "Itsy bitsy spider",
+"cat": "Song",
+"mean": "Climbed up the waterspout",
+"g": "A wet bug?"
+},
+{
+"id": "E035",
+"emoji": "🐑 🐑 🐑 🧶",
+"ans": "Baa baa black sheep",
+"cat": "Song",
+"mean": "Have you any wool?",
+"g": "A cozy farm?"
+},
+{
+"id": "E036",
+"emoji": "🧙‍♂️ ⚡ 👓",
+"ans": "Harry Potter",
+"cat": "Movie",
+"mean": "A boy wizard",
+"g": "A lightning accountant?"
+},
+{
+"id": "E037",
+"emoji": "🦁 👑",
+"ans": "The Lion King",
+"cat": "Movie",
+"mean": "Circle of life",
+"g": "A cat with a hat?"
+},
+{
+"id": "E038",
+"emoji": "🧊 ❄️ 👸",
+"ans": "Frozen",
+"cat": "Movie",
+"mean": "Let it go!",
+"g": "A freezer queen?"
+},
+{
+"id": "E039",
+"emoji": "🐠 🔍",
+"ans": "Finding Nemo",
+"cat": "Movie",
+"mean": "Just keep swimming",
+"g": "A fish detective?"
+},
+{
+"id": "E040",
+"emoji": "🕷️ 🧑 🕸️",
+"ans": "Spider-Man",
+"cat": "Movie",
+"mean": "A friendly neighborhood hero",
+"g": "A wall-crawling plumber?"
+},
+{
+"id": "E041",
+"emoji": "🦇 🧑",
+"ans": "Batman",
+"cat": "Movie",
+"mean": "The Dark Knight",
+"g": "A mouse with wings?"
+},
+{
+"id": "E042",
+"emoji": "🦖 🏝️",
+"ans": "Jurassic Park",
+"cat": "Movie",
+"mean": "Dinosaurs on an island",
+"g": "Lizard vacation?"
+},
+{
+"id": "E043",
+"emoji": "🚀 ⭐ ⚔️",
+"ans": "Star Wars",
+"cat": "Movie",
+"mean": "A galaxy far, far away",
+"g": "Stars fighting?"
+},
+{
+"id": "E044",
+"emoji": "🧸 🤠 🚀",
+"ans": "Toy Story",
+"cat": "Movie",
+"mean": "To infinity and beyond!",
+"g": "A cowboy teddy bear?"
+},
+{
+"id": "E045",
+"emoji": "👻 🚫 📞",
+"ans": "Ghostbusters",
+"cat": "Movie",
+"mean": "Who you gonna call?",
+"g": "A phone with a ghost?"
+},
+{
+"id": "E046",
+"emoji": "🦈 🌊 🏖️",
+"ans": "Jaws",
+"cat": "Movie",
+"mean": "You're gonna need a bigger boat",
+"g": "Beach party?"
+},
+{
+"id": "E047",
+"emoji": "💍 🌋",
+"ans": "The Lord of the Rings",
+"cat": "Movie",
+"mean": "One ring to rule them all",
+"g": "Fancy volcano jewelry?"
+},
+{
+"id": "E048",
+"emoji": "🧞 🪔",
+"ans": "Aladdin",
+"cat": "Movie",
+"mean": "A genie in a lamp",
+"g": "A very small tea pot?"
+},
+{
+"id": "E049",
+"emoji": "👸 🍎 😴",
+"ans": "Snow White",
+"cat": "Movie",
+"mean": "A princess and a poisoned apple",
+"g": "A sleepy fruit seller?"
+},
+{
+"id": "E050",
+"emoji": "🐭 🏰",
+"ans": "Mickey Mouse Castle",
+"cat": "Place",
+"mean": "A famous theme park",
+"g": "A mouse hotel?"
+},
+{
+"id": "E051",
+"emoji": "🗽 🇺🇸",
+"ans": "Statue of Liberty",
+"cat": "Place",
+"mean": "A gift from France",
+"g": "A green lady?"
+},
+{
+"id": "E052",
+"emoji": "🗼 🇫🇷",
+"ans": "Eiffel Tower",
+"cat": "Place",
+"mean": "Paris's iron icon",
+"g": "A very tall antenna?"
+},
+{
+"id": "E053",
+"emoji": "🎡 🇬🇧",
+"ans": "London Eye",
+"cat": "Place",
+"mean": "A giant Ferris wheel",
+"g": "A wheel with eyes?"
+},
+{
+"id": "E054",
+"emoji": "🏛️ 🇬🇷",
+"ans": "Parthenon",
+"cat": "Place",
+"mean": "An ancient temple in Athens",
+"g": "A very old building?"
+},
+{
+"id": "E055",
+"emoji": "🏔️ 🇨🇭",
+"ans": "The Swiss Alps",
+"cat": "Place",
+"mean": "Snowy mountains",
+"g": "A cold chocolate bar?"
+},
+{
+"id": "E056",
+"emoji": "🌉 🌁",
+"ans": "Golden Gate Bridge",
+"cat": "Place",
+"mean": "San Francisco's landmark",
+"g": "A shiny bridge?"
+},
+{
+"id": "E057",
+"emoji": "🕌 🐫 🏜️",
+"ans": "Sahara Desert",
+"cat": "Place",
+"mean": "The world's largest hot desert",
+"g": "A camel parking lot?"
+},
+{
+"id": "E058",
+"emoji": "🗿 🏝️",
+"ans": "Easter Island",
+"cat": "Place",
+"mean": "Famous for giant stone heads",
+"g": "A rocky face farm?"
+},
+{
+"id": "E059",
+"emoji": "🐨 🦘 🇦🇺",
+"ans": "Australia",
+"cat": "Place",
+"mean": "Land down under",
+"g": "A zoo country?"
+},
+{
+"id": "E060",
+"emoji": "🐼 🎋 🇨🇳",
+"ans": "China",
+"cat": "Place",
+"mean": "Home of the giant panda",
+"g": "A bamboo nation?"
+},
+{
+"id": "E061",
+"emoji": "🍣 🗻 🇯🇵",
+"ans": "Japan",
+"cat": "Place",
+"mean": "Land of the rising sun",
+"g": "A fish on a mountain?"
+},
+{
+"id": "E062",
+"emoji": "🍕 🇮🇹",
+"ans": "Italy",
+"cat": "Place",
+"mean": "Home of pizza and pasta",
+"g": "A big cheese boot?"
+},
+{
+"id": "E063",
+"emoji": "🌮 🇲🇽",
+"ans": "Mexico",
+"cat": "Place",
+"mean": "Tacos and sombreros",
+"g": "A spicy country?"
+},
+{
+"id": "E064",
+"emoji": "🍁 🇨🇦",
+"ans": "Canada",
+"cat": "Place",
+"mean": "Maple syrup and hockey",
+"g": "A syrupy land?"
+},
+{
+"id": "E065",
+"emoji": "🥐 🥖 🇫🇷",
+"ans": "France",
+"cat": "Place",
+"mean": "Croissants and baguettes",
+"g": "A bread kingdom?"
+},
+{
+"id": "E066",
+"emoji": "⏰ 🔔 👑",
+"ans": "Big Ben",
+"cat": "Place",
+"mean": "London's famous clock tower",
+"g": "A big alarm king?"
+},
+{
+"id": "E067",
+"emoji": "📚 🪱",
+"ans": "Bookworm",
+"cat": "Word",
+"mean": "Someone who loves reading",
+"g": "A very long snack?"
+},
+{
+"id": "E068",
+"emoji": "🌙 🚶",
+"ans": "Moonwalk",
+"cat": "Word",
+"mean": "A famous dance move",
+"g": "A lunar jog?"
+},
+{
+"id": "E069",
+"emoji": "🌞 🛁",
+"ans": "Sunbathe",
+"cat": "Word",
+"mean": "Relaxing in the sun",
+"g": "A hot tub in space?"
+},
+{
+"id": "E070",
+"emoji": "🍯 🌙",
+"ans": "Honeymoon",
+"cat": "Word",
+"mean": "A trip after the wedding",
+"g": "Sticky lunar surface?"
+},
+{
+"id": "E071",
+"emoji": "🌶️ 🥵",
+"ans": "Spicy",
+"cat": "Word",
+"mean": "Hot in the mouth!",
+"g": "A sweaty pepper?"
+},
+{
+"id": "E072",
+"emoji": "🐢 🏁 🐇",
+"ans": "The Tortoise and the Hare",
+"cat": "Story",
+"mean": "Slow and steady wins the race",
+"g": "Reptile Olympics?"
+},
+{
+"id": "E073",
+"emoji": "🐺 👧 🧺",
+"ans": "Little Red Riding Hood",
+"cat": "Story",
+"mean": "A girl, a basket, a wolf",
+"g": "Picnic with a dog?"
+},
+{
+"id": "E074",
+"emoji": "🐷 🐷 🐷 🏠 🌬️",
+"ans": "The Three Little Pigs",
+"cat": "Story",
+"mean": "Huff and puff",
+"g": "A windy bacon house?"
+},
+{
+"id": "E075",
+"emoji": "🥾 🐱",
+"ans": "Puss in Boots",
+"cat": "Story",
+"mean": "A very stylish cat",
+"g": "A cat with a shoe?"
+},
+{
+"id": "E076",
+"emoji": "🪑 🐻 🐻 🐻",
+"ans": "Goldilocks and the Three Bears",
+"cat": "Story",
+"mean": "Too hot, too cold, just right",
+"g": "A bear furniture store?"
+},
+{
+"id": "E077",
+"emoji": "🧚 💫 🏴‍☠️",
+"ans": "Peter Pan",
+"cat": "Story",
+"mean": "The boy who wouldn't grow up",
+"g": "A pirate fairy?"
+},
+{
+"id": "E078",
+"emoji": "🐇 🕳️ 🎩",
+"ans": "Alice in Wonderland",
+"cat": "Story",
+"mean": "Follow the white rabbit",
+"g": "A magic hole hat?"
+},
+{
+"id": "E079",
+"emoji": "🌽 🦁 🤖",
+"ans": "The Wizard of Oz",
+"cat": "Story",
+"mean": "Follow the yellow brick road",
+"g": "A farm robot zoo?"
+},
+{
+"id": "E080",
+"emoji": "🏀 🏃",
+"ans": "Basketball",
+"cat": "Sport",
+"mean": "Slam dunk!",
+"g": "A running orange?"
+},
+{
+"id": "E081",
+"emoji": "⚽ 🥅",
+"ans": "Soccer",
+"cat": "Sport",
+"mean": "Football, outside the US",
+"g": "A goal ball?"
+},
+{
+"id": "E082",
+"emoji": "🏊 🥇",
+"ans": "Swimming gold",
+"cat": "Sport",
+"mean": "An Olympic win",
+"g": "A golden fish?"
+},
+{
+"id": "E083",
+"emoji": "🎾 🏓",
+"ans": "Tennis",
+"cat": "Sport",
+"mean": "Love, serve, and rally",
+"g": "Two flying bats?"
+},
+{
+"id": "E084",
+"emoji": "⛳ 🏌️",
+"ans": "Golf",
+"cat": "Sport",
+"mean": "Fore!",
+"g": "A flag with a stick?"
+},
+{
+"id": "E085",
+"emoji": "🏄 🌊",
+"ans": "Surfing",
+"cat": "Sport",
+"mean": "Riding the waves",
+"g": "A wet skateboard?"
+},
+{
+"id": "E086",
+"emoji": "🎿 ⛷️ ❄️",
+"ans": "Skiing",
+"cat": "Sport",
+"mean": "Gliding down the mountain",
+"g": "Slippery sticks?"
+},
+{
+"id": "E087",
+"emoji": "🥊 🏆",
+"ans": "Boxing champion",
+"cat": "Sport",
+"mean": "King of the ring",
+"g": "A glove trophy?"
+},
+{
+"id": "E088",
+"emoji": "🎃 👻 🍬",
+"ans": "Halloween",
+"cat": "Holiday",
+"mean": "Trick or treat!",
+"g": "A spooky candy shop?"
+},
+{
+"id": "E089",
+"emoji": "🎄 🎅 🎁",
+"ans": "Christmas",
+"cat": "Holiday",
+"mean": "Ho ho ho!",
+"g": "A tree with a hat?"
+},
+{
+"id": "E090",
+"emoji": "🦃 🥧 🍂",
+"ans": "Thanksgiving",
+"cat": "Holiday",
+"mean": "A feast in autumn",
+"g": "A fat bird party?"
+},
+{
+"id": "E091",
+"emoji": "🐰 🥚 🌷",
+"ans": "Easter",
+"cat": "Holiday",
+"mean": "Egg hunts and bunnies",
+"g": "A rabbit lays eggs?"
+},
+{
+"id": "E092",
+"emoji": "🎆 🕛 🥂",
+"ans": "New Year's Eve",
+"cat": "Holiday",
+"mean": "Midnight countdown",
+"g": "Fire flowers at lunch?"
+},
+{
+"id": "E093",
+"emoji": "💘 🍫 🌹",
+"ans": "Valentine's Day",
+"cat": "Holiday",
+"mean": "A day for love",
+"g": "Roses and chocolate sale?"
+},
+{
+"id": "E094",
+"emoji": "🎂 🕯️ 🎉",
+"ans": "Happy Birthday",
+"cat": "Holiday",
+"mean": "Blow out the candles!",
+"g": "A fire cake party?"
+},
+{
+"id": "E095",
+"emoji": "🕶️ 😎 ☀️",
+"ans": "Cool as a cucumber",
+"cat": "Idiom",
+"mean": "Staying calm",
+"g": "Sunglasses salad?"
+},
+{
+"id": "E096",
+"emoji": "🌅 🐓",
+"ans": "Early bird",
+"cat": "Idiom",
+"mean": "Someone who wakes up early",
+"g": "A sunrise chicken?"
+},
+{
+"id": "E097",
+"emoji": "💰 🌳",
+"ans": "Money doesn't grow on trees",
+"cat": "Idiom",
+"mean": "Money must be earned",
+"g": "A rich forest?"
+},
+{
+"id": "E098",
+"emoji": "🧊 🍦",
+"ans": "Cold as ice",
+"cat": "Idiom",
+"mean": "Very cold",
+"g": "A frozen scoop?"
+},
+{
+"id": "E099",
+"emoji": "🌹 🎨",
+"ans": "Rose-colored glasses",
+"cat": "Idiom",
+"mean": "Seeing things too positively",
+"g": "A pink painter?"
+},
+{
+"id": "E100",
+"emoji": "🏠 ❤️",
+"ans": "Home sweet home",
+"cat": "Idiom",
+"mean": "There's no place like it",
+"g": "A house with a heart?"
+},
+{
+"id": "E101",
+"emoji": "🕰️ 💰",
+"ans": "Time is money",
+"cat": "Idiom",
+"mean": "Don't waste time",
+"g": "A clock bank?"
+},
+{
+"id": "E102",
+"emoji": "🐘 🧠",
+"ans": "An elephant never forgets",
+"cat": "Idiom",
+"mean": "Great memory",
+"g": "A smart giant?"
+},
+{
+"id": "E103",
+"emoji": "📖 🧐",
+"ans": "Don't judge a book by its cover",
+"cat": "Idiom",
+"mean": "Looks can fool you",
+"g": "A grumpy librarian?"
+},
+{
+"id": "E104",
+"emoji": "🐕 🦴 🌳",
+"ans": "Barking up the wrong tree",
+"cat": "Idiom",
+"mean": "Making a mistake in your approach",
+"g": "A confused puppy?"
+},
+{
+"id": "E105",
+"emoji": "🦆 🦆 🦆 🧱",
+"ans": "Get your ducks in a row",
+"cat": "Idiom",
+"mean": "Get organized",
+"g": "A duck wall?"
+},
+{
+"id": "E106",
+"emoji": "🚪 🔑 🔍",
+"ans": "Lost key",
+"cat": "Word",
+"mean": "Where did I put it?",
+"g": "A detective door?"
+},
+{
+"id": "E107",
+"emoji": "🧂 🌶️",
+"ans": "Salt and pepper",
+"cat": "Food",
+"mean": "The kitchen duo",
+"g": "A spicy ocean?"
+},
+{
+"id": "E108",
+"emoji": "🥜 🧈 🍇 🥪",
+"ans": "PB and J sandwich",
+"cat": "Food",
+"mean": "Peanut butter and jelly",
+"g": "A nutty grape fight?"
+},
+{
+"id": "E109",
+"emoji": "🍝 🍖 ⚪",
+"ans": "Spaghetti and meatballs",
+"cat": "Food",
+"mean": "A cartoon dog's dinner",
+"g": "Noodle bowling?"
+},
+{
+"id": "E110",
+"emoji": "🥣 🥛 🌾",
+"ans": "Cereal and milk",
+"cat": "Food",
+"mean": "A breakfast classic",
+"g": "Crunchy water?"
+},
+{
+"id": "E111",
+"emoji": "🌯 🌶️ 🐟",
+"ans": "Fish burrito",
+"cat": "Food",
+"mean": "A wrapped meal",
+"g": "A hot sleeping bag?"
+},
+{
+"id": "E112",
+"emoji": "🧀 🧀 🧀 🍕",
+"ans": "Extra cheese pizza",
+"cat": "Food",
+"mean": "Pizza lovers' dream",
+"g": "A moon with a topping?"
+},
+{
+"id": "E113",
+"emoji": "🍓 🥛 🥤",
+"ans": "Strawberry milkshake",
+"cat": "Food",
+"mean": "A pink, creamy drink",
+"g": "A berry blender?"
+},
+{
+"id": "E114",
+"emoji": "🍩 🍩 🍩",
+"ans": "Dozen donuts",
+"cat": "Food",
+"mean": "A box of ring-shaped treats",
+"g": "Round bread friends?"
+},
+{
+"id": "E115",
+"emoji": "🚗 💨 🏎️",
+"ans": "Fast and Furious",
+"cat": "Movie",
+"mean": "Cars racing fast",
+"g": "A speedy argument?"
+},
+{
+"id": "E116",
+"emoji": "🏴‍☠️ 🦜 🗺️",
+"ans": "Pirates of the Caribbean",
+"cat": "Movie",
+"mean": "Captain Jack Sparrow's adventure",
+"g": "A treasure parrot?"
+},
+{
+"id": "E117",
+"emoji": "🐼 🥋",
+"ans": "Kung Fu Panda",
+"cat": "Movie",
+"mean": "Skadoosh!",
+"g": "A bear that kicks?"
+},
+{
+"id": "E118",
+"emoji": "🧟 🏙️",
+"ans": "Zombieland",
+"cat": "Movie",
+"mean": "Rules for surviving zombies",
+"g": "A town of sleepy people?"
+},
+{
+"id": "E119",
+"emoji": "🦸 🦸‍♀️ 🦸‍♂️",
+"ans": "The Avengers",
+"cat": "Movie",
+"mean": "Earth's mightiest heroes",
+"g": "A group of costume lovers?"
+},
+{
+"id": "E120",
+"emoji": "🧑‍🚀 🌌 🪐",
+"ans": "Interstellar",
+"cat": "Movie",
+"mean": "A trip through space and time",
+"g": "A planet bus?"
+},
+{
+"id": "E121",
+"emoji": "🎸 🤘 🎤",
+"ans": "Rock and roll",
+"cat": "Word",
+"mean": "A music genre",
+"g": "A rolling stone?"
+},
+{
+"id": "E122",
+"emoji": "🎹 🎻 🎺",
+"ans": "Orchestra",
+"cat": "Word",
+"mean": "A big group of musicians",
+"g": "A noisy living room?"
+}
+],
+"facts": [
+{
+"s": "Honey never spoils. Jars found in ancient Egyptian tombs were still edible.",
+"t": true,
+"e": "Honey's low water and acidity stop bacteria from growing."
+},
+{
+"s": "Bananas are berries, but strawberries are not.",
+"t": true,
+"e": "Botanically, a berry has seeds inside its flesh. Strawberry seeds sit outside."
+},
+{
+"s": "Goldfish only have a three-second memory.",
+"t": false,
+"e": "Goldfish can remember things for months!"
+},
+{
+"s": "Octopuses have three hearts.",
+"t": true,
+"e": "Two pump blood to the gills, one pumps it to the body."
+},
+{
+"s": "Lightning never strikes the same place twice.",
+"t": false,
+"e": "The Empire State Building gets hit about 20 times a year."
+},
+{
+"s": "A day on Venus is longer than a year on Venus.",
+"t": true,
+"e": "Venus spins so slowly that one rotation takes longer than its trip around the Sun."
+},
+{
+"s": "Humans only use 10 percent of their brains.",
+"t": false,
+"e": "We use virtually all of our brain, just not all at the same time."
+},
+{
+"s": "Sharks are older than trees.",
+"t": true,
+"e": "Sharks appeared about 450 million years ago, trees about 350 million."
+},
+{
+"s": "The Great Wall of China is visible from space with the naked eye.",
+"t": false,
+"e": "It's too narrow to spot with the naked eye from orbit."
+},
+{
+"s": "A group of flamingos is called a flamboyance.",
+"t": true,
+"e": "Pink, loud, and fabulous!"
+},
+{
+"s": "Cows have best friends and get stressed when separated.",
+"t": true,
+"e": "Studies show cows form close friendships."
+},
+{
+"s": "Bats are blind.",
+"t": false,
+"e": "Bats can see! Many also use echolocation to hunt in the dark."
+},
+{
+"s": "Wombat poop is cube-shaped.",
+"t": true,
+"e": "It helps their droppings stay put on rocks and logs."
+},
+{
+"s": "The Sun is a giant ball of burning fire.",
+"t": false,
+"e": "It's a ball of hot plasma powered by nuclear fusion, not burning."
+},
+{
+"s": "Dolphins sleep with one half of their brain at a time.",
+"t": true,
+"e": "That way they can keep breathing while they rest."
+},
+{
+"s": "Humans have five senses and only five.",
+"t": false,
+"e": "We also sense balance, temperature, pain, and more."
+},
+{
+"s": "A snail can sleep for up to three years.",
+"t": true,
+"e": "In dry conditions, some snails hibernate for a very long time."
+},
+{
+"s": "Mount Everest is the tallest mountain measured from base to peak.",
+"t": false,
+"e": "Mauna Kea in Hawaii is taller from its base on the ocean floor."
+},
+{
+"s": "There are more stars in the universe than grains of sand on all Earth's beaches.",
+"t": true,
+"e": "Scientists estimate the universe has far more stars than all the sand on Earth."
+},
+{
+"s": "Chameleons change color mainly to match their background.",
+"t": false,
+"e": "They change color mostly to show mood and regulate temperature."
+},
+{
+"s": "Penguins have knees.",
+"t": true,
+"e": "They are hidden inside their feathery bodies."
+},
+{
+"s": "An ostrich's eye is bigger than its brain.",
+"t": true,
+"e": "Their eyes are about 2 inches across."
+},
+{
+"s": "You swallow eight spiders a year in your sleep.",
+"t": false,
+"e": "This is a myth. Spiders avoid sleeping humans."
+},
+{
+"s": "Butterflies taste with their feet.",
+"t": true,
+"e": "Their feet have taste sensors to find food and host plants."
+},
+{
+"s": "The tongue has separate zones for sweet, salty, sour, and bitter.",
+"t": false,
+"e": "All taste areas of the tongue can sense every basic taste."
+},
+{
+"s": "A cloud can weigh more than a million pounds.",
+"t": true,
+"e": "A fluffy cumulus cloud holds about 1.1 million pounds of water."
+},
+{
+"s": "Rats can laugh when tickled.",
+"t": true,
+"e": "They make high-pitched chirps humans can't hear without special equipment."
+},
+{
+"s": "Napoleon Bonaparte was extremely short.",
+"t": false,
+"e": "He was about average height for his time. The myth came from unit confusion and propaganda."
+},
+{
+"s": "Hot water can freeze faster than cold water under certain conditions.",
+"t": true,
+"e": "It's called the Mpemba effect, and scientists still debate why."
+},
+{
+"s": "You lose most of your body heat through your head.",
+"t": false,
+"e": "You lose heat through any uncovered skin, about equally."
+},
+{
+"s": "Starfish have no brain.",
+"t": true,
+"e": "They also have no blood, just seawater pumped through their bodies."
+},
+{
+"s": "Sloths can hold their breath longer than dolphins.",
+"t": true,
+"e": "A sloth can slow its heart and hold its breath for up to 40 minutes."
+},
+{
+"s": "Water goes down the drain in opposite directions in different hemispheres.",
+"t": false,
+"e": "The sink effect comes from the basin's shape, not Earth's spin."
+},
+{
+"s": "The Eiffel Tower grows taller in summer.",
+"t": true,
+"e": "Metal expands in heat. It can grow about 15 cm."
+},
+{
+"s": "Cats always land on their feet.",
+"t": false,
+"e": "They usually do, but not always. Falls can still hurt them."
+},
+{
+"s": "The heart of a blue whale is as big as a small car.",
+"t": true,
+"e": "It weighs about 400 pounds."
+},
+{
+"s": "Fortune cookies were invented in China.",
+"t": false,
+"e": "They were popularized in California in the early 1900s."
+},
+{
+"s": "Koalas have fingerprints almost identical to humans.",
+"t": true,
+"e": "Even experts struggle to tell them apart under a microscope."
+},
+{
+"s": "Bulls get angry because of the color red.",
+"t": false,
+"e": "Bulls are colorblind to red. They react to the cape's movement."
+},
+{
+"s": "Space is completely silent.",
+"t": true,
+"e": "Sound needs air to travel, and space is a near vacuum."
+},
+{
+"s": "The shortest war in history lasted under an hour.",
+"t": true,
+"e": "The Anglo-Zanzibar War of 1896 lasted about 38 minutes."
+},
+{
+"s": "Lemons float in water, but limes sink.",
+"t": true,
+"e": "Lemon peels are thicker and less dense, so they float more often."
+},
+{
+"s": "Camels store water in their humps.",
+"t": false,
+"e": "Humps store fat, not water."
+},
+{
+"s": "Humans and giraffes both have seven neck bones.",
+"t": true,
+"e": "Giraffe neck bones are just much, much longer."
+},
+{
+"s": "Popcorn pops because of the tiny water inside the kernel.",
+"t": true,
+"e": "Steam builds up pressure until the kernel bursts."
+},
+{
+"s": "Spiders are insects.",
+"t": false,
+"e": "Spiders have eight legs and are arachnids. Insects have six."
+},
+{
+"s": "The moon is slowly moving away from Earth.",
+"t": true,
+"e": "About 3.8 cm each year."
+},
+{
+"s": "Elephants are afraid of mice.",
+"t": false,
+"e": "That's a myth. Elephants don't mind mice much at all."
+},
+{
+"s": "Your fingernails grow faster than your toenails.",
+"t": true,
+"e": "Fingernails grow around three times faster."
+},
+{
+"s": "There's a fish that can climb waterfalls.",
+"t": true,
+"e": "Some gobies climb waterfalls using suction fins."
+},
+{
+"s": "Peanuts are actually nuts.",
+"t": false,
+"e": "Peanuts are legumes, related to beans and lentils."
+},
+{
+"s": "A group of crows is called a murder.",
+"t": true,
+"e": "A murder of crows, spooky but true."
+},
+{
+"s": "Humans are taller in the morning than at night.",
+"t": true,
+"e": "Spinal discs compress during the day, shrinking you up to a centimeter."
+},
+{
+"s": "Sound travels faster in water than in air.",
+"t": true,
+"e": "About four times faster."
+},
+{
+"s": "Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.",
+"t": true,
+"e": "The pyramid was built about 2,500 years before Cleopatra, and the Moon landing came about 2,000 years after her."
+},
+{
+"s": "Ants never sleep.",
+"t": false,
+"e": "Ants take many short power naps."
+},
+{
+"s": "An adult human has fewer bones than a baby.",
+"t": true,
+"e": "Babies have about 300, and many fuse into 206 in adults."
+},
+{
+"s": "Tomatoes are officially vegetables.",
+"t": false,
+"e": "Botanically they're fruits, though cooks treat them as vegetables."
+},
+{
+"s": "Polar bears have black skin under their fur.",
+"t": true,
+"e": "Black skin helps absorb heat from the Sun."
+},
+{
+"s": "Dogs sweat through their tongues.",
+"t": false,
+"e": "Dogs mostly sweat through their paw pads and cool by panting."
+},
+{
+"s": "A single strand of spaghetti is called a spaghetto.",
+"t": true,
+"e": "Spaghetti is the plural. One strand is a spaghetto."
+},
+{
+"s": "Earth is the only planet not named after a god.",
+"t": true,
+"e": "Every other planet in our solar system is named after a Roman god."
+},
+{
+"s": "Octopuses have blue blood.",
+"t": true,
+"e": "Copper-rich blood carries oxygen and looks blue."
+},
+{
+"s": "It's impossible to hum while holding your nose closed.",
+"t": true,
+"e": "Humming needs air to flow through your nose. Try it!"
+},
+{
+"s": "In seahorses, the male gives birth.",
+"t": true,
+"e": "Male seahorses carry the babies and deliver them."
+},
+{
+"s": "The Statue of Liberty was originally brown.",
+"t": true,
+"e": "It was copper-colored and turned green over decades due to oxidation."
+},
+{
+"s": "Sharks can blink.",
+"t": false,
+"e": "Most sharks have no eyelids, though some have a protective membrane."
+},
+{
+"s": "There is a lake in Australia that is naturally pink.",
+"t": true,
+"e": "Lake Hillier gets its color from tiny algae and bacteria."
+},
+{
+"s": "Owls can rotate their heads 360 degrees.",
+"t": false,
+"e": "They can turn about 270 degrees, which is still amazing."
+},
+{
+"s": "Sunflowers follow the Sun across the sky all day, even when fully grown.",
+"t": false,
+"e": "Young sunflowers do. Mature ones face east and stop moving."
+},
+{
+"s": "The first computer bug was a real moth.",
+"t": true,
+"e": "In 1947, a moth was found stuck in a computer relay at Harvard."
+},
+{
+"s": "Crocodiles can't stick out their tongues.",
+"t": true,
+"e": "Their tongues are attached to the roof of the mouth."
+},
+{
+"s": "Some turtles can breathe through their rear ends.",
+"t": true,
+"e": "Certain species absorb oxygen through the cloaca underwater."
+},
+{
+"s": "It takes light from the Sun about 8 minutes to reach Earth.",
+"t": true,
+"e": "About 8 minutes and 20 seconds."
+},
+{
+"s": "Carrots were originally purple.",
+"t": true,
+"e": "Orange carrots became popular in the 1600s in the Netherlands."
+},
+{
+"s": "A crocodile can't be found in the Americas.",
+"t": false,
+"e": "American crocodiles live in Florida and Central America."
+},
+{
+"s": "There are more people alive today than have ever died.",
+"t": false,
+"e": "About 100 billion people have lived. Around 8 billion are alive now."
+},
+{
+"s": "Giraffes have the same number of neck bones as mice.",
+"t": true,
+"e": "Almost all mammals have seven neck bones."
+},
+{
+"s": "An eel can generate enough electricity to power a small light bulb.",
+"t": true,
+"e": "An electric eel can produce up to 600 volts."
+},
+{
+"s": "Rainbows are full circles.",
+"t": true,
+"e": "From an airplane you can sometimes see the full circle."
+},
+{
+"s": "Gold is heavier than lead.",
+"t": true,
+"e": "Gold is denser than lead."
+},
+{
+"s": "Tigers have striped skin, not just striped fur.",
+"t": true,
+"e": "The stripes go all the way down to their skin."
+},
+{
+"s": "Pineapples grow on trees.",
+"t": false,
+"e": "They grow on low bushes close to the ground."
+},
+{
+"s": "The unicorn is the national animal of Scotland.",
+"t": true,
+"e": "Scotland picked the mythical unicorn centuries ago."
+},
+{
+"s": "Your stomach gets a new lining every few days.",
+"t": true,
+"e": "Stomach lining cells renew every 3 to 5 days."
+},
+{
+"s": "A hummingbird can fly backwards.",
+"t": true,
+"e": "It's the only bird that can truly fly backwards."
+},
+{
+"s": "Shrimp have their hearts in their heads.",
+"t": true,
+"e": "A shrimp's heart is in its head area."
+},
+{
+"s": "Vikings wore helmets with horns.",
+"t": false,
+"e": "There is no evidence Viking warriors wore horned helmets."
+},
+{
+"s": "Watermelons are 92 percent water.",
+"t": true,
+"e": "That's why they're so refreshing."
+},
+{
+"s": "Sloths only poop once a week.",
+"t": true,
+"e": "They climb down from the trees to do it."
+},
+{
+"s": "A bolt of lightning is hotter than the surface of the Sun.",
+"t": true,
+"e": "It heats the air to about 30,000 Kelvin, five times hotter than the Sun's surface."
+},
+{
+"s": "Elephants are the only animals that can't jump.",
+"t": false,
+"e": "Many animals can't jump, including sloths and hippos."
+},
+{
+"s": "Cats have more than 20 muscles in each ear.",
+"t": true,
+"e": "That's why they can swivel and point their ears."
+},
+{
+"s": "The Pacific Ocean is shrinking.",
+"t": true,
+"e": "It shrinks a few centimeters a year as tectonic plates move."
+}
+],
+"wyr": [
+{
+"a": "be able to fly",
+"b": "be able to turn invisible"
+},
+{
+"a": "have a pet dragon",
+"b": "have a pet unicorn"
+},
+{
+"a": "always have to sing instead of speak",
+"b": "always have to dance instead of walk"
+},
+{
+"a": "live in a treehouse",
+"b": "live in a houseboat"
+},
+{
+"a": "eat pizza every day",
+"b": "eat tacos every day"
+},
+{
+"a": "be the funniest person in the room",
+"b": "be the smartest person in the room"
+},
+{
+"a": "have unlimited pancakes",
+"b": "have unlimited ice cream"
+},
+{
+"a": "travel back in time",
+"b": "travel to the future"
+},
+{
+"a": "talk to animals",
+"b": "speak every human language"
+},
+{
+"a": "never have to sleep",
+"b": "never have to eat"
+},
+{
+"a": "live on the beach",
+"b": "live in the mountains"
+},
+{
+"a": "have a rewind button for your life",
+"b": "have a pause button for your life"
+},
+{
+"a": "have a robot butler",
+"b": "have a magic carpet"
+},
+{
+"a": "be a famous movie star",
+"b": "be a famous scientist"
+},
+{
+"a": "have super strength",
+"b": "have super speed"
+},
+{
+"a": "only whisper",
+"b": "only shout"
+},
+{
+"a": "explore the deep ocean",
+"b": "explore outer space"
+},
+{
+"a": "have a pool full of jelly",
+"b": "have a pool full of chocolate milk"
+},
+{
+"a": "have a house made of candy",
+"b": "have a house made of LEGO"
+},
+{
+"a": "be able to breathe underwater",
+"b": "be able to run on water"
+},
+{
+"a": "have a pet elephant",
+"b": "have a pet giraffe"
+},
+{
+"a": "have hands for feet",
+"b": "have feet for hands"
+},
+{
+"a": "always be 10 minutes late",
+"b": "always be 20 minutes early"
+},
+{
+"a": "have a snowball fight every day",
+"b": "have a water balloon fight every day"
+},
+{
+"a": "know how you will die",
+"b": "know when you will die"
+},
+{
+"a": "be a superhero with a silly name",
+"b": "be a villain with a cool name"
+},
+{
+"a": "have a magic wand",
+"b": "have a time machine"
+},
+{
+"a": "eat only sweet food forever",
+"b": "eat only salty food forever"
+},
+{
+"a": "live without music",
+"b": "live without movies"
+},
+{
+"a": "be a master chef",
+"b": "be a master musician"
+},
+{
+"a": "go on a road trip across the country",
+"b": "go on a cruise around the world"
+},
+{
+"a": "have a teleport door in your house",
+"b": "have a flying car"
+},
+{
+"a": "have the best vacation ever once",
+"b": "have a pretty good vacation every month"
+},
+{
+"a": "be able to read minds",
+"b": "be able to see the future"
+},
+{
+"a": "live in a world of cartoons",
+"b": "live in a world of video games"
+},
+{
+"a": "have a slide instead of stairs",
+"b": "have a fireman's pole instead of stairs"
+},
+{
+"a": "meet your favorite superhero",
+"b": "meet your favorite movie character"
+},
+{
+"a": "never get lost",
+"b": "never lose anything"
+},
+{
+"a": "have a bottomless bag of snacks",
+"b": "have a bottomless bag of books"
+},
+{
+"a": "swim with dolphins",
+"b": "ride a horse on the beach"
+},
+{
+"a": "be able to shrink to the size of an ant",
+"b": "be able to grow as tall as a building"
+},
+{
+"a": "spend a day at an amusement park",
+"b": "spend a day at a water park"
+},
+{
+"a": "have a lifetime supply of popcorn",
+"b": "have a lifetime supply of cookies"
+},
+{
+"a": "sleep in a cozy cabin in the snow",
+"b": "sleep in a tent under the stars"
+},
+{
+"a": "be the best player on a losing team",
+"b": "be the worst player on a winning team"
+},
+{
+"a": "have a personal chef",
+"b": "have a personal driver"
+},
+{
+"a": "hear every song only once",
+"b": "watch every movie only once"
+},
+{
+"a": "have a dinosaur theme park",
+"b": "have a space theme park"
+},
+{
+"a": "wake up with a new haircut every day",
+"b": "wake up with a new hair color every day"
+},
+{
+"a": "be stuck in a room full of puppies",
+"b": "be stuck in a room full of kittens"
+},
+{
+"a": "have a nose that grows when you tell a lie",
+"b": "have ears that wiggle when you're happy"
+},
+{
+"a": "be able to talk to plants",
+"b": "be able to talk to robots"
+},
+{
+"a": "have a glow-in-the-dark skin",
+"b": "have a rainbow-colored hair"
+},
+{
+"a": "only eat with chopsticks",
+"b": "only eat with a spoon"
+},
+{
+"a": "never be bored",
+"b": "never be tired"
+},
+{
+"a": "be invisible on Mondays",
+"b": "be able to fly on weekends"
+},
+{
+"a": "have a bike that can fly",
+"b": "have a skateboard that can swim"
+},
+{
+"a": "jump really high",
+"b": "run really fast"
+},
+{
+"a": "always find a coin when you look down",
+"b": "always find a sticker when you look up"
+},
+{
+"a": "have a talking dog",
+"b": "have a talking cat"
+},
+{
+"a": "be a pirate captain",
+"b": "be a space captain"
+},
+{
+"a": "have a never-ending summer",
+"b": "have a never-ending winter"
+},
+{
+"a": "live in a castle",
+"b": "live in a spaceship"
+},
+{
+"a": "be tiny with a giant friend",
+"b": "be giant with a tiny friend"
+},
+{
+"a": "have a slide that goes from your bed to the kitchen",
+"b": "have a trampoline in your bedroom"
+},
+{
+"a": "have a magic backpack that holds anything",
+"b": "have magic shoes that go anywhere"
+},
+{
+"a": "get a surprise present every week",
+"b": "get one huge present every year"
+},
+{
+"a": "lose your phone for a month",
+"b": "lose your favorite shoes for a month"
+},
+{
+"a": "see a shooting star",
+"b": "see a rainbow"
+},
+{
+"a": "go to a concert of your favorite band",
+"b": "go to a movie premiere"
+},
+{
+"a": "have x-ray vision",
+"b": "have super hearing"
+},
+{
+"a": "always have a bad hair day",
+"b": "always have a bad pun day"
+},
+{
+"a": "be a kid forever",
+"b": "be a grown-up right now"
+},
+{
+"a": "hug a polar bear",
+"b": "high-five a penguin"
+},
+{
+"a": "have a cup of hot chocolate in the snow",
+"b": "have an ice cream cone on the beach"
+},
+{
+"a": "have a pet robot",
+"b": "have a pet alien"
+},
+{
+"a": "make a movie",
+"b": "write a bestselling book"
+},
+{
+"a": "play any instrument perfectly",
+"b": "speak any language perfectly"
+},
+{
+"a": "camp in a forest",
+"b": "camp on a beach"
+},
+{
+"a": "wear a costume every day",
+"b": "wear pajamas every day"
+},
+{
+"a": "do a big surprise party",
+"b": "have a quiet movie night"
+},
+{
+"a": "find a treasure chest",
+"b": "find a hidden cave"
+},
+{
+"a": "be best friends with a wizard",
+"b": "be best friends with a robot"
+},
+{
+"a": "eat a giant cookie",
+"b": "eat a giant sandwich"
+},
+{
+"a": "live one day as a cat",
+"b": "live one day as a dog"
+},
+{
+"a": "have the ability to pause time",
+"b": "have the ability to speed up time"
+},
+{
+"a": "take a hot-air balloon ride",
+"b": "take a helicopter ride"
+},
+{
+"a": "have a picnic on the moon",
+"b": "have a picnic on a cloud"
+},
+{
+"a": "build a snowman every day",
+"b": "build a sandcastle every day"
+},
+{
+"a": "learn to juggle",
+"b": "learn to do magic tricks"
+},
+{
+"a": "have a secret door in your room",
+"b": "have a secret tunnel in your yard"
+},
+{
+"a": "see a dinosaur in real life",
+"b": "see a mermaid in real life"
+},
+{
+"a": "be a legendary chef who cooks for kings",
+"b": "be a legendary explorer who finds lost cities"
+},
+{
+"a": "get to the front of every line",
+"b": "get a free upgrade on everything"
+},
+{
+"a": "watch the sunrise",
+"b": "watch the sunset"
+},
+{
+"a": "have a robot to do your homework",
+"b": "have a robot to clean your room"
+},
+{
+"a": "always win at rock paper scissors",
+"b": "always win at tic tac toe"
+},
+{
+"a": "laugh at every joke",
+"b": "never laugh at jokes"
+},
+{
+"a": "be a great singer",
+"b": "be a great dancer"
+}
+],
+"words": [
+{
+"w": "elephant",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "giraffe",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "penguin",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "dolphin",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "octopus",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "kangaroo",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "squirrel",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "hedgehog",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "flamingo",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "cheetah",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "gorilla",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "panther",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "rabbit",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "turtle",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "dragonfly",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "butterfly",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "crocodile",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "hamster",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "peacock",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "walrus",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "lobster",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "jellyfish",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "ostrich",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "seahorse",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "beaver",
+"c": "Animals",
+"h": "🐾"
+},
+{
+"w": "banana",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "strawberry",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "pineapple",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "blueberry",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "watermelon",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "cherry",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "mango",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "apricot",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "raspberry",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "coconut",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "lemon",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "orange",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "peach",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "papaya",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "pomegranate",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "avocado",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "grapefruit",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "tangerine",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "melon",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "kiwi",
+"c": "Fruits",
+"h": "🍎"
+},
+{
+"w": "pizza",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "spaghetti",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "sandwich",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "pancake",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "burger",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "popcorn",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "chocolate",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "cheese",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "cookie",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "noodle",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "pretzel",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "waffle",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "muffin",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "pudding",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "burrito",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "omelette",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "sausage",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "cupcake",
+"c": "Food",
+"h": "🍕"
+},
+{
+"w": "planet",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "galaxy",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "rocket",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "comet",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "asteroid",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "astronaut",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "telescope",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "universe",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "meteor",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "eclipse",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "orbit",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "gravity",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "saturn",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "jupiter",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "neptune",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "satellite",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "nebula",
+"c": "Space",
+"h": "🚀"
+},
+{
+"w": "mountain",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "rainbow",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "volcano",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "waterfall",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "forest",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "thunder",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "lightning",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "glacier",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "desert",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "river",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "ocean",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "island",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "canyon",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "meadow",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "blizzard",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "sunrise",
+"c": "Nature",
+"h": "🌳"
+},
+{
+"w": "kitchen",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "pillow",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "blanket",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "window",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "mirror",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "curtain",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "staircase",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "garden",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "fireplace",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "bookshelf",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "toothbrush",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "umbrella",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "carpet",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "refrigerator",
+"c": "Around the house",
+"h": "🏠"
+},
+{
+"w": "doctor",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "teacher",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "pilot",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "firefighter",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "farmer",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "chef",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "painter",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "dentist",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "singer",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "plumber",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "carpenter",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "engineer",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "captain",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "librarian",
+"c": "Jobs",
+"h": "👩‍🔧"
+},
+{
+"w": "soccer",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "baseball",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "tennis",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "hockey",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "swimming",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "cycling",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "boxing",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "skiing",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "surfing",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "archery",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "volleyball",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "skating",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "gymnastics",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "marathon",
+"c": "Sports",
+"h": "⚽"
+},
+{
+"w": "adventure",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "treasure",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "mystery",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "giggle",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "sparkle",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "jungle",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "pirate",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "castle",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "wizard",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "dragon",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "unicorn",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "cartoon",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "festival",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "balloon",
+"c": "Fun words",
+"h": "🎉"
+},
+{
+"w": "keyboard",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "monitor",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "internet",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "robot",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "computer",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "battery",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "camera",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "headphones",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "software",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "password",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "website",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "laptop",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "printer",
+"c": "Tech",
+"h": "💻"
+},
+{
+"w": "speaker",
+"c": "Tech",
+"h": "💻"
+}
+]
+}

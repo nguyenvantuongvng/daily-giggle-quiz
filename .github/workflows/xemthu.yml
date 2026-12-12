@@ -23,12 +23,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-color-emoji
       - run: pip install -r reel/requirements.txt
       - name: Dựng video xem thử (không đăng)
-        env: { WORK_DIR: /tmp/svmn, KIND: '${{ github.event.inputs.kind || github.event.client_payload.kind }}', COUNTER: '${{ github.event.inputs.counter || github.event.client_payload.counter || 0 }}', CTA: '${{ github.event.client_payload.cta || 0 }}', RID: "${{ (github.event.inputs.kind || github.event.client_payload.kind) == 'meo' && 'R122' || '' }}" }
+        env: { WORK_DIR: /tmp/giggle, KIND: '${{ github.event.inputs.kind || github.event.client_payload.kind }}', COUNTER: '${{ github.event.inputs.counter || github.event.client_payload.counter || 0 }}', CTA: '${{ github.event.client_payload.cta || 0 }}', RID: '' }
         run: python reel/show.py
       - name: Lưu vào nhánh preview-<loạt>
         env: { KIND: '${{ github.event.inputs.kind || github.event.client_payload.kind }}' }
         run: |
-          mkdir out && cp /tmp/svmn/${KIND}.mp4 /tmp/svmn/${KIND}_caption.txt out/ && cd out
+          mkdir out && cp /tmp/giggle/${KIND}.mp4 /tmp/giggle/${KIND}_caption.txt out/ && cd out
           git init -q && git checkout -q -b preview-$KIND
           git config user.name "tuongspithue" && git config user.email "tuongspithue@users.noreply.github.com"
           git add . && git commit -q -m "xem thử $KIND"

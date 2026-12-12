@@ -2,7 +2,7 @@
 Cần 3 secret: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN. Thiếu thì bỏ qua, không làm hỏng bước đăng Facebook."""
 import json, os, sys, requests
 
-WORK = os.environ.get('WORK_DIR', '/tmp/svmn')
+WORK = os.environ.get('WORK_DIR', '/tmp/giggle')
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
     tok = requests.post('https://oauth2.googleapis.com/token', data=dict(client_id=cid, client_secret=sec, refresh_token=rt, grant_type='refresh_token'), timeout=60)
     if tok.status_code != 200: print('YouTube: lỗi đổi token', tok.status_code, tok.text[:300]); return 1
     h = {'Authorization': 'Bearer ' + tok.json()['access_token']}
-    body = {'snippet': {'title': title, 'description': desc, 'categoryId': '24', 'defaultLanguage': 'vi'},
+    body = {'snippet': {'title': title, 'description': desc, 'categoryId': '24', 'tags': ['puzzle', 'riddle', 'brain teaser', 'quiz', 'emoji', 'shorts', 'fun'], 'defaultLanguage': 'en', 'defaultAudioLanguage': 'en'},
             'status': {'privacyStatus': os.environ.get('YT_PRIVACY', 'private'), 'selfDeclaredMadeForKids': False}}
     data = open(vid, 'rb').read()
     r = requests.post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',

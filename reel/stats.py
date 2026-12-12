@@ -1,7 +1,7 @@
 """Đọc số liệu các Reel đã đăng (chỉ đọc). Chạy trong GitHub Actions."""
 import json, os, requests
 G = 'https://graph.facebook.com/v23.0'
-T = os.environ['FB_PAGE_TOKEN_SVMN']; P = os.environ['FB_PAGE_ID']
+T = os.environ['FB_PAGE_TOKEN_GIGGLE']; P = os.environ['FB_PAGE_ID']
 def get(path, **kw):
     kw['access_token'] = T
     try:

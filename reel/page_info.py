@@ -1,6 +1,6 @@
 """Đọc / cập nhật phần giới thiệu Trang (about, description) từ data/page_about.json."""
 import json, os, sys, requests
-G = 'https://graph.facebook.com/v23.0'; T = os.environ['FB_PAGE_TOKEN_SVMN']; P = os.environ['FB_PAGE_ID']
+G = 'https://graph.facebook.com/v23.0'; T = os.environ['FB_PAGE_TOKEN_GIGGLE']; P = os.environ['FB_PAGE_ID']
 def show(tag):
     r = requests.get(f'{G}/{P}', params={'fields': 'name,about,description,category,followers_count', 'access_token': T}, timeout=30)
     print(tag, r.status_code, json.dumps(r.json(), ensure_ascii=False)[:900])

@@ -1,6 +1,8 @@
-"""Bản mới 'gameshow tí hon': Mèo Vui (tiếng Việt) + Robot Tây (tiếng Anh).
-Ba loạt: KIND=meo (Mèo đố, Robot đoán sai) | odd (Tìm emoji khác biệt) | emoji (Đuổi hình bắt chữ).
-Hiện chỉ DỰNG video xem thử (không đăng). Dùng lại phông, emoji, âm thanh của make.py."""
+"""Daily Giggle Quiz: English-language gameshow Reels for a Western audience.
+Hosts: Mimi the Cat and Bolt the Robot. Series (internal kind -> public name):
+  odd = Odd Emoji Out | emoji = Emoji Charades | meo = Cat's Riddles | quyluat = Pattern Pop
+  dungsai = Fact or Fib | vuatv = Word Scramble | tienganh = Would You Rather
+Builds the video only; make.py posts it (Facebook Reel + Story, YouTube Short)."""
 import subprocess, os, sys, json, math, random, subprocess, asyncio, time
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -12,57 +14,37 @@ import music
 W, H, FPS, SR, WORK = 1080, 1920, 30, M.SR, M.WORK
 KIND = os.environ.get('KIND', 'meo')
 C = int(os.environ.get('COUNTER', '0'))
-KC = C  # số tin ĐÃ ĐĂNG của riêng loạt này (make.py truyền vào) - dùng để chọn nội dung lần lượt, không trùng khi đăng nhiều tin/ngày
-CAT_VOICES = ['vi-VN-HoaiMyNeural', 'vi-VN-NamMinhNeural']
-BOT_VOICES = ['en-US-GuyNeural', 'en-US-AndrewNeural', 'en-GB-SoniaNeural']
+KC = C  # number of posts already made in THIS series (picks content in order, no repeats)
+CAT_VOICES = ['en-US-AriaNeural', 'en-US-JennyNeural', 'en-GB-SoniaNeural']
+BOT_VOICES = ['en-US-GuyNeural', 'en-US-AndrewNeural', 'en-GB-RyanNeural']
+CAT_PITCH, CAT_RATE = '+6Hz', '+6%'
 BOT_FONT = 'ChakraPetch-Bold.ttf'
 BOT_FILL, BOT_FG, BOT_SUB = '#10243E', '#E6FBFF', '#7FE9FF'
+CAT_NAME, BOT_NAME = 'Mimi the Cat', 'Bolt the Robot'
+PAGE_NAME = 'Daily Giggle Quiz'
 
-THINK = 8.0  # số giây cho người xem suy nghĩ (Apps Script có thể gửi data.think để đổi)
-GUESS_DEFAULT = ('Hmm... is it a banana?', 'Hừm… là quả chuối hả?')
-KINDS = {  # mã: (tên Việt, tên Anh, câu Mèo hỏi)
-    'TN': ('Thành ngữ', 'Vietnamese idiom', 'Đây là thành ngữ gì?'), 'TU': ('Tục ngữ', 'Vietnamese proverb', 'Đây là câu tục ngữ nào?'),
-    'MA': ('Món ăn', 'Vietnamese food', 'Đây là món gì?'), 'DD': ('Địa danh', 'Place in Vietnam', 'Đây là nơi nào?'),
-    'VH': ('Văn hoá', 'Vietnamese culture', 'Đây là gì?'), 'GC': ('Ghép chữ', 'Word puzzle', 'Ghép lại thành từ gì?'),
-    # bộ cho trẻ em
-    'CV': ('Con vật', 'Animal', 'Đây là con gì nhỉ?'), 'QU': ('Trái cây & rau củ', 'Fruit and veggie', 'Đây là quả hay củ gì nhỉ?'),
-    'DV': ('Đồ vật', 'Everyday object', 'Đây là đồ vật gì nhỉ?'), 'NN': ('Nghề nghiệp', 'Job', 'Đây là nghề gì nhỉ?'),
-    'PT': ('Phương tiện', 'Vehicle', 'Đây là phương tiện gì nhỉ?'), 'AT': ('Tiếng kêu', 'Animal sound', 'Con vật này kêu thế nào nhỉ?'),
-    'MS': ('Màu sắc', 'Color', 'Đây là màu gì nhỉ?'), 'PM': ('Pha màu', 'Mixing colors', 'Trộn hai màu này ra màu gì nhỉ?'),
-    'DE': ('Đếm số', 'Counting', 'Có bao nhiêu nào? Đếm cùng Mèo nhé!'), 'CX': ('Cảm xúc', 'Feeling', 'Bạn nhỏ này đang thế nào nhỉ?'),
-    'HD': ('Hoạt động', 'Action', 'Bạn nhỏ đang làm gì nhỉ?'), 'TT': ('Thiên nhiên', 'Nature', 'Đây là gì nhỉ?'),
-    'AV': ('Đồ ăn vặt', 'Snack', 'Đây là món gì nhỉ?'), 'CT': ('Cơ thể', 'Body part', 'Đây là bộ phận nào nhỉ?'),
-    'DC': ('Đồ chơi', 'Toy', 'Đây là đồ chơi gì nhỉ?'),
-}
-KIND_BY_NAME = {v[0].lower(): k for k, v in KINDS.items()}
-ODD_PAIRS = [
-    [('🍎', '🍅'), ('🌕', '🌝'), ('🍊', '🍑'), ('🐶', '🐺'), ('🐱', '🐯'), ('⚽', '🏐'), ('🌹', '🌷'), ('🍓', '🍒'), ('🐸', '🐢'), ('🌞', '🌻'),
-     ('🐰', '🐭'), ('🦁', '🐯'), ('🍩', '🍪'), ('⭐', '🌟'), ('🐔', '🐤'), ('🍉', '🍈'), ('🚗', '🚕'), ('🎈', '🍎')],
-    [('😄', '😁'), ('🙂', '🙃'), ('🐵', '🙈'), ('😉', '😜'), ('😎', '🤓'), ('😺', '😸'), ('🙈', '🙉'), ('😇', '😊'), ('😋', '😛'), ('😴', '😪'),
-     ('🌛', '🌜'), ('🐼', '🐨'), ('😻', '😽'), ('😢', '😥'), ('🤗', '😊'), ('🐻', '🐹'), ('🍋', '🍐'), ('🌼', '🌻')],
-    [('😮', '😯'), ('😀', '😃'), ('🕐', '🕑'), ('😃', '😄'), ('🌑', '🌚'), ('😐', '😑'), ('🙁', '😕'), ('😦', '😧'), ('🕒', '🕓'), ('😬', '😁'),
-     ('😌', '😔'), ('😆', '😝'), ('🌓', '🌔'), ('😲', '😮'), ('🕕', '🕖'), ('😗', '😙'), ('🌖', '🌕'), ('😊', '☺')],
-]
+THINK = 8.0  # seconds for viewers to think (Apps Script can send data.think)
 
-
-# Lịch tuần 30 bài (từ 9/12): Thứ 2-6 mỗi ngày 4 bài (6:30, 11:45, 16:30, 19:30), Thứ 7 và Chủ nhật mỗi ngày 5 bài (thêm 7:30). Mỗi tuần (theo lượt xem YouTube 9/12): Tìm khác biệt 6, Đuổi hình 5, Vua Tiếng Việt 4, Mèo đố 4, Quy luật 4, 10 giây tiếng Anh 4, Đúng hay Sai 3.
-# Đuổi hình, Tìm khác biệt, tiếng Anh ưu tiên khung 16:30-21:00 (tốt nhất theo thống kê). PHẢI khớp CFG trong Apps Script (appscript/Code.gs).
+# Weekly schedule, 30 posts. Slot times are Vietnam time (the Apps Script clock) chosen for US/UK prime time:
+# 04:00 = 4pm ET / 9pm UK, 08:00 = 8pm ET / 5pm PT, 19:00 = 7am ET / 12pm UK, 21:00 = 9am ET (weekend only), 23:00 = 11am ET / 4pm UK.
+# MUST match CFG in appscript/Code.gs.
 WEEK_PLAN = [
-    ['quyluat', 'meo', 'odd', 'emoji'],                 # Thứ 2
-    ['vuatv', 'tienganh', 'emoji', 'odd'],              # Thứ 3
-    ['vuatv', 'quyluat', 'odd', 'emoji'],               # Thứ 4
-    ['meo', 'dungsai', 'odd', 'tienganh'],              # Thứ 5
-    ['tienganh', 'vuatv', 'odd', 'emoji'],              # Thứ 6
-    ['quyluat', 'dungsai', 'meo', 'emoji', 'odd'],      # Thứ 7
-    ['dungsai', 'meo', 'vuatv', 'quyluat', 'tienganh'], # Chủ nhật
+    ['quyluat', 'meo', 'odd', 'emoji'],                 # Mon
+    ['vuatv', 'tienganh', 'emoji', 'odd'],              # Tue
+    ['vuatv', 'quyluat', 'odd', 'emoji'],               # Wed
+    ['meo', 'dungsai', 'odd', 'tienganh'],              # Thu
+    ['tienganh', 'vuatv', 'odd', 'emoji'],              # Fri
+    ['quyluat', 'dungsai', 'meo', 'emoji', 'odd'],      # Sat
+    ['dungsai', 'meo', 'vuatv', 'quyluat', 'tienganh'], # Sun
 ]
-WEEK_EPOCH = '2026-11-23'  # một ngày Thứ Hai
-DAY_TIMES = [[(6, 30), (11, 45), (16, 30), (19, 30)]] * 5 + [[(6, 30), (7, 30), (11, 45), (16, 30), (19, 30)]] * 2  # Thứ 2 ... Chủ nhật, giờ Việt Nam
-KIND_VI = {'thu': 'Thử thách mới', 'odd': 'Tìm emoji khác biệt', 'meo': 'Mèo đố', 'emoji': 'Đuổi hình bắt chữ', 'tienganh': '10 giây tiếng Anh', 'quyluat': 'Quy luật nào đây', 'dungsai': 'Đúng hay sai', 'vuatv': 'Vua Tiếng Việt'}
+WEEK_EPOCH = '2026-12-14'  # a Monday
+DAY_TIMES = [[(4, 0), (8, 0), (19, 0), (23, 0)]] * 5 + [[(4, 0), (8, 0), (19, 0), (21, 0), (23, 0)]] * 2
+KIND_VI = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?',
+           'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?'}
+GUESS_DEFAULT = ('Hmm... is it a banana?', 'Hmm... is it a banana?')
 
 
 def slot_kind(day, idx):
-    """Loạt của bài thứ idx (từ 0) trong ngày `day` (số ngày kể từ WEEK_EPOCH)."""
     return WEEK_PLAN[day % 7][idx]
 
 
@@ -72,18 +54,23 @@ def _epoch_day():
 
 
 def teaser():
-    """Hẹn bài kế tiếp theo lịch thật: (giờ, tên loạt)."""
+    """Next scheduled post as (label, series name). Times are shown as a relative hint so they work for every timezone."""
     t = time.gmtime(time.time() + 7 * 3600); now = t.tm_hour * 60 + t.tm_min
     day = int((time.time() + 7 * 3600) // 86400) - _epoch_day()
     for i, (h, m) in enumerate(DAY_TIMES[day % 7]):
-        if h * 60 + m > now + 20: return f"{h}:{m:02d}", KIND_VI[slot_kind(day, i)]
-    h, m = DAY_TIMES[(day + 1) % 7][0]; return f"{h}:{m:02d} mai", KIND_VI[slot_kind(day + 1, 0)]
+        if h * 60 + m > now + 20: return 'Up next', KIND_VI[slot_kind(day, i)]
+    return 'Tomorrow', KIND_VI[slot_kind(day + 1, 0)]
 
 
-def load_v2(): return json.load(open(os.path.join(M.ROOT, 'data', 'content_v2.json'), encoding='utf8'))
+_DATA = {}
 
 
-def truthy(v): return str(v).strip().lower() in ('1', 'true', 'yes', 'x', 'có')
+def load_en():
+    if not _DATA: _DATA.update(json.load(open(os.path.join(M.ROOT, 'data', 'en_content.json'), encoding='utf8')))
+    return _DATA
+
+
+def truthy(v): return str(v).strip().lower() in ('1', 'true', 'yes', 'x')
 
 
 # ------------------------------------------------------------------ âm thanh
@@ -311,7 +298,7 @@ class Stage:
         self.ink = '#FFFFFF' if dark else th[5]
         self.title = pill(title, 44, th[6], '#FFFFFF', title_emoji)
         self.chars, self.cy, self.cs = chars, char_y, char_size
-        self.tag_cat = pill('Mèo Vui', 30, '#FFFFFF', th[5]); self.tag_bot = pill('Robot Tây', 30, BOT_FILL, BOT_FG)
+        self.tag_cat = pill(CAT_NAME, 30, '#FFFFFF', th[5]); self.tag_bot = pill(BOT_NAME, 30, BOT_FILL, BOT_FG)
 
     def talk(self, who, t):
         e = self.env.get(who); f = int(t * FPS)
@@ -374,22 +361,23 @@ def encode(draw, total, audio, out, shots=()):
     print('Đã dựng', out, round(total, 1), 'giây', os.path.getsize(out) // 1024, 'KB')
 
 
-# ------------------------------------------------------------------ Loạt 1: Mèo đố, Robot đoán sai
+
+
+
+# ------------------------------------------------------------------ Series: Cat's Riddles (Bolt guesses wrong)
 def make_meo(th, out, D):
-    if D.get('vq'):
-        r = dict(id=D.get('id', 'sheet'), vi_q=str(D['vq']).strip(), vi_a=str(D.get('va', '')).strip(), en_q=str(D.get('eq', '')).strip(),
-                 en_a=str(D.get('ea', '')).strip(), g_en=str(D.get('g_en', '')).strip(), g_vi=str(D.get('g_vi', '')).strip(), vi_only=truthy(D.get('vi_only', '')))
+    if D.get('q'):
+        r = dict(id=D.get('id', 'sheet'), q=str(D['q']).strip(), a=str(D.get('a', '')).strip(), g=str(D.get('g', '')).strip())
     else:
-        data = load_v2()['riddles']; rid = os.environ.get('RID')
-        r = next((x for x in data if x['id'] == rid), None) or M.pick(data, C, 29)
-    g_en, g_vi = (r['g_en'], r.get('g_vi', '')) if r.get('g_en') else GUESS_DEFAULT
-    vo = bool(r.get('vi_only')) or not r.get('en_q')  # câu chơi chữ: chỉ hỏi bằng tiếng Việt
-    ans_vi, ans_en = r['vi_a'].rstrip('.'), r['en_a'].rstrip('.')
+        data = load_en()['riddles']; rid = os.environ.get('RID')
+        r = next((x for x in data if x['id'] == rid), None) or data[spread_idx('riddle', [(x['q'],) for x in data], int(rid) if rid and rid.isdigit() else KC)]
+    guess = r.get('g') or GUESS_DEFAULT[0]
+    ans = r['a'].rstrip('.')
     tr = Track()
-    ask = say(hook('meo') + ' ' + r['vi_q'], CAT_VOICES, 'ask', '+6%', '+22Hz')
-    gs = say(g_en, BOT_VOICES, 'guess', '+0%', '-6Hz', robot=True)
-    a1 = say('Sai rồi! Đáp án là: ' + ans_vi + '.', CAT_VOICES, 'a1', '+6%', '+22Hz')
-    a2 = say('Oh! Vietnamese is so tricky!' if vo else 'Oh! ' + ans_en + '!', BOT_VOICES, 'a2', '+0%', '-6Hz', robot=True)
+    ask = say(hook('meo') + ' ' + r['q'], CAT_VOICES, 'ask', CAT_RATE, CAT_PITCH)
+    gs = say(guess, BOT_VOICES, 'guess', '+0%', '-6Hz', robot=True)
+    a1 = say('Nope! The answer is: ' + ans + '.', CAT_VOICES, 'a1', CAT_RATE, CAT_PITCH)
+    a2 = say(random.Random(KC).choice(['Oh! Of course!', 'Ha! I was so close!', 'My circuits are blushing!', 'Beep boop, that was clever!']), BOT_VOICES, 'a2', '+0%', '-6Hz', robot=True)
     lg = get_laugh(C, 2.4)
     t_ask = 0.25; tr.put(sfx_pop(), 0.0); e = tr.put(ask, t_ask, 'cat')
     t_cd = e + 0.15; tr.put(M.synth_ticks(THINK), t_cd)
@@ -398,20 +386,16 @@ def make_meo(th, out, D):
     t_rv = t_bz + 0.5; tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
     e = tr.put(a1, t_rv - 0.35, 'cat'); e = tr.put(a2, max(e, t_rv + 0.6) + 0.1, 'bot')
     t_end = e + 0.1; tr.put(lg * 0.9, t_end, 'cat'); total = t_end + 2.5
-    tr.put(music.calm_bgm(total, tr.speak, seed=4), 0.0)  # nhạc nền nhẹ, đổi theo từng video
+    tr.put(music.calm_bgm(total, tr.speak, seed=4), 0.0)
     audio, env = tr.mix(total)
-    st = Stage(th, f'MÈO ĐỐ · TẬP {C + 1}', '😺', total, env, tr.speak)
-    q_card = card(r['vi_q'], '' if vo else r['en_q'], th[0], th[1], th[4], th[5], th[6], tail='left')
-    g_card = card(g_en, g_vi, BOT_FONT, None, BOT_FILL, BOT_FG, BOT_SUB, tail='right', maxh=480)
-    a_card = card(ans_vi, ans_en, th[0], th[1], '#FFFFFF', '#0B6B3A', '#1971C2', header='ĐÁP ÁN · ANSWER', accent='#2BAE66', top=r['vi_q'], maxh=600, max_size=110)
-    B = D.get('board') or {}
-    if B.get('total'):  # Bảng vàng: số liệu thật từ bình luận của câu đố trước
-        end_p = pill(f"Câu trước: {B['total']} bạn đoán, {B.get('correct', 0)} bạn đúng", 38, th[6], '#FFFFFF', '🏆')
-        end_e = pill('Đến lượt bạn! · Your turn!', 32, '#FFFFFF', th[5])
-    else:
-        end_p = pill('Bạn đoán mất mấy giây?', 44, th[6], '#FFFFFF', '⏱️')
-        end_e = pill(f'Tiếp theo {teaser()[0]} · {teaser()[1]}', 32, '#FFFFFF', th[5], '⏰')
-    cdl = pill('Gõ đáp án vào bình luận!', 32, '#FFFFFF', th[5])
+    st = Stage(th, f"CAT'S RIDDLES · #{KC + 1}", '😺', total, env, tr.speak)
+    q_card = card(r['q'], '', th[0], th[1], th[4], th[5], th[6], tail='left')
+    g_card = card(guess, 'Bolt guesses...', BOT_FONT, None, BOT_FILL, BOT_FG, BOT_SUB, tail='right', maxh=480)
+    a_card = card(ans, '', th[0], th[1], '#FFFFFF', '#0B6B3A', '#1971C2', header='ANSWER', accent='#2BAE66', top=r['q'], maxh=600, max_size=110)
+    nxt = teaser()
+    end_p = pill('How fast did you guess?', 44, th[6], '#FFFFFF', '⏱️')
+    end_e = pill(f'{nxt[0]} · {nxt[1]}', 32, '#FFFFFF', th[5], '⏰')
+    cdl = pill('Type your answer in the comments!', 32, '#FFFFFF', th[5])
     CY = 660
 
     def draw(t):
@@ -440,8 +424,11 @@ def make_meo(th, out, D):
         return im
 
     encode(draw, total, audio, out, shots=(0.15, t_ask + 1.0, t_cd + 2.4, t_g + 0.8, t_bz + 0.25, t_rv + 0.5, t_end + 1.2))
-    return (f"😺 Mèo đố: {r['vi_q']}\n🤖 Robot Tây đoán sai mất rồi. Còn bạn thì sao?\n\n" + ('' if vo else f"🧩 {r['en_q']}\n") +
-            f"\n⏱️ Bạn đoán mất mấy giây? / How fast were you?\n\n#SongVuiMoiNgay #MeoDo #CauDoVui #Riddle #HocTiengAnh"), r['id']
+    return (f"😺 Cat's Riddle: {r['q']}\n🤖 Bolt the Robot guessed wrong. Can YOU solve it?\n\n⏱️ Drop your answer in the comments before you watch the reveal!\n\n"
+            "#DailyGiggleQuiz #Riddles #BrainTeaser #CanYouGuess #FunForAll"), r['id']
+
+
+
 
 
 # ------------------------------------------------------------------ Loạt 2: Tìm emoji khác biệt (4 màn, khó dần; màn 4 để khán giả tự tìm)
@@ -472,9 +459,9 @@ def make_odd(th, out, D):
     levels = _odd_levels(int(os.environ.get('RID') or KC))
     for lv, d in zip(levels, (THINK - 3.0, THINK - 1.5, THINK, THINK + 3.0)): lv['dur'] = d
     tr = Track(); t = 0.0
-    lines = [hook('odd') + ' Màn một.', 'Màn hai!', 'Màn ba. Khó đấy!', 'Màn cuối, siêu khó! Hãy tự tìm nhé. Tìm ra thì bình luận hàng và cột!']
+    lines = [hook('odd') + ' Level one.', 'Level two!', 'Level three. Getting tricky!', 'Final level, super hard! Find it yourself, then comment the row and column!']
     for li, lv in enumerate(levels):
-        v = say(lines[li], CAT_VOICES, f'l{li}', '+8%', '+22Hz')
+        v = say(lines[li], CAT_VOICES, f'l{li}', '+8%', CAT_PITCH)
         lv['t0'] = t; tr.put(sfx_whoosh(), t); e = tr.put(v, t + 0.1, 'cat')
         if li == 3: lv['t0'] = t; lv['cdstart'] = e + 0.1  # màn cuối: đồng hồ chạy sau khi Mèo nói xong
         else: lv['cdstart'] = t
@@ -482,12 +469,12 @@ def make_odd(th, out, D):
         lv['t1'] = lv['cdstart'] + lv['dur']
         if li < 3: tr.put(sfx_ting(), lv['t1']); t = lv['t1'] + 1.3
         else: tr.put(music.timeup(), lv['t1']); t = lv['t1'] + 0.3
-    v = say('Bạn tìm được mấy màn?', CAT_VOICES, 'end', '+6%', '+22Hz'); b = say('Comment the row and column of the odd emoji!', BOT_VOICES, 'endb', '+0%', '-6Hz', robot=True)
+    v = say('How many levels did you find?', CAT_VOICES, 'end', CAT_RATE, CAT_PITCH); b = say('Comment the row and column of the odd emoji!', BOT_VOICES, 'endb', '+0%', '-6Hz', robot=True)
     t_end = t; e = tr.put(v, t_end + 0.1, 'cat'); e = tr.put(b, e + 0.1, 'bot'); tr.put(get_laugh(C, 1.6) * 0.7, e, 'cat'); total = e + 1.7
     tr.put(music.odd_bgm(levels, t_end, total, tr.speak), 0.0)  # nhạc nền nhanh dần, hạ nhỏ khi có người nói
     audio, env = tr.mix(total)
-    st = Stage(th, f'TÌM EMOJI KHÁC BIỆT · TẬP {C + 1}', '🔍', total, env, tr.speak, char_y=1460, char_size=190)
-    sub = pill('Bạn tìm ra trong vài giây?  Can you spot it?', 28, '#FFFFFF', th[5])
+    st = Stage(th, f'ODD EMOJI OUT · #{KC + 1}', '🔍', total, env, tr.speak, char_y=1460, char_size=190)
+    sub = pill('Can you spot the odd one out?', 28, '#FFFFFF', th[5])
     GX, GY, GS = 70, 385, 940
     panel = Image.new('RGBA', (GS + 60, GS + 60), (0, 0, 0, 0)); ImageDraw.Draw(panel).rounded_rectangle((0, 0, GS + 59, GS + 59), 50, fill=(255, 255, 255, 215))
     lab = M.font(th[0], 26, th[1])
@@ -500,16 +487,16 @@ def make_odd(th, out, D):
                 M.paste_emoji(full, lv['b'] if (c, r) == lv['pos'] else lv['a'], c * cs + cs / 2, r * cs + cs / 2, sz)
         lv['full'] = full
         dim = full.copy(); dim.putalpha(dim.getchannel('A').point(lambda v: int(v * 0.25))); lv['dim'] = dim
-        lv['tag'] = pill(f"MÀN {li + 1}/4" + ('  ·  TỰ TÌM' if li == 3 else ''), 40, th[6], '#FFFFFF')
+        lv['tag'] = pill(f"LEVEL {li + 1}/4" + ('  ·  YOUR TURN' if li == 3 else ''), 40, th[6], '#FFFFFF')
     # màn cuối: số hàng, cột chạy dọc/ngang mép lưới để khán giả bình luận vị trí
     cs4 = levels[3]['cs']; lay = Image.new('RGBA', (GS + 60, GS + 60), (0, 0, 0, 0)); d4 = ImageDraw.Draw(lay)
     for k in range(levels[3]['n']):
         d4.text((30 + k * cs4 + cs4 / 2, 15), str(k + 1), font=lab, fill=th[6], anchor='mm')
         d4.text((15, 30 + k * cs4 + cs4 / 2), str(k + 1), font=lab, fill=th[6], anchor='mm')
     levels[3]['labels'] = lay
-    endc = card('Bạn tìm được mấy màn?', 'Màn 4: bình luận hàng và cột nhé!', th[0], th[1], th[4], th[5], th[6], maxh=420)
-    tz = pill(f'Tiếp theo {teaser()[0]} · {teaser()[1]}', 32, '#FFFFFF', th[5], '⏰'); fz = pill(CTA_PILLS[C % len(CTA_PILLS)], 36, th[6], '#FFFFFF', '🔔')
-    hint4 = pill('Gõ hàng, cột vào bình luận!', 26, '#FFFFFF', th[5], '💬')
+    endc = card('How many levels did you find?', 'Level 4: comment the row and column!', th[0], th[1], th[4], th[5], th[6], maxh=420)
+    tz = pill(f'{teaser()[0]} · {teaser()[1]}', 32, '#FFFFFF', th[5], '⏰'); fz = pill(CTA_PILLS[C % len(CTA_PILLS)], 36, th[6], '#FFFFFF', '🔔')
+    hint4 = pill('Comment the row and column!', 26, '#FFFFFF', th[5], '💬')
 
     def draw(t):
         im = st.base(t)
@@ -546,425 +533,30 @@ def make_odd(th, out, D):
     L = levels
     encode(draw, total, audio, out, shots=(0.2, L[0]['t0'] + 2, L[0]['t1'] + 0.6, L[1]['t0'] + 2, L[2]['t0'] + 2, L[3]['t0'] + 3, L[3]['t1'] - 0.5, t_end + 1.5))
     bs = lambda x: x.split('|')[0]
-    return (f"🔍 Tìm emoji khác biệt: {' · '.join(bs(lv['a']) + bs(lv['b']) if bs(lv['a']) != bs(lv['b']) else bs(lv['a']) for lv in levels)} (4 màn khó dần)\n4 màn khó dần, màn cuối dành cho bạn tự tìm. Tìm ra thì bình luận hàng và cột nhé!\n"
-            "Spot the odd emoji! 4 levels, the last one is all yours. Comment the row and column when you find it!\n\n#SongVuiMoiNgay #TimDiemKhacBiet #OddOneOut #EmojiChallenge #BrainTeaser"), 'odd-' + '-'.join(lv['a'] + '+' + lv['b'] for lv in levels) + '@%d,%d,%d' % (levels[3]['pos'][1] + 1, levels[3]['pos'][0] + 1, levels[3]['n'])
-
-# ------------------------------------------------------------------ Câu hỏi của tuần: công bố lời giải màn 4 "Tìm emoji khác biệt" và câu 2 "Vua Tiếng Việt" trong tuần
-def _tuan_items(D):
-    """Các câu trong tuần: màn 4 emoji khác biệt, Vua Tiếng Việt câu 2, Quy luật nào đây, Đúng hay sai. Xen kẽ, mới nhất trước, tối đa 10 câu."""
-    odd, vtv, ql, ds = [], [], [], []
-    for e in (D.get('recap') or []):
-        cid = str(e.get('id') or '').replace('+cta', ''); k = e.get('kind')
-        try:
-            if k == 'odd' and '@' in cid:
-                segs, pos = cid[4:].split('@'); a, b = segs.split('-')[-1].split('+'); pp = pos.split(','); r, c = pp[0], pp[1]
-                odd.append({'k': 'odd', 'a': a, 'b': b, 'row': int(r), 'col': int(c), 'n': int(pp[2]) if len(pp) > 2 else 8})
-            elif k == 'vuatv' and cid.startswith('vtv-'):
-                q = next((x for x in _vtv_data()['sx'] if x['id'] == cid.split('-')[-1]), None)
-                if q: vtv.append({'k': 'card', 'tag': 'VUA TIẾNG VIỆT', 'emo': '👑', 'ask': f"Vua Tiếng Việt! Chủ đề {q['topic']}.", 'qmain': ' '.join(q['letters']),
-                                  'qsub': f"Chủ đề: {q['topic']}  ·  {q['n_letters']} chữ cái  ·  {q['n_words']} tiếng", 'qtop': 'Xếp lại các chữ cái thành từ có nghĩa',
-                                  'amain': q['a'], 'asub': q.get('en', ''), 'say_a': q['a'] + '.', 'en': q.get('en'), 'think': 6.0, 'cap': f"👑 Vua Tiếng Việt: {q['a']}"})
-            elif k == 'quyluat' and cid.startswith('ql-'):
-                _, a0, an = cid.split('-'); hit = next((p for kk in range(5) for p in _ql_pool(kk) if str(p[0][0]) == a0 and str(p[1]) == an), None)
-                if hit:
-                    seq_, ans_, rule_, lv_ = hit; shown = ',  '.join(str(x) for x in seq_) + ',  ?'
-                    ql.append({'k': 'card', 'tag': 'QUY LUẬT NÀO ĐÂY', 'emo': '🔢', 'ask': 'Quy luật nào đây? Số tiếp theo là gì?', 'qmain': shown, 'qsub': f'Level {lv_}/5 · What comes next?', 'qtop': 'Số tiếp theo?',
-                               'amain': str(ans_), 'asub': f'Quy luật: {rule_}', 'say_a': f'{ans_}. {rule_}.', 'en': None, 'think': 8.0, 'cap': f'🔢 Quy luật nào đây: {shown} → {ans_}'})
-            elif k == 'dungsai' and cid.startswith('ds-'):
-                vi, en, ok, ev, ee = DUNGSAI[int(cid[3:]) % len(DUNGSAI)]; ans = 'ĐÚNG' if ok else 'SAI'
-                ds.append({'k': 'card', 'tag': 'ĐÚNG HAY SAI', 'emo': '🤔', 'ask': 'Đúng hay sai? ' + vi, 'qmain': vi, 'qsub': en, 'qtop': None,
-                           'amain': ans, 'asub': ev, 'say_a': f'{ans}. {ev}', 'en': f"{'TRUE' if ok else 'FALSE'}!", 'think': 5.0, 'cap': f'🤔 Đúng hay sai: {vi} → {ans}'})
-        except Exception as ex: print('Bỏ qua câu tuần', cid, ex)
-    odd, vtv, ql, ds = odd[:4], vtv[:3], ql[:2], ds[:2]
-    out = []
-    for i in range(4):
-        for L in (odd, vtv, ql, ds):
-            if i < len(L): out.append(L[i])
-    out = out[:10]
-    if not out:  # tuần chưa có dữ liệu: lấy mẫu để video vẫn chạy được
-        q = _vtv_data()['sx']
-        for i in range(2):
-            x = q[(KC + i) % len(q)]
-            out.append({'k': 'card', 'tag': 'VUA TIẾNG VIỆT', 'emo': '👑', 'ask': f"Vua Tiếng Việt! Chủ đề {x['topic']}.", 'qmain': ' '.join(x['letters']), 'qsub': f"Chủ đề: {x['topic']}  ·  {x['n_letters']} chữ cái  ·  {x['n_words']} tiếng",
-                        'qtop': 'Xếp lại các chữ cái thành từ có nghĩa', 'amain': x['a'], 'asub': x.get('en', ''), 'say_a': x['a'] + '.', 'en': x.get('en'), 'think': 6.0, 'cap': f"👑 Vua Tiếng Việt: {x['a']}"})
-    return out
+    return (f"🔍 Odd Emoji Out: {' · '.join(bs(lv['a']) + bs(lv['b']) if bs(lv['a']) != bs(lv['b']) else bs(lv['a']) for lv in levels)} (4 levels, getting harder)\n"
+            "Spot the odd emoji! 4 levels, the last one is all yours. Comment the row and column when you find it!\n\n#DailyGiggleQuiz #OddOneOut #FindTheDifference #EmojiChallenge #BrainTeaser"), 'odd-' + '-'.join(lv['a'] + '+' + lv['b'] for lv in levels) + '@%d,%d,%d' % (levels[3]['pos'][1] + 1, levels[3]['pos'][0] + 1, levels[3]['n'])
 
 
-def make_tuan(th, out, D):
-    items = _tuan_items(D); n_ = len(items); GX, GY, GS = 70, 385, 940
-    tr = Track()
-    intro = say(hook('tuan').replace('IQ siêu khó', f'IQ {n_} câu siêu khó'), CAT_VOICES, 'in', '+6%', '+22Hz')
-    tr.put(sfx_pop(), 0.0); e = tr.put(intro, 0.25, 'cat'); t = e + 0.5; segs = []
-    for i, it in enumerate(items):
-        sg = dict(it=it, t0=t); tr.put(sfx_whoosh(), t)
-        if it['k'] == 'odd':
-            ask = say('Emoji khác biệt, màn bốn!', CAT_VOICES, f'qo{i}', '+6%', '+22Hz'); v = say(f"Hàng {it['row']}, cột {it['col']}.", CAT_VOICES, f'o{i}', '+6%', '+22Hz'); NT = 8.0
-        else:
-            ask = say(it['ask'], CAT_VOICES, f'qc{i}', '+6%', '+22Hz'); v = say(it['say_a'], CAT_VOICES, f'ac{i}', '+6%', '+22Hz'); NT = it['think']
-        e = tr.put(ask, t + 0.2, 'cat'); sg['cd'] = e + 0.15; sg['NT'] = NT; tr.put(M.synth_ticks(NT), sg['cd'])
-        sg['rv'] = sg['cd'] + NT; tr.put(sfx_ting(), sg['rv'])
-        if it['k'] != 'odd': tr.put(sfx_win(), sg['rv'] + 0.05)
-        e = tr.put(v, sg['rv'] + 0.1, 'cat')
-        if it['k'] != 'odd' and it.get('en'): e = tr.put(say(it['en'], BOT_VOICES, f'e{i}', '+0%', '-6Hz', robot=True), e + 0.1, 'bot')
-        sg['t1'] = e + 1.0; t = sg['t1']; segs.append(sg)
-    t_end = t
-    outv = say('Hẹn gặp lại nhé!', CAT_VOICES, 'out', '+6%', '+22Hz')
-    e = tr.put(outv, t_end + 0.1, 'cat'); tr.put(get_laugh(C, 1.6) * 0.8, e, 'cat'); total = e + 1.9
-    tr.put(music.tuan_bgm(total, tr.speak), 0.0)  # nhạc nền vui vẻ
-    audio, env = tr.mix(total)
-    st = Stage(th, f'THỬ THÁCH IQ · {n_} CÂU SIÊU KHÓ', '🧠', total, env, tr.speak, char_y=1460, char_size=190)
-    panel = Image.new('RGBA', (GS + 60, GS + 60), (0, 0, 0, 0)); ImageDraw.Draw(panel).rounded_rectangle((0, 0, GS + 59, GS + 59), 50, fill=(255, 255, 255, 215))
-    lab = M.font(th[0], 26, th[1])
-    for i, sg in enumerate(segs):
-        it = sg['it']
-        if it['k'] == 'odd':
-            G = it.get('n', 8); cs = GS / G; sz = int(cs * 0.94); sg['cs'], sg['sz'] = cs, sz
-            lay = Image.new('RGBA', (GS + 60, GS + 60), (0, 0, 0, 0)); d4 = ImageDraw.Draw(lay); sg['lay'] = lay
-            for k in range(G):
-                d4.text((30 + k * cs + cs / 2, 15), str(k + 1), font=lab, fill=th[6], anchor='mm'); d4.text((15, 30 + k * cs + cs / 2), str(k + 1), font=lab, fill=th[6], anchor='mm')
-            full = Image.new('RGBA', (GS, GS), (0, 0, 0, 0))
-            for r in range(G):
-                for c in range(G): M.paste_emoji(full, it['b'] if (c, r) == (it['col'] - 1, it['row'] - 1) else it['a'], c * cs + cs / 2, r * cs + cs / 2, sz)
-            dim = full.copy(); dim.putalpha(dim.getchannel('A').point(lambda v: int(v * 0.25))); sg['full'], sg['dim'] = full, dim
-            sg['tag'] = pill(f'CÂU {i + 1}/{n_} · TÌM EMOJI KHÁC BIỆT', 30, th[6], '#FFFFFF', '🔍')
-            sg['res'] = pill(f"Hàng {it['row']}  ·  Cột {it['col']}", 52, '#2BAE66', '#FFFFFF', '✅')
-        else:
-            sg['tag'] = pill(f"CÂU {i + 1}/{n_} · {it['tag']}", 30, th[6], '#FFFFFF', it['emo'])
-            sg['q'] = card(it['qmain'], it['qsub'], th[0], th[1], th[4], th[5], th[6], top=it['qtop'], maxh=700, max_size=96, sub_ratio=0.45)
-            sg['a'] = card(it['amain'], it['asub'], th[0], th[1], '#FFFFFF', '#0B6B3A' if it['amain'] != 'SAI' else '#C92A2A', '#1971C2', header='ĐÁP ÁN · ANSWER', accent='#2BAE66', maxh=700, max_size=110)
-    ic = card(f'Thử thách IQ {n_} câu siêu khó', f'IQ challenge · {n_} super hard questions', th[0], th[1], th[4], th[5], th[6], maxh=520)
-    end_p = pill(f'Bạn giải được mấy/{n_} câu?', 44, th[6], '#FFFFFF', '🧠'); end_e = pill(f'Tiếp theo {teaser()[0]} · {teaser()[1]}', 32, '#FFFFFF', th[5], '⏰'); CY = 760
-
-    def draw(t):
-        im = st.base(t); cat = '😺'; over = None
-        if t < segs[0]['t0']:
-            paste_c(im, ic, W / 2, 760, 0.93 + 0.07 * ease_back(t / 0.32))
-        elif t < t_end:
-            sg = max((s_ for s_ in segs if t >= s_['t0']), key=lambda s_: s_['t0']); u = t - sg['t0']; it = sg['it']
-            paste_c(im, sg['tag'], W / 2, 330, ease_back(u / 0.3))
-            if it['k'] == 'odd':
-                im.alpha_composite(panel, (GX - 30, GY - 30))
-                if t < sg['rv']:
-                    im.alpha_composite(sg['full'], (GX, GY)); im.alpha_composite(sg['lay'], (GX - 30, GY - 30))
-                    if t >= sg['cd']:
-                        left = max(0, 1 - (t - sg['cd']) / sg['NT']); d = ImageDraw.Draw(im); d.rounded_rectangle((GX, 1337, GX + GS, 1359), 12, fill=(255, 255, 255, 150))
-                        if left > 0: d.rounded_rectangle((GX, 1337, GX + max(24, GS * left), 1359), 12, fill='#FF3B30' if left < 0.3 else th[6])
-                        over = '🤔'; cat = '😼'
-                else:
-                    v = t - sg['rv']; im.alpha_composite(sg['dim'], (GX, GY)); im.alpha_composite(sg['lay'], (GX - 30, GY - 30))
-                    cs, sz = sg['cs'], sg['sz']; cx, cy = GX + (it['col'] - 1) * cs + cs / 2, GY + (it['row'] - 1) * cs + cs / 2
-                    d = ImageDraw.Draw(im); rr = cs * (0.62 + 0.08 * math.sin(v * 12)); d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline='#FF3B30', width=10)
-                    M.paste_emoji(im, it['b'], cx, cy, int(sz * (1 + 0.35 * ease_back(v / 0.25))))
-                    paste_c(im, sg['res'], W / 2, 1385, ease_back((v - 0.3) / 0.3)); cat = '😸'; over = '👏'
-            elif t < sg['rv']:
-                paste_c(im, sg['q'], W / 2, CY, 0.93 + 0.07 * ease_back(u / 0.32)); over = '🤔'
-                if t >= sg['cd']:
-                    v_ = t - sg['cd']; fr = v_ - int(v_)
-                    paste_c(im, ring(1 - v_ / sg['NT'], max(1, int(math.ceil(sg['NT'] - v_))), st.th[6], '#FFFFFF'), W / 2, 1230, 1 + 0.16 * max(0, 1 - fr / 0.22)); cat = '😼'
-            else:
-                paste_c(im, sg['a'], W / 2, CY, 0.5 + 0.5 * ease_back((t - sg['rv']) / 0.32)); confetti(im, t - sg['rv'], C + 3); cat = '😸'; over = '👏'
-        else:
-            u = t - t_end
-            paste_c(im, end_p, W / 2, 1050, ease_back(u / 0.3)); paste_c(im, end_e, W / 2, 1135, ease_back((u - 0.15) / 0.3)); cat = '😹'
-        st.char(im, 'cat', cat, t, boost=1.5 if t >= t_end else 1.0, x=200); st.char(im, 'bot', '🤖', t, over=over, x=880)
-        return im
-
-    s0 = segs[0]; sl = segs[-1]
-    encode(draw, total, audio, out, shots=(0.2, s0['rv'] + 0.8, segs[min(1, n_ - 1)]['rv'] + 0.8, sl['rv'] + 0.8, t_end + 1.0))
-    lines = [f"🔍 Tìm emoji khác biệt (màn 4): hàng {sg['it']['row']}, cột {sg['it']['col']}" if sg['it']['k'] == 'odd' else sg['it']['cap'] for sg in segs]
-    d = time.strftime('%d/%m', time.gmtime(time.time() + 7 * 3600))
-    return (f"🧠 Thử thách IQ {n_} câu siêu khó · tuần {d}! Bạn giải được mấy câu?\n\n" + '\n'.join(lines) + "\n\nBạn giải được mấy câu? / How many did you get?\n\n"
-            "#SongVuiMoiNgay #ThuThachIQ #IQChallenge #TimDiemKhacBiet #VuaTiengViet #HocTiengAnh"), 'tuan-' + time.strftime('%Y%m%d', time.gmtime(time.time() + 7 * 3600))
 
 
-# ------------------------------------------------------------------ Loạt thử nghiệm: Đúng hay Sai / Quy luật nào đây / 10 giây tiếng Anh
-# Mỗi câu Đúng/Sai đều là kiến thức phổ thông đã được xác nhận; (câu VI, câu EN, đúng?, giải thích VI, giải thích EN)
-DUNGSAI = [
-    ("Cá heo thở bằng mang.", "Dolphins breathe with gills.", False, "Cá heo thở bằng phổi và phải nổi lên mặt nước để hít thở.", "Dolphins are mammals and breathe air with lungs."),
-    ("Mật ong bảo quản kín có thể để rất lâu mà không hỏng.", "Properly sealed honey can last a very long time without spoiling.", True, "Mật ong rất ít nước và có tính axit nên vi khuẩn khó phát triển.", "Honey has little water and is acidic, so bacteria struggle to grow."),
-    ("Quả chuối là một loại quả mọng theo thực vật học.", "Bananas are berries in botany.", True, "Theo thực vật học, chuối là quả mọng.", "Botanically, a banana is a berry."),
-    ("Dâu tây là quả mọng theo thực vật học.", "Strawberries are berries in botany.", False, "Dâu tây không phải quả mọng thực sự theo thực vật học.", "Botanically, strawberries are not true berries."),
-    ("Sét không bao giờ đánh hai lần vào cùng một chỗ.", "Lightning never strikes the same place twice.", False, "Sét có thể đánh nhiều lần vào cùng một nơi, nhất là chỗ cao.", "Lightning often strikes the same place again, especially tall objects."),
-    ("Con người chỉ dùng 10% bộ não.", "Humans only use 10% of their brain.", False, "Đây là lầm tưởng: gần như mọi vùng não đều được sử dụng.", "It is a myth: nearly all brain regions are used."),
-    ("Lạc đà trữ nước trong bướu.", "Camels store water in their humps.", False, "Bướu lạc đà chứa mỡ, không chứa nước.", "A camel's hump stores fat, not water."),
-    ("Bạch tuộc có ba trái tim.", "An octopus has three hearts.", True, "Hai tim bơm máu qua mang, một tim bơm máu đi khắp cơ thể.", "Two hearts pump blood to the gills, one to the body."),
-    ("Nước luôn sôi ở 100 độ C dù ở độ cao nào.", "Water always boils at 100°C at any altitude.", False, "Càng lên cao áp suất càng thấp nên nước sôi ở nhiệt độ thấp hơn.", "At higher altitude pressure drops, so water boils at a lower temperature."),
-    ("Thủ đô của Úc là Sydney.", "The capital of Australia is Sydney.", False, "Thủ đô của Úc là Canberra.", "The capital of Australia is Canberra."),
-    ("Thủ đô của Thổ Nhĩ Kỳ là Istanbul.", "The capital of Turkey is Istanbul.", False, "Thủ đô của Thổ Nhĩ Kỳ là Ankara.", "The capital of Turkey is Ankara."),
-    ("Cá vàng chỉ nhớ được trong 3 giây.", "Goldfish only remember things for 3 seconds.", False, "Cá vàng có thể nhớ trong nhiều tháng.", "Goldfish can remember things for months."),
-    ("Dơi bị mù.", "Bats are blind.", False, "Dơi nhìn được, và nhiều loài còn dùng siêu âm để định hướng.", "Bats can see, and many also use echolocation."),
-    ("Mặt Trăng tự phát ra ánh sáng.", "The Moon makes its own light.", False, "Mặt Trăng chỉ phản chiếu ánh sáng Mặt Trời.", "The Moon only reflects sunlight."),
-    ("Sao Kim là hành tinh gần Mặt Trời nhất.", "Venus is the closest planet to the Sun.", False, "Hành tinh gần Mặt Trời nhất là Sao Thủy.", "The closest planet to the Sun is Mercury."),
-    ("Gấu trúc thuộc bộ Ăn thịt dù chủ yếu ăn tre.", "Giant pandas belong to the order Carnivora even though they mostly eat bamboo.", True, "Gấu trúc thuộc họ Gấu, bộ Ăn thịt, nhưng ăn tre là chính.", "Pandas are bears, in the order Carnivora, but mostly eat bamboo."),
-    ("Mèo luôn rơi xuống bằng bốn chân an toàn từ mọi độ cao.", "Cats always land safely on their feet from any height.", False, "Mèo biết xoay người khi rơi nhưng vẫn có thể bị thương nặng.", "Cats can twist in the air but can still be badly hurt."),
-    ("Vàng là kim loại dẫn điện tốt nhất.", "Gold is the best electrical conductor among metals.", False, "Bạc dẫn điện tốt nhất trong các kim loại.", "Silver is the best electrical conductor among metals."),
-    ("Cá voi là loài cá.", "Whales are fish.", False, "Cá voi là động vật có vú, thở bằng phổi và nuôi con bằng sữa.", "Whales are mammals: they breathe air and nurse their young."),
-    ("Cá mập là một loài cá.", "Sharks are fish.", True, "Cá mập là cá sụn, thở bằng mang.", "Sharks are cartilaginous fish and breathe with gills."),
-    ("Số 0 là số chẵn.", "Zero is an even number.", True, "Số 0 chia hết cho 2 nên là số chẵn.", "Zero is divisible by 2, so it is even."),
-    ("Chim cánh cụt sống ở Bắc Cực.", "Penguins live at the North Pole.", False, "Chim cánh cụt sống chủ yếu ở Nam bán cầu, không phải Bắc Cực.", "Penguins live mostly in the Southern Hemisphere, not the Arctic."),
-    ("Nhện là côn trùng.", "Spiders are insects.", False, "Nhện có 8 chân, còn côn trùng có 6 chân.", "Spiders have 8 legs, insects have 6."),
-    ("Ngày Nhà giáo Việt Nam là ngày 20 tháng 11.", "Vietnamese Teachers' Day is on November 20.", True, "Ngày 20/11 hằng năm là Ngày Nhà giáo Việt Nam.", "November 20 each year is Teachers' Day in Vietnam."),
-    ("Ếch có thể hấp thụ nước qua da.", "Frogs can absorb water through their skin.", True, "Ếch hấp thụ nước qua da nên ít khi cần uống như chúng ta.", "Frogs take in water through their skin."),
-    ("Ánh sáng đi nhanh hơn âm thanh.", "Light travels faster than sound.", True, "Vì vậy ta thấy tia chớp trước khi nghe tiếng sấm.", "That is why we see lightning before we hear thunder."),
-    ("Cà chua là một loại quả theo thực vật học.", "A tomato is a fruit in botany.", True, "Cà chua có hạt và phát triển từ hoa nên là quả.", "A tomato develops from a flower and holds seeds, so it is a fruit."),
-    ("Cá heo ngủ khi chỉ một nửa bộ não nghỉ.", "Dolphins sleep with only half of their brain resting.", True, "Nhờ vậy cá heo vẫn nổi lên thở khi ngủ.", "That lets them keep surfacing to breathe while asleep."),
-    ('Đỉnh Everest là ngọn núi cao nhất trên mực nước biển.', 'Mount Everest is the highest mountain above sea level.', True, 'Everest cao khoảng 8.849 mét so với mực nước biển.', 'Everest rises about 8,849 meters above sea level.'),
-    ('Mặt Trời là một hành tinh.', 'The Sun is a planet.', False, 'Mặt Trời là một ngôi sao.', 'The Sun is a star.'),
-    ('Sao Hỏa còn được gọi là Hành tinh Đỏ.', 'Mars is called the Red Planet.', True, 'Bề mặt Sao Hỏa có nhiều oxit sắt nên có màu đỏ.', 'Iron oxide on its surface gives Mars a red color.'),
-    ('Sao Mộc là hành tinh lớn nhất Hệ Mặt Trời.', 'Jupiter is the largest planet in the Solar System.', True, 'Sao Mộc lớn hơn mọi hành tinh khác trong Hệ Mặt Trời.', 'Jupiter is bigger than every other planet in our Solar System.'),
-    ('Sao Thổ là hành tinh duy nhất có vành đai.', 'Saturn is the only planet with rings.', False, 'Sao Mộc, Sao Thiên Vương và Sao Hải Vương cũng có vành đai.', 'Jupiter, Uranus and Neptune also have rings.'),
-    ('Mùa hè xảy ra vì Trái Đất ở gần Mặt Trời hơn.', 'Summer happens because Earth is closer to the Sun.', False, 'Các mùa do trục Trái Đất nghiêng, không phải do khoảng cách.', "Seasons come from Earth's tilted axis, not its distance."),
-    ('Nhật thực xảy ra khi Mặt Trăng nằm giữa Trái Đất và Mặt Trời.', 'A solar eclipse happens when the Moon is between Earth and the Sun.', True, 'Mặt Trăng che khuất ánh sáng Mặt Trời một phần hoặc toàn phần.', 'The Moon blocks some or all of the sunlight.'),
-    ('Cơ thể người trưởng thành có 206 chiếc xương.', 'An adult human body has 206 bones.', True, 'Em bé có nhiều xương hơn vì một số xương sẽ dính lại khi lớn.', 'Babies have more bones because some fuse as they grow.'),
-    ('Tim người có hai ngăn.', 'The human heart has two chambers.', False, 'Tim người có bốn ngăn: hai tâm nhĩ và hai tâm thất.', 'The human heart has four chambers: two atria and two ventricles.'),
-    ('Máu trong tĩnh mạch có màu xanh.', 'Blood in your veins is blue.', False, 'Máu luôn có màu đỏ, chỉ là đỏ sẫm khi ít oxy.', 'Blood is always red, just darker when it has less oxygen.'),
-    ('Mỗi vùng trên lưỡi chỉ nếm được một vị riêng.', 'Each area of the tongue tastes only one flavor.', False, 'Đây là lầm tưởng: mọi vùng của lưỡi đều nếm được các vị.', 'It is a myth: all areas of the tongue can taste all flavors.'),
-    ('Gan có khả năng tự tái tạo.', 'The liver can regenerate itself.', True, 'Gan có thể mọc lại phần đã mất nếu còn khỏe mạnh.', 'A healthy liver can regrow lost parts.'),
-    ('Ăn cà rốt giúp bạn nhìn rõ trong bóng tối.', 'Eating carrots lets you see in the dark.', False, 'Cà rốt tốt cho mắt nhờ vitamin A nhưng không giúp nhìn trong bóng tối.', 'Carrots help your eyes with vitamin A but do not give night vision.'),
-    ('Móng tay mọc nhanh hơn móng chân.', 'Fingernails grow faster than toenails.', True, 'Móng tay mọc nhanh gấp khoảng ba lần móng chân.', 'Fingernails grow about three times faster than toenails.'),
-    ('Cơ thể người trưởng thành có khoảng 60% là nước.', 'An adult body is about 60% water.', True, 'Nước giúp cơ thể điều hoà nhiệt và vận chuyển chất dinh dưỡng.', 'Water helps regulate heat and carry nutrients.'),
-    ('Sấm do sét gây ra.', 'Thunder is caused by lightning.', True, 'Tia sét làm không khí nóng lên đột ngột và nổ thành tiếng sấm.', 'Lightning heats the air so fast that it booms.'),
-    ('Âm thanh truyền được trong chân không.', 'Sound can travel through a vacuum.', False, 'Âm thanh cần môi trường như không khí hay nước để truyền đi.', 'Sound needs a medium such as air or water to travel.'),
-    ('Nước đá nặng hơn nước lỏng.', 'Ice is heavier than liquid water.', False, 'Nước đá nhẹ hơn nên nổi trên mặt nước.', 'Ice is less dense, so it floats.'),
-    ('Kim cương được tạo thành từ cacbon.', 'Diamonds are made of carbon.', True, 'Kim cương và than chì đều là các dạng của cacbon.', 'Diamond and graphite are both forms of carbon.'),
-    ('Ký hiệu hoá học của sắt là Fe.', 'The chemical symbol for iron is Fe.', True, 'Fe đến từ tên Latin của sắt là ferrum.', 'Fe comes from the Latin word ferrum.'),
-    ('Ký hiệu hoá học của vàng là Go.', 'The chemical symbol for gold is Go.', False, 'Ký hiệu hoá học của vàng là Au.', 'The chemical symbol for gold is Au.'),
-    ('Thủ đô của Nhật Bản là Tokyo.', 'The capital of Japan is Tokyo.', True, 'Tokyo là thủ đô và là thành phố lớn nhất Nhật Bản.', 'Tokyo is the capital and largest city of Japan.'),
-    ('Thủ đô của Canada là Toronto.', 'The capital of Canada is Toronto.', False, 'Thủ đô của Canada là Ottawa.', 'The capital of Canada is Ottawa.'),
-    ('Thủ đô của Brazil là Rio de Janeiro.', 'The capital of Brazil is Rio de Janeiro.', False, 'Thủ đô của Brazil là Brasília.', 'The capital of Brazil is Brasília.'),
-    ('Vạn Lý Trường Thành có thể nhìn rõ bằng mắt thường từ Mặt Trăng.', 'The Great Wall of China can be clearly seen from the Moon with the naked eye.', False, 'Từ Mặt Trăng không thể nhìn thấy Vạn Lý Trường Thành bằng mắt thường.', 'You cannot see the Great Wall from the Moon with the naked eye.'),
-    ('Vịnh Hạ Long là Di sản thiên nhiên thế giới của UNESCO.', 'Ha Long Bay is a UNESCO World Natural Heritage site.', True, 'Vịnh Hạ Long được UNESCO ghi danh lần đầu năm 1994.', 'UNESCO first listed Ha Long Bay in 1994.'),
-    ('Hang Sơn Đoòng là một trong những hang động lớn nhất thế giới.', 'Son Doong Cave is one of the largest caves in the world.', True, 'Hang Sơn Đoòng nằm trong Vườn quốc gia Phong Nha - Kẻ Bàng.', 'Son Doong lies in Phong Nha - Ke Bang National Park.'),
-    ('Quần thể di tích Cố đô Huế là Di sản văn hoá thế giới.', 'The Complex of Hue Monuments is a World Cultural Heritage site.', True, 'UNESCO công nhận Cố đô Huế năm 1993.', 'UNESCO recognized the Hue Monuments in 1993.'),
-    ('Phố cổ Hội An là Di sản văn hoá thế giới.', 'Hoi An Ancient Town is a World Cultural Heritage site.', True, 'UNESCO công nhận Phố cổ Hội An năm 1999.', 'UNESCO recognized Hoi An Ancient Town in 1999.'),
-    ('Thành cổ Quảng Trị nổi tiếng với cuộc chiến đấu kéo dài 81 ngày đêm năm 1972.', 'The Quang Tri Citadel is famous for the 81-day-and-night battle in 1972.', True, 'Đây là nơi tưởng nhớ các chiến sĩ đã hy sinh năm 1972.', 'It is a place to remember the soldiers who gave their lives in 1972.'),
-    ('Cầu Hiền Lương bắc qua sông Bến Hải.', 'Hien Luong Bridge crosses the Ben Hai River.', True, 'Cầu Hiền Lương nằm ở Quảng Trị, từng là cầu nối giữa hai bờ sông.', 'Hien Luong Bridge is in Quang Tri, once a link between the two riverbanks.'),
-    ('Địa đạo Vịnh Mốc nằm ở Quảng Trị.', 'The Vinh Moc Tunnels are in Quang Tri.', True, 'Đây là làng hầm dưới lòng đất ven biển ở Vĩnh Linh.', 'It is an underground village by the coast in Vinh Linh.'),
-    ('Ngày Quốc khánh Việt Nam là ngày 2 tháng 9.', "Vietnam's National Day is on September 2.", True, 'Ngày 2/9/1945 Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập.', 'On September 2, 1945, President Ho Chi Minh read the Declaration of Independence.'),
-    ('Ngày Quốc tế Lao động là ngày 1 tháng 6.', "International Workers' Day is on June 1.", False, 'Ngày Quốc tế Lao động là ngày 1 tháng 5.', "International Workers' Day is on May 1."),
-    ('Ngày Phụ nữ Việt Nam là ngày 20 tháng 10.', "Vietnamese Women's Day is on October 20.", True, 'Ngày 20/10 hằng năm là Ngày Phụ nữ Việt Nam.', "October 20 each year is Vietnamese Women's Day."),
-    ('Tết Trung thu rơi vào rằm tháng Tám âm lịch.', 'Mid-Autumn Festival falls on the 15th of the 8th lunar month.', True, 'Đêm rằm tháng Tám trăng thường rất tròn và sáng.', 'The moon is usually round and bright that night.'),
-    ('Bảng chữ cái tiếng Việt có 29 chữ cái.', 'The Vietnamese alphabet has 29 letters.', True, 'Gồm cả các chữ có dấu như ă, â, đ, ê, ô, ơ, ư.', 'It includes letters like ă, â, đ, ê, ô, ơ, ư.'),
-    ('Tiếng Việt có 6 thanh điệu.', 'Vietnamese has 6 tones.', True, 'Sáu thanh là ngang, huyền, sắc, hỏi, ngã, nặng.', 'The six tones are level, grave, acute, hook, tilde and heavy.'),
-    ('Bảng chữ cái tiếng Anh có 26 chữ cái.', 'The English alphabet has 26 letters.', True, 'Từ A đến Z gồm 26 chữ cái.', 'From A to Z there are 26 letters.'),
-    ('Trong tiếng Anh, từ library có nghĩa là hiệu sách.', 'In English, the word library means a bookstore.', False, 'Library nghĩa là thư viện, hiệu sách là bookstore.', 'Library means a place to borrow books; a bookstore is where you buy them.'),
-    ('Trong tiếng Anh, từ actually có nghĩa là hiện tại.', 'In English, the word actually means currently.', False, 'Actually nghĩa là thực ra, còn hiện tại là currently.', 'Actually means in fact; currently means at present.'),
-    ('Trong tiếng Anh, từ sensible có nghĩa là nhạy cảm.', 'In English, the word sensible means sensitive.', False, 'Sensible nghĩa là hợp lý, nhạy cảm là sensitive.', 'Sensible means reasonable; sensitive means easily affected.'),
-    ('Bit là đơn vị nhỏ nhất của thông tin trong máy tính.', 'A bit is the smallest unit of information in a computer.', True, 'Một bit chỉ có hai giá trị là 0 hoặc 1.', 'A bit has only two values: 0 or 1.'),
-    ('Một byte gồm 8 bit.', 'One byte has 8 bits.', True, 'Byte là đơn vị thường dùng để đo dung lượng.', 'A byte is the common unit for measuring storage.'),
-    ('Ngôn ngữ lập trình Python được đặt tên theo loài rắn.', 'The Python programming language is named after the snake.', False, 'Python được đặt tên theo nhóm hài Monty Python, biểu tượng rắn đến sau.', 'Python was named after the comedy group Monty Python.'),
-    ('Internet và World Wide Web là một.', 'The Internet and the World Wide Web are the same thing.', False, 'Internet là mạng lưới toàn cầu, Web chỉ là một dịch vụ chạy trên Internet.', 'The Internet is the global network; the Web is one service running on it.'),
-    ('Wi-Fi là viết tắt chính thức của Wireless Fidelity.', 'Wi-Fi is the official abbreviation of Wireless Fidelity.', False, 'Wi-Fi là tên thương mại, không phải từ viết tắt chính thức.', 'Wi-Fi is a brand name, not an official abbreviation.'),
-    ('Thư điện tử ra đời trước World Wide Web.', 'Email was invented before the World Wide Web.', True, 'Email xuất hiện từ năm 1971, còn Web ra đời cuối thập niên 1980.', 'Email appeared in 1971; the Web came in the late 1980s.'),
-    ('Hươu cao cổ có 7 đốt sống cổ, giống con người.', 'A giraffe has 7 neck bones, just like a human.', True, 'Đốt sống cổ của hươu cao cổ rất dài nhưng số lượng vẫn là 7.', "A giraffe's neck bones are very long but there are still 7."),
-    ('Cá ngựa đực là con mang thai và sinh con.', 'The male seahorse gets pregnant and gives birth.', True, 'Cá ngựa cái đẻ trứng vào túi của cá ngựa đực.', "The female lays eggs in the male's pouch."),
-    ('Rùa có thể chui ra khỏi mai của mình.', 'A turtle can climb out of its shell.', False, 'Mai là một phần của xương sống và xương sườn của rùa.', "The shell is part of the turtle's spine and ribs."),
-    ('Chim đà điểu vùi đầu xuống cát khi sợ hãi.', 'Ostriches bury their heads in the sand when scared.', False, 'Đây là lầm tưởng: đà điểu chạy rất nhanh hoặc nằm sát đất.', 'It is a myth: ostriches run fast or lie low on the ground.'),
-    ('Dơi là loài thú duy nhất có thể bay thực sự.', 'Bats are the only mammals that can truly fly.', True, 'Các loài thú khác chỉ lượn, riêng dơi vỗ cánh để bay.', 'Other mammals only glide; bats flap their wings to fly.'),
-    ('Bọ cạp là côn trùng.', 'Scorpions are insects.', False, 'Bọ cạp thuộc lớp hình nhện, giống nhện.', 'Scorpions are arachnids, like spiders.'),
-    ('Voi là động vật trên cạn lớn nhất hiện nay.', 'The elephant is the largest land animal today.', True, 'Voi châu Phi nặng tới vài tấn.', 'African elephants weigh several tons.'),
-    ('Hạt điều mọc ở bên ngoài quả điều.', 'A cashew nut grows outside the cashew fruit.', True, 'Hạt điều treo lủng lẳng ở đầu quả điều.', 'The nut hangs from the end of the cashew apple.'),
-    ('Dưa hấu chủ yếu là nước.', 'Watermelon is mostly water.', True, 'Dưa hấu chứa khoảng 90% là nước.', 'Watermelon is about 90% water.'),
-    ('Quả táo có thể nổi trên mặt nước.', 'An apple can float on water.', True, 'Khoảng một phần tư quả táo là không khí nên nó nổi.', 'About a quarter of an apple is air, so it floats.'),
-    ('Một năm nhuận có 366 ngày.', 'A leap year has 366 days.', True, 'Năm nhuận có thêm ngày 29 tháng 2.', 'A leap year has an extra day on February 29.'),
-    ('Một giờ có 3.600 giây.', 'One hour has 3,600 seconds.', True, 'Một giờ có 60 phút, mỗi phút 60 giây.', 'One hour has 60 minutes of 60 seconds each.'),
-    ('Một đội bóng đá có 11 cầu thủ trên sân.', 'A football team has 11 players on the field.', True, 'Mỗi đội có 11 cầu thủ, trong đó một thủ môn.', 'Each team has 11 players, including one goalkeeper.'),
-    ('Cá sấu có thể thè lưỡi ra ngoài.', 'Crocodiles can stick their tongues out.', False, 'Lưỡi cá sấu dính chặt vào đáy miệng nên không thè ra được.', "A crocodile's tongue is attached to the floor of its mouth."),
-    ('Trứng nổi trong nước muối đậm đặc.', 'An egg floats in very salty water.', True, 'Nước muối đậm đặc nặng hơn nên đẩy quả trứng nổi lên.', 'Salty water is denser, so it pushes the egg up.'),
-    ('Trái Đất có hình cầu hơi dẹt ở hai cực.', 'Earth is a sphere slightly flattened at the poles.', True, 'Trái Đất tự quay nên phình ra một chút ở xích đạo.', "Earth's spin makes it bulge slightly at the equator."),
-    ('Đường bờ biển Việt Nam dài hơn 3.200 km.', "Vietnam's coastline is longer than 3,200 km.", True, 'Bờ biển Việt Nam dài khoảng 3.260 km.', "Vietnam's coastline is about 3,260 km long."),
-    ('Quốc kỳ Việt Nam có ngôi sao vàng năm cánh trên nền đỏ.', 'The Vietnamese flag has a five-pointed yellow star on a red background.', True, 'Đó là cờ đỏ sao vàng.', 'It is the red flag with a yellow star.'),
-    ('Sông Mê Kông chảy qua Việt Nam.', 'The Mekong River flows through Vietnam.', True, 'Sông Mê Kông đổ ra biển ở đồng bằng sông Cửu Long.', 'The Mekong reaches the sea in the Mekong Delta.'),
-    ('Kim tự tháp Giza nằm ở Ai Cập.', 'The Pyramids of Giza are in Egypt.', True, 'Các kim tự tháp Giza nằm gần thủ đô Cairo của Ai Cập.', 'The Giza pyramids stand near Cairo, Egypt.'),
-    ('Tháp nghiêng Pisa nằm ở Pháp.', 'The Leaning Tower of Pisa is in France.', False, 'Tháp nghiêng Pisa nằm ở Ý.', 'The Leaning Tower of Pisa is in Italy.'),
-    ('Thủ đô của Thụy Sĩ là Zurich.', 'The capital of Switzerland is Zurich.', False, 'Thủ đô của Thụy Sĩ là Bern.', 'The capital of Switzerland is Bern.'),
-    ('Thủ đô của New Zealand là Auckland.', 'The capital of New Zealand is Auckland.', False, 'Thủ đô của New Zealand là Wellington.', 'The capital of New Zealand is Wellington.'),
-    ('Thủ đô của Myanmar là Yangon.', 'The capital of Myanmar is Yangon.', False, 'Thủ đô của Myanmar là Naypyidaw.', 'The capital of Myanmar is Naypyidaw.'),
-    ('Thủ đô của Lào là Viêng Chăn.', 'The capital of Laos is Vientiane.', True, 'Viêng Chăn là thủ đô của nước Lào.', 'Vientiane is the capital of Laos.'),
-    ('Nước biển mặn vì chứa nhiều muối hoà tan.', 'Seawater is salty because it contains lots of dissolved salt.', True, 'Muối từ đá và đất được sông đưa ra biển qua hàng triệu năm.', 'Rivers carried salts from rocks to the sea over millions of years.'),
-    ('Cây chuối là một loại cây thân thảo.', 'The banana plant is a giant herb.', True, 'Phần trông như thân cây chuối thực ra là các bẹ lá cuộn chặt.', "The 'trunk' is really tightly rolled leaf sheaths."),
-    ('Kiến có thể mang vật nặng gấp nhiều lần cơ thể chúng.', 'Ants can carry objects many times heavier than their own bodies.', True, 'Nhiều loài kiến nâng được vật nặng gấp 10 đến 50 lần cơ thể.', 'Many ants lift 10 to 50 times their own weight.'),
-    ('Trái Đất quay một vòng quanh Mặt Trời mất khoảng 365 ngày.', 'Earth takes about 365 days to orbit the Sun.', True, 'Đó là lý do một năm có khoảng 365 ngày, cộng thêm một ngày mỗi 4 năm.', 'That is why a year has about 365 days, plus a leap day every four years.'),
-    ('Đỉnh Fansipan là đỉnh núi cao nhất Việt Nam.', 'Fansipan is the highest mountain in Vietnam.', True, 'Fansipan cao khoảng 3.143 mét, được gọi là Nóc nhà Đông Dương.', 'Fansipan is about 3,143 meters tall, called the Roof of Indochina.'),
-    ('Thăng Long là tên cũ của Hà Nội.', 'Thang Long is an old name of Hanoi.', True, 'Kinh thành Thăng Long được đặt tên từ năm 1010.', 'The capital was named Thang Long in 1010.'),
-    ('Bạch tuộc có máu màu xanh.', 'Octopus blood is blue.', True, 'Máu bạch tuộc chứa đồng nên có màu xanh.', 'Octopus blood contains copper, which makes it blue.'),
-    ('Ngày Thương binh Liệt sĩ của Việt Nam là ngày 27 tháng 7.', "Vietnam's War Invalids and Martyrs Day is on July 27.", True, 'Đây là dịp tri ân những người có công với đất nước.', 'It honors people who sacrificed for the country.'),
-    ('Ngày thành lập Quân đội nhân dân Việt Nam là ngày 22 tháng 12.', "The founding day of the Vietnam People's Army is December 22.", True, 'Quân đội được thành lập năm 1944.', 'The army was founded in 1944.'),
-    ('Tết Đoan Ngọ diễn ra vào mùng 5 tháng 5 âm lịch.', 'Doan Ngo Festival is on the 5th day of the 5th lunar month.', True, 'Còn gọi là Tết diệt sâu bọ.', 'It is also called the festival to kill pests.'),
-    ('Tết Nguyên đán luôn rơi vào cùng một ngày dương lịch mỗi năm.', 'Lunar New Year always falls on the same date every year.', False, 'Tết tính theo âm lịch nên ngày dương lịch thay đổi mỗi năm.', 'It follows the lunar calendar, so the date changes every year.'),
-    ('HTML là một ngôn ngữ lập trình.', 'HTML is a programming language.', False, 'HTML là ngôn ngữ đánh dấu dùng để mô tả cấu trúc trang web.', 'HTML is a markup language that describes web page structure.'),
-    ('Máy tính biểu diễn dữ liệu bằng hệ nhị phân chỉ gồm 0 và 1.', 'Computers represent data in binary using only 0 and 1.', True, 'Mỗi chữ số 0 hoặc 1 được gọi là một bit.', 'Each 0 or 1 is called a bit.'),
-    ('Máy tính ENIAC đời đầu nặng hơn 27 tấn.', 'The early ENIAC computer weighed over 27 tons.', True, 'ENIAC ra đời năm 1945 và chiếm cả một căn phòng lớn.', 'ENIAC was built in 1945 and filled a large room.'),
-    ('Tổ hợp phím Ctrl+X dùng để dán.', 'The shortcut Ctrl+X is used to paste.', False, 'Ctrl+X là cắt, còn Ctrl+V mới là dán.', 'Ctrl+X cuts; Ctrl+V pastes.'),
-    ('Thái Bình Dương là đại dương lớn nhất thế giới.', 'The Pacific is the largest ocean in the world.', True, 'Thái Bình Dương chiếm khoảng một phần ba bề mặt Trái Đất.', "The Pacific covers about a third of Earth's surface."),
-    ('Sahara là sa mạc lớn nhất thế giới.', 'The Sahara is the largest desert in the world.', False, 'Sa mạc lớn nhất là Nam Cực, Sahara chỉ là sa mạc nóng lớn nhất.', 'Antarctica is the largest desert; the Sahara is the largest hot desert.'),
-    ('Mặt Trăng quay quanh Trái Đất hết khoảng một tháng.', 'The Moon takes about a month to orbit Earth.', True, 'Một vòng mất khoảng 27 đến 29 ngày.', 'One orbit takes about 27 to 29 days.'),
-    ('Bộ xương cá mập làm bằng sụn.', "A shark's skeleton is made of cartilage.", True, 'Cá mập không có xương cứng mà có xương sụn nhẹ và dẻo.', 'Sharks have light, flexible cartilage instead of hard bone.'),
-    ('Chuột túi con mới sinh chỉ nhỏ cỡ một hạt đậu.', 'A newborn kangaroo is only about the size of a bean.', True, 'Chuột túi con mới sinh dài khoảng 2 cm rồi bò vào túi mẹ.', "A newborn is about 2 cm long and crawls into its mother's pouch."),
-    ('Trống đồng Đông Sơn là biểu tượng của nền văn hoá Đông Sơn.', 'The Dong Son bronze drum is a symbol of the Dong Son culture.', True, 'Trống đồng có hoa văn mặt trời, chim Lạc và cảnh sinh hoạt.', 'The drums show a sun pattern, Lac birds and scenes of daily life.'),
-    ('Một ngày trên Sao Kim dài hơn một năm trên Sao Kim.', 'A day on Venus is longer than a year on Venus.', True, 'Sao Kim tự quay rất chậm, mất khoảng 243 ngày Trái Đất cho một vòng.', 'Venus spins so slowly that one turn takes about 243 Earth days.'),
-    ('Sao Hải Vương có gió thổi nhanh hơn tốc độ âm thanh trên Trái Đất.', 'Neptune has winds faster than the speed of sound on Earth.', True, 'Gió trên Sao Hải Vương có thể gần 2.000 km mỗi giờ.', "Neptune's winds can approach 2,000 km per hour."),
-    ('Mặt Trời chiếm hơn 99% khối lượng của cả Hệ Mặt Trời.', "The Sun makes up over 99% of the Solar System's mass.", True, 'Tất cả các hành tinh cộng lại chưa đến 1%.', 'All the planets together make up less than 1%.'),
-    ('Mặt Trăng đang xa dần Trái Đất mỗi năm khoảng bốn xăng-ti-mét.', 'The Moon moves about four centimetres further from Earth each year.', True, 'Nó đang rất chậm rãi rời xa chúng ta.', 'It is drifting away slowly but surely.'),
-    ('Dấu chân phi hành gia trên Mặt Trăng có thể còn nguyên hàng triệu năm.', "Astronauts' footprints on the Moon could last millions of years.", True, 'Trên Mặt Trăng không có gió hay mưa để xóa chúng.', 'There is no wind or rain on the Moon to wipe them away.'),
-    ('Sét nóng hơn bề mặt Mặt Trời.', 'Lightning is hotter than the surface of the Sun.', True, 'Tia sét có thể lên tới khoảng 30.000 độ C.', 'A lightning bolt can reach about 30,000 degrees Celsius.'),
-    ('Bông tuyết thường có sáu cạnh.', 'Snowflakes usually have six sides.', True, 'Cách các phân tử nước xếp khi đóng băng tạo ra hình sáu cạnh.', 'The way water molecules freeze together makes six-sided shapes.'),
-    ('Cầu vồng thật ra là một vòng tròn đầy đủ.', 'A rainbow is really a full circle.', True, 'Từ mặt đất ta chỉ thấy được nửa vòng tròn.', 'From the ground we see only half of it.'),
-    ('Ngày thời khủng long ngắn hơn 24 giờ.', 'A day in the time of the dinosaurs was shorter than 24 hours.', True, 'Trái Đất quay chậm dần nên ngày dài dần ra.', 'Earth keeps slowing down, so days grow longer.'),
-    ('Nhật thực toàn phần xảy ra được vì Mặt Trời và Mặt Trăng trông to gần bằng nhau trên bầu trời.', 'Total solar eclipses happen because the Sun and Moon look about the same size in the sky.', True, 'Mặt Trời to gấp ~400 lần nhưng cũng xa gấp ~400 lần.', 'The Sun is ~400 times bigger but also ~400 times further.'),
-    ('Gấu Bắc Cực có bộ lông trong suốt, không phải màu trắng.', 'Polar bear fur is actually clear, not white.', True, 'Lông rỗng phản chiếu ánh sáng nên trông trắng, còn da gấu màu đen.', 'Hollow hairs scatter light so they look white; the skin is black.'),
-    ('Hà mã tiết ra chất màu đỏ cam giúp chống nắng cho da.', 'Hippos make a red-orange liquid that helps protect their skin from the sun.', True, 'Chất này còn giúp ngăn vi khuẩn.', 'It also helps block germs.'),
-    ('Hươu cao cổ có lưỡi màu xanh đen.', "A giraffe's tongue is bluish-black.", True, 'Màu sẫm giúp lưỡi không bị cháy nắng khi ăn lá trên cao.', 'The dark colour protects it from sunburn.'),
-    ('Dấu vân tay của gấu túi koala gần giống dấu vân tay người.', 'Koala fingerprints look almost like human ones.', True, 'Chúng giống đến mức khó phân biệt dưới kính hiển vi.', 'They are hard to tell apart under a microscope.'),
-    ('Ong mật nhảy múa để chỉ cho đồng bọn chỗ có hoa.', 'Honeybees dance to show friends where the flowers are.', True, 'Điệu nhảy cho biết cả hướng lẫn khoảng cách.', 'The dance shows both direction and distance.'),
-    ('Sao biển không có bộ não.', 'Starfish have no brain.', True, 'Chúng chỉ có mạng lưới dây thần kinh chạy khắp cơ thể.', 'They have a network of nerves instead.'),
-    ('Cá voi xanh lớn hơn cả khủng long lớn nhất từng biết.', 'The blue whale is bigger than any dinosaur we know of.', True, 'Nó là loài vật lớn nhất từng sống trên Trái Đất.', 'It is the largest animal ever to have lived.'),
-    ('Con quạ có thể nhận ra khuôn mặt người.', 'Crows can recognise human faces.', True, 'Quạ còn nhớ mặt người trêu chọc chúng trong nhiều năm.', 'They remember people who were unkind to them for years.'),
-    ('Rùa biển tìm về bãi biển nơi mình nở nhờ từ trường của Trái Đất.', "Sea turtles find their birth beach using Earth's magnetic field.", True, 'Chúng như mang theo một chiếc la bàn trong người.', 'They carry a kind of built-in compass.'),
-    ('Cá mập xuất hiện trước cả những cái cây đầu tiên trên Trái Đất.', 'Sharks appeared before the first trees on Earth.', True, 'Tổ tiên cá mập có mặt từ hơn 400 triệu năm trước.', 'Their ancestors date back over 400 million years.'),
-    ('Gián có thể sống thêm nhiều ngày sau khi mất đầu.', 'A cockroach can live for days after losing its head.', True, 'Nó thở qua các lỗ nhỏ trên thân nên chưa chết ngay.', 'It breathes through tiny holes in its body.'),
-    ('Chuồn chuồn đã bay lượn từ trước thời khủng long.', 'Dragonflies were flying before the dinosaurs.', True, 'Tổ tiên của chuồn chuồn có hơn 300 triệu năm tuổi.', 'Their ancestors are over 300 million years old.'),
-    ('Sâu bướm gần như tan thành chất lỏng bên trong kén trước khi thành bướm.', 'A caterpillar almost melts into liquid inside its cocoon before becoming a butterfly.', True, 'Sau đó cơ thể mới được tạo lại từ chất lỏng ấy.', 'Then a new body is built from it.'),
-    ('Cá ngựa đực là bên mang thai.', 'The male seahorse is the one that gets pregnant.', True, 'Cá ngựa cái đẻ trứng vào túi của cá đực.', "The female lays her eggs in the male's pouch."),
-    ('Mắt của mực khổng lồ to bằng cái đĩa ăn cơm.', "A giant squid's eye is as big as a dinner plate.", True, 'Đó là một trong những đôi mắt lớn nhất của mọi loài vật.', 'It is one of the largest eyes in the animal world.'),
-    ('Dâu tây có hạt nằm ở bên ngoài quả.', 'A strawberry has its seeds on the outside.', True, 'Những chấm nhỏ trên vỏ dâu chính là các hạt.', 'Those little dots are the seeds.'),
-    ('Ban đầu cà rốt thường có màu tím hoặc vàng.', 'Carrots were originally often purple or yellow.', True, 'Màu cam trở nên phổ biến về sau này.', 'Orange became popular later.'),
-    ('Người Maya và Aztec từng dùng hạt ca cao làm tiền.', 'The Maya and Aztecs used cacao beans as money.', True, 'Hạt ca cao là nguyên liệu làm sô-cô-la.', 'Cacao beans are what chocolate is made from.'),
-    ('Quả dứa mọc trên một cây cao như cây dừa.', 'Pineapples grow on tall trees like coconuts.', False, 'Dứa mọc sát mặt đất, trên một bụi cây thấp.', 'Pineapples grow close to the ground on a low plant.'),
-    ('Nải chuối mọc chúc xuống đất.', 'Banana bunches hang pointing down at the ground.', False, 'Buồng chuối quay ngược lên trời, vòng cong hướng lên.', 'Banana fingers curve upward toward the sky.'),
-    ('Bàn phím QWERTY sinh ra để người ta gõ nhanh nhất có thể.', 'The QWERTY keyboard was made so people could type as fast as possible.', False, 'Nó được thiết kế để các thanh chữ của máy đánh chữ ít bị kẹt.', 'It was designed to stop typewriter bars jamming.'),
-    ('Chiếc chuột máy tính đầu tiên có vỏ bằng gỗ.', 'The first computer mouse had a wooden shell.', True, 'Nó ra đời từ những năm 1960 và chỉ có một nút bấm.', 'It appeared in the 1960s with just one button.'),
-    ('Công ty Google lúc mới ra đời có tên là BackRub.', 'Google was originally called BackRub.', True, 'Cái tên Google được đổi ngay sau đó.', 'The name was changed soon afterwards.'),
-    ('Từ robot trong tiếng Anh bắt nguồn từ tiếng Séc, nghĩa là lao động cưỡng bức.', 'The word robot comes from a Czech word meaning forced labour.', True, 'Nó xuất hiện lần đầu trong một vở kịch thế kỷ 20.', 'It first appeared in a 20th-century play.'),
-    ('Hang Sơn Đoòng đủ lớn để chứa cả một dãy phố nhà cao tầng.', 'Son Doong Cave is big enough to hold a whole city block of tall buildings.', True, 'Bên trong hang còn có sông ngầm và cả rừng cây.', 'Inside there is an underground river and even a jungle.'),
-    ('Địa đạo Vịnh Mốc từng có em bé chào đời dưới lòng đất.', 'Babies were born inside the Vinh Moc Tunnels.', True, 'Cả làng từng sống dưới lòng đất, có cả phòng sinh.', 'A whole village lived underground, even with a birthing room.'),
-    ('Bãi biển Cửa Tùng ở Quảng Trị được mệnh danh là nữ hoàng của các bãi tắm.', 'Cua Tung Beach in Quang Tri is called the queen of beaches.', True, 'Nơi đây nổi tiếng với nước trong xanh và cát vàng mịn.', 'It is known for clear blue water and fine golden sand.'),
-    ('Cái tên Việt Nam chính thức xuất hiện từ thời vua Gia Long.', 'The name Viet Nam became official under Emperor Gia Long.', True, 'Đó là vào năm 1804.', 'That was in 1804.'),
-    ('Việt Nam là nước xuất khẩu cà phê lớn thứ hai thế giới.', "Vietnam is the world's second-largest coffee exporter.", True, 'Cà phê là một trong những nông sản nổi tiếng của nước ta.', 'Coffee is one of our best-known crops.'),
-    ('Tim người đập khoảng một trăm nghìn lần mỗi ngày.', 'The human heart beats about a hundred thousand times a day.', True, 'Nó không nghỉ ngay cả khi bạn ngủ.', 'It never rests, even while you sleep.'),
-    ('Bộ não chỉ nặng khoảng 2% cơ thể nhưng dùng tới 20% năng lượng.', 'The brain is only about 2% of your weight but uses about 20% of your energy.', True, 'Nó làm việc suốt ngày đêm.', 'It works around the clock.'),
-    ('Mỗi người có một dấu lưỡi riêng, giống như dấu vân tay.', 'Everyone has a unique tongue print, just like a fingerprint.', True, 'Hình dạng và hoa văn lưỡi của mỗi người đều khác nhau.', "Each tongue's shape and pattern is different."),
-    ('Da là cơ quan lớn nhất trên cơ thể người.', 'Skin is the largest organ of the human body.', True, 'Da nặng vài ký và bao phủ khắp cơ thể.', 'It weighs a few kilos and covers the whole body.'),
-    ('Có thể có mưa kim cương trên Sao Thiên Vương và Sao Hải Vương.', 'It may rain diamonds on Uranus and Neptune.', True, 'Các nhà khoa học cho rằng áp suất khổng lồ ép cacbon thành kim cương.', 'Scientists think huge pressure squeezes carbon into diamonds.'),
-    ('Hoa hướng dương non quay theo Mặt Trời suốt ngày.', 'Young sunflowers turn to follow the Sun all day.', True, 'Chúng xoay từ hướng đông sang tây rồi lại quay về.', 'They swing from east to west, then reset overnight.'),
-    ('Chuối chứa một chút chất phóng xạ tự nhiên, hoàn toàn vô hại.', 'Bananas contain a tiny amount of natural radioactivity, completely harmless.', True, 'Là do trong chuối có kali, một nguyên tố rất cần cho cơ thể.', 'It comes from potassium, which our bodies need.'),
-    ('Cây tre là loài cây mọc nhanh nhất thế giới, có loài cao thêm gần một mét mỗi ngày.', 'Some bamboo grows almost a metre in a single day.', True, 'Một số loài tre có tốc độ mọc nhanh kỷ lục.', 'Some bamboo species hold growth records.')
-]
-ANH10 = [  # (nghĩa tiếng Việt, câu tiếng Anh, ghi chú)
-    ("Bạn khỏe không?", "How are you?", ""), ("Cảm ơn bạn rất nhiều", "Thank you very much", ""), ("Xin lỗi, tôi đến muộn", "Sorry, I am late", ""),
-    ("Bạn có thể giúp tôi không?", "Can you help me?", ""), ("Tôi không hiểu", "I do not understand", ""), ("Bạn có thể nói chậm hơn không?", "Can you speak more slowly?", ""),
-    ("Cái này giá bao nhiêu?", "How much is this?", ""), ("Tôi muốn một ly nước", "I would like a glass of water", ""), ("Nhà vệ sinh ở đâu?", "Where is the bathroom?", ""),
-    ("Rất vui được gặp bạn", "Nice to meet you", ""), ("Hẹn gặp lại bạn", "See you later", ""), ("Chúc một ngày tốt lành", "Have a nice day", ""),
-    ("Tôi đang học tiếng Anh", "I am learning English", ""), ("Bạn tên là gì?", "What is your name?", ""), ("Tôi đến từ Việt Nam", "I am from Vietnam", ""),
-    ("Bạn làm nghề gì?", "What do you do?", ""), ("Tôi đói rồi", "I am hungry", ""), ("Làm ơn cho tôi hoá đơn", "Could I have the bill, please?", ""),
-    ("Chúc mừng sinh nhật", "Happy birthday", ""), ("Chúc may mắn", "Good luck", ""), ("Đừng lo lắng", "Do not worry", ""),
-    ("Tôi nghĩ vậy", "I think so", ""), ("Tôi đồng ý", "I agree", ""), ("Không sao đâu", "It is okay", ""),
-    ("Bạn đang ở đâu?", "Where are you?", ""), ("Mấy giờ rồi?", "What time is it?", ""), ("Tôi bị lạc đường", "I am lost", ""),
-    ("Chúc ngủ ngon", "Sleep well", ""), ("Hôm nay trời đẹp quá", "The weather is lovely today", ""),
-    ('Bạn có thể nhắc lại không?', 'Can you repeat that?', ''),
-    ('Xin chào, tôi là học sinh', 'Hello, I am a student', ''),
-    ('Tôi thích âm nhạc', 'I like music', ''),
-    ('Tôi có một người anh trai', 'I have an older brother', ''),
-    ('Gia đình tôi có bốn người', 'There are four people in my family', ''),
-    ('Hôm nay bạn thế nào?', 'How is your day?', ''),
-    ('Tôi hơi mệt', 'I am a little tired', ''),
-    ('Tôi đang vui lắm', 'I am very happy', ''),
-    ('Chúng ta đi ăn nhé', 'Let us go eat', ''),
-    ('Bạn thích món gì nhất?', 'What is your favorite food?', ''),
-    ('Món này ngon quá', 'This dish is delicious', ''),
-    ('Cho tôi xin thực đơn', 'Could I see the menu, please?', ''),
-    ('Tôi muốn gọi món', 'I would like to order', ''),
-    ('Làm ơn tính tiền', 'Check, please', ''),
-    ('Bạn có nói được tiếng Anh không?', 'Do you speak English?', ''),
-    ('Tôi nói được một chút', 'I speak a little', ''),
-    ('Xin hãy giúp tôi', 'Please help me', ''),
-    ('Tôi cần một chiếc taxi', 'I need a taxi', ''),
-    ('Đến sân bay mất bao lâu?', 'How long does it take to get to the airport?', ''),
-    ('Nhà ga ở đâu?', 'Where is the train station?', ''),
-    ('Hãy rẽ trái ở ngã tư', 'Turn left at the intersection', ''),
-    ('Đi thẳng rồi rẽ phải', 'Go straight and then turn right', ''),
-    ('Tôi muốn đặt một phòng', 'I would like to book a room', ''),
-    ('Phòng có điều hoà không?', 'Does the room have air conditioning?', ''),
-    ('Mật khẩu Wi-Fi là gì?', 'What is the Wi-Fi password?', ''),
-    ('Cho tôi mượn cây bút', 'Can I borrow your pen?', ''),
-    ('Bạn học lớp mấy?', 'What grade are you in?', ''),
-    ('Môn học yêu thích của bạn là gì?', 'What is your favorite subject?', ''),
-    ('Tôi thích môn Tin học', 'I like computer science', ''),
-    ('Bài tập này khó quá', 'This homework is too hard', ''),
-    ('Tôi quên mang sách rồi', 'I forgot to bring my book', ''),
-    ('Thầy cô có thể giải thích lại không?', 'Could you explain it again, teacher?', ''),
-    ('Tôi đã hoàn thành bài tập', 'I have finished my homework', ''),
-    ('Hôm nay trời mưa', 'It is raining today', ''),
-    ('Trời nóng quá', 'It is so hot', ''),
-    ('Trời lạnh quá', 'It is so cold', ''),
-    ('Tôi thức dậy lúc sáu giờ', "I wake up at six o'clock", ''),
-    ('Tôi đi ngủ lúc mười giờ', "I go to bed at ten o'clock", ''),
-    ('Cuối tuần bạn làm gì?', 'What do you do on weekends?', ''),
-    ('Tôi thích đọc sách', 'I like reading books', ''),
-    ('Tôi thích chơi bóng đá', 'I like playing football', ''),
-    ('Bạn có thích xem phim không?', 'Do you like watching movies?', ''),
-    ('Tôi sẽ gọi lại cho bạn', 'I will call you back', ''),
-    ('Đợi tôi một chút', 'Wait for me a moment', ''),
-    ('Tôi đang trên đường tới', 'I am on my way', ''),
-    ('Tôi xin lỗi vì đã làm phiền', 'I am sorry to bother you', ''),
-    ('Cảm ơn bạn đã giúp đỡ', 'Thank you for your help', ''),
-    ('Không có gì', 'You are welcome', ''),
-    ('Chúc mừng năm mới', 'Happy New Year', ''),
-    ('Chúc bạn thành công', 'I wish you success', ''),
-    ('Hãy giữ gìn sức khỏe', 'Take care of your health', ''),
-    ('Chúc bạn một chuyến đi vui vẻ', 'Have a nice trip', ''),
-    ('Tôi rất tự hào về bạn', 'I am very proud of you', ''),
-    ('Bạn làm tốt lắm', 'You did a great job', ''),
-    ('Đừng bỏ cuộc', 'Do not give up', ''),
-    ('Cố lên nhé', 'Keep going', ''),
-    ('Tôi tin ở bạn', 'I believe in you', ''),
-    ('Mọi chuyện sẽ ổn thôi', 'Everything will be fine', ''),
-    ('Chúc bạn học tốt', 'Study well', ''),
-    ('Hẹn gặp bạn ngày mai', 'See you tomorrow', ''),
-    ('Tôi đang ăn kiêng', 'I am on a diet', ''),
-    ('Cuối tuần này bạn rảnh không?', 'Are you free this weekend?', ''),
-    ('Để tôi suy nghĩ đã', 'Let me think about it', ''),
-    ('Không có vấn đề gì', 'No problem at all', ''),
-    ('Tôi sẽ cố gắng hết sức', 'I will do my best', ''),
-    ('Bạn nói đúng', 'You are right', ''),
-    ('Tôi hoàn toàn đồng ý', 'I totally agree', ''),
-    ('Thật là bất ngờ!', 'What a surprise!', ''),
-    ('Tôi nhớ bạn rất nhiều', 'I miss you so much', ''),
-    ('Chúc bạn cuối tuần vui vẻ', 'Have a great weekend', ''),
-    ('Bạn chụp giúp tôi tấm ảnh được không?', 'Could you take a photo for me?', ''),
-    ('Tôi muốn đổi phòng', 'I would like to change my room', ''),
-    ('Xe buýt này có đi qua trung tâm không?', 'Does this bus go downtown?', ''),
-    ('Tôi bị dị ứng đậu phộng', 'I am allergic to peanuts', ''),
-    ('Bạn nói to hơn một chút được không?', 'Could you speak up a little?', ''),
-    ('Tôi quay lại ngay', 'I will be right back', ''),
-    ('Cứ thong thả', 'Take your time', ''),
-    ('Tôi chưa quyết định', 'I have not decided yet', ''),
-    ('Mình cùng thử nhé', "Let's give it a try", ''),
-    ('Nghe có vẻ thú vị đấy', 'That sounds interesting', ''),
-    ('Tôi đang hơi bận', 'I am a bit busy right now', ''),
-    ('Đừng quên nhé', 'Do not forget', ''),
-    ('Thật nhẹ nhõm!', 'What a relief!', ''),
-]
-
-
+# ------------------------------------------------------------------ shared: spread order, pattern pool
 def _norm_txt(s):
-    import unicodedata, re
-    s = unicodedata.normalize('NFD', s.lower()); s = ''.join(c for c in s if unicodedata.category(c) != 'Mn').replace('đ', 'd')
-    return re.sub(r'[^a-z0-9 ]', ' ', s)
+    import re
+    return re.sub(r'[^a-z0-9 ]', ' ', s.lower())
 
 
 _SPREAD = {}
 
 
 def spread_idx(name, items, kc, gap=12):
-    """Thứ tự đăng: xáo theo vòng, các câu na ná nhau (cùng chủ đề/mẫu câu) cách nhau ít nhất `gap` lượt. Trả về chỉ số mục cho lượt kc."""
+    """Posting order: shuffled each cycle; look-alike items stay at least `gap` posts apart. Returns the item index for post kc."""
     import difflib
     n = len(items); cyc, i = divmod(kc, n)
     if (name, cyc) not in _SPREAD:
         txt = [' '.join(_norm_txt(x[0]).split()) for x in items]
         order = list(range(n)); random.Random(97 * 1000003 + cyc).shuffle(order)
         out = []; left = order[:]
-        if cyc > 0:  # nối vòng: tránh na ná với 'gap' câu cuối vòng trước
+        if cyc > 0:
             out = [spread_idx(name, items, (cyc - 1) * n + j, gap) for j in range(max(0, n - gap), n)]
         base = len(out)
         while left:
@@ -977,40 +569,37 @@ def spread_idx(name, items, kc, gap=12):
     return _SPREAD[(name, cyc)][i]
 
 
-def _ql_pool(k):
-    """Kho dãy mức k (0..4), xem reel/ql_pool.py."""
-    import ql_pool
-    return ql_pool.pool(k)
-
-
 def quyluat(seed):
-    """Dãy theo quy luật, tự tính đáp án: (dãy hiển thị, đáp án, mô tả quy luật, mức khó). Mức theo PATTERN (mức 1 ít, mức 3-4 nhiều); mỗi mức duyệt hết kho rồi mới lặp."""
+    """Number/letter pattern with computed answer: (shown sequence, answer, rule text, level 1-5)."""
     import ql_pool
-    k = ql_pool.PATTERN[seed % len(ql_pool.PATTERN)] - 1; P = _ql_pool(k)
+    k = ql_pool.PATTERN[seed % len(ql_pool.PATTERN)] - 1; P = ql_pool.pool(k)
     n_k = sum(1 for x in ql_pool.PATTERN if x - 1 == k)
     c = sum(1 for j in range(seed % len(ql_pool.PATTERN)) if ql_pool.PATTERN[j] - 1 == k)
     return P[((seed // len(ql_pool.PATTERN)) * n_k + c) % len(P)]
 
 
-def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, a_vi, a_en, think, caption, cid, afg='#0B6B3A', header='ĐÁP ÁN · ANSWER', top=None, bot_slow=False):
+# ------------------------------------------------------------------ shared single-question template
+def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, say_cat, say_bot, think, caption, cid, afg='#0B6B3A', header='ANSWER', top=None,
+            end_title='Did you get it?', ask_bar='Type your answer in the comments!'):
     tr = Track()
-    ask = say(hook(_HK) + ' ' + ask_text, CAT_VOICES, 'ask', '+4%', '+22Hz')
-    a1 = say(a_vi, CAT_VOICES, 'a1', '+6%', '+22Hz')
-    a2 = say(a_en, BOT_VOICES, 'a2', '-12%' if bot_slow else '+0%', '-6Hz', robot=not bot_slow)
+    ask = say(hook(_HK) + ' ' + ask_text, CAT_VOICES, 'ask', CAT_RATE, CAT_PITCH)
+    a1 = say(say_cat, CAT_VOICES, 'a1', CAT_RATE, CAT_PITCH)
+    a2 = say(say_bot, BOT_VOICES, 'a2', '+0%', '-6Hz', robot=True)
     lg = get_laugh(C, 2.4)
     tr.put(sfx_pop(), 0.0); e = tr.put(ask, 0.25, 'cat')
     t_cd = e + 0.15; tr.put(M.synth_ticks(think), t_cd)
     t_rv = t_cd + think; tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
     e = tr.put(a1, t_rv + 0.1, 'cat'); e = tr.put(a2, e + 0.1, 'bot')
     t_end = e + 0.1; tr.put(lg * 0.9, t_end, 'cat'); total = t_end + 2.5
-    tr.put(music.calm_bgm(total, tr.speak, seed=3), 0.0)  # nhạc nền nhẹ, đổi theo từng video
+    tr.put(music.calm_bgm(total, tr.speak, seed=3), 0.0)
     audio, env = tr.mix(total)
-    st = Stage(th, f'{title} · TẬP {C + 1}', emoji, total, env, tr.speak)
+    st = Stage(th, f'{title} · #{KC + 1}', emoji, total, env, tr.speak)
     q_card = card(qmain, qsub, th[0], th[1], th[4], th[5], th[6], tail='left')
     a_card = card(amain, asub, th[0], th[1], '#FFFFFF', afg, '#1971C2', header=header, accent='#2BAE66', top=top, maxh=600, max_size=110)
-    end_p = pill('Bạn đoán đúng không?', 44, th[6], '#FFFFFF', '⏱️')
-    end_e = pill(f'Tiếp theo {teaser()[0]} · {teaser()[1]}', 32, '#FFFFFF', th[5], '⏰')
-    cdl = pill('Gõ đáp án vào bình luận!', 32, '#FFFFFF', th[5]); CY = 660
+    nxt = teaser()
+    end_p = pill(end_title, 44, th[6], '#FFFFFF', '⏱️')
+    end_e = pill(f'{nxt[0]} · {nxt[1]}', 32, '#FFFFFF', th[5], '⏰')
+    cdl = pill(ask_bar, 32, '#FFFFFF', th[5]); CY = 660
 
     def draw(t):
         im = st.base(t)
@@ -1033,24 +622,21 @@ def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, a_vi, a_e
 
 
 HOOKS = {
-    'odd': ['Mắt bạn tinh cỡ nào? Thử ngay!', 'Chỉ có một emoji lạc loài, bạn tìm ra không?', 'Nhìn kỹ nhé, thủ phạm đang trốn đâu đó!', 'Bốn màn, càng về cuối càng khó. Sẵn sàng chưa?',
-            'Đừng chớp mắt, kẻo lỡ mất!', 'Ai mắt tinh thì thử nào!', 'Một giây lơ là là tìm không ra đâu!', 'Thử thách mắt cú vọ bắt đầu!'],
-    'vuatv': ['Tiếng Việt của bạn giỏi cỡ nào?', 'Dám thử tiếng Việt cùng mình không?', 'Nghe quen mà dễ nhầm lắm đấy!', 'Câu này nhiều người viết sai đó!',
-              'Cô giáo Ngữ văn nhìn thấy là mỉm cười ngay!', 'Thử xem bạn có làm Vua Tiếng Việt được không!', 'Hai câu thôi, nhưng không dễ đâu!', 'Đừng vội, nghĩ kỹ rồi hãy trả lời!'],
-    'meo': ['Câu đố này làm Robot Tây vò đầu bứt tai!', 'Bạn nhanh hơn Robot Tây không?', 'Nghe thì dễ, nghĩ mới khó!', 'Đố bạn đấy, đừng nhìn đáp án nhé!',
-            'Robot Tây đoán sai mất rồi, còn bạn thì sao?', 'Thử vận may đầu óc nào!', 'Mèo Vui đố, bạn dám thử không?', 'Đoán đúng thì bạn cực kỳ nhanh trí!'],
-    'dungsai': ['Bạn có chắc mình biết điều này?', 'Nhiều người tin sai điều này đấy!', 'Đúng hay sai? Phải suy nghĩ nhanh nhé!', 'Kiến thức quen mà dễ nhầm!',
-                'Thử xem trực giác của bạn chuẩn không!', 'Đừng tin vội, hãy suy nghĩ!', 'Ai cũng tưởng biết, nhưng chưa chắc!', 'Một câu nhanh, đúng hay sai?'],
-    'quyluat': ['Bạn nhìn ra quy luật trong mấy giây?', 'Dãy số này giấu một bí mật!', 'Thử thách IQ trong tích tắc!', 'Giỏi toán mới nhìn ra nhanh được!',
-                'Số tiếp theo là gì? Nghĩ nhanh nào!', 'Não bạn có nhạy với con số không?', 'Nhìn kỹ, quy luật nằm ngay đó!', 'Thử sức với dãy số này nhé!'],
-    'tienganh': ['Bạn nói câu này bằng tiếng Anh được không?', 'Mười giây để nhớ một câu tiếng Anh hay!', 'Câu này dùng hằng ngày, bạn biết chưa?', 'Học một câu, dùng cả đời!',
-                 'Thử nói tiếng Anh cùng Robot Tây nhé!', 'Nghĩ nhanh, nói tiếng Anh nào!', 'Câu giao tiếp cực hữu ích đây!', 'Bạn có nhớ câu này không?'],
-    'emoji': ['Đoán nhanh nào, bạn giỏi đuổi hình bắt chữ không?', 'Nhìn emoji, đoán ra gì?', 'Câu này nhiều người đoán không ra!', 'Thử tài đoán chữ của bạn nhé!',
-              'Chỉ vài emoji thôi, nghĩ xem là gì?', 'Đố bạn đoán ra ngay!', 'Ai nhanh mắt nhanh trí thì thử nhé!', 'Emoji này giấu một câu đấy!'],
-    'tuan': ['Thử thách IQ siêu khó của tuần đây!', 'Bạn dám thử hết cả loạt thử thách này không?', 'Hôm nay tổng hợp những câu hóc búa nhất tuần!', 'Giải được bao nhiêu câu, hãy bình luận nhé!'],
+    'odd': ['How sharp are your eyes? Let\'s find out!', 'One emoji is a troublemaker. Can you spot it?', 'Look closely, the culprit is hiding!', 'Four levels, getting harder. Ready?',
+            "Don't blink or you'll miss it!", 'Eagle eyes only, please!', 'One second of distraction and it is gone!', 'The eagle-eye challenge starts now!'],
+    'vuatv': ['Can you unscramble this word?', 'My brain says this one is tricky!', 'These letters are in a total mess!', 'Word wizards, assemble!',
+              'Quick, fix this word before the timer ends!', 'Bet you can crack this one!', 'Someone shook the letters up!', 'Think fast, the letters are dancing!'],
+    'meo': ['This riddle made Bolt scratch his head!', 'Can you beat the robot?', 'Sounds easy, until you think about it!', 'Here is a riddle for you!',
+            'Bolt got it wrong, how about you?', 'Time to test your brain!', 'Mimi has a riddle. Do you dare?', 'If you get this, you are a genius!'],
+    'dungsai': ['Do you really know this one?', 'Lots of people get this wrong!', 'True or false? Think fast!', 'A fact that sounds fake. Or is it?',
+                'Trust your gut. Is it true?', "Don't believe everything you hear!", 'Everybody thinks they know this!', 'One quick fact. True or false?'],
+    'quyluat': ['Can you spot the pattern?', 'This sequence hides a secret!', 'A brain workout in seconds!', 'Math lovers, this one is for you!',
+                'What number comes next? Think fast!', 'Is your brain pattern-ready?', 'Look closely, the pattern is right there!', 'Try this one on for size!'],
+    'tienganh': ['This one splits the room!', 'Choose wisely, you only get one!', 'Mimi and Bolt cannot agree on this one!', 'Pick a side, no fence-sitting!',
+                 'Tough choice ahead!', 'What would you choose?', 'Here is a fun one!', 'Be honest, which one is it?'],
+    'emoji': ['Can you decode these emojis?', 'Look at the emojis. What do they say?', 'Most people cannot guess this one!', 'Time to test your emoji skills!',
+              'Just a few emojis, but what do they mean?', 'Bet you can guess it!', 'Quick eyes, quick brain!', 'These emojis are hiding a secret!'],
 }
-
-
 _HK = 'dungsai'
 
 
@@ -1062,175 +648,103 @@ def _vn_days():
     return int((time.time() + 7 * 3600) // 86400) - int(time.mktime(time.strptime('2026-11-18', '%Y-%m-%d')) // 86400)
 
 
-DS_OFF = set([9, 10, 20, 23, 34, 47, 48, 49, 50, 51, 60, 61, 62, 63, 64, 65, 66, 70, 71, 86, 87, 88, 92, 93, 94, 95, 96, 97, 98, 99, 100, 104, 108, 109, 110, 115, 116, 118])  # câu khô khan, không còn được chọn (giữ chỉ số để lịch sử cũ không lệch)
-DS_ON = [i for i in range(len(DUNGSAI)) if i not in DS_OFF]
-
-
 def make_dungsai(th, out, D):
-    _k = int(os.environ.get('RID') or (_vn_days() // 3 if os.environ.get('ROT') else KC)); i = DS_ON[spread_idx('ds', [DUNGSAI[j] for j in DS_ON], _k)] if not os.environ.get('RID') else _k % len(DUNGSAI)
-    vi, en, ok, ev, ee = DUNGSAI[i]
-    ans = 'ĐÚNG' if ok else 'SAI'; ae = 'TRUE' if ok else 'FALSE'
-    cap = (f"🤔 Đúng hay Sai? {vi}\n🤔 True or False? {en}\n\n⏱️ Bạn đoán mấy giây? Gõ ĐÚNG hoặc SAI trong bình luận!\n\n"
-           "#SongVuiMoiNgay #DungHaySai #TrueOrFalse #KienThucVui #HocTiengAnh")
+    facts = load_en()['facts']
+    i = spread_idx('fact', [(f['s'],) for f in facts], int(os.environ.get('RID') or KC)) if not os.environ.get('RID') else int(os.environ['RID']) % len(facts)
+    f = facts[i]; ok = f['t']
+    ans, bot = ('TRUE', 'TRUE') if ok else ('FIB', 'FALSE')
+    bot_line = random.Random(KC * 3 + 1).choice(['Whoa, really?', 'Mind blown!', 'Beep boop, I did not know that!', 'My circuits are spinning!', 'Fascinating!'])
+    cap = (f"🤔 Fact or Fib? {f['s']}\n\n⏱️ Comment TRUE or FIB before the reveal!\n\n"
+           "#DailyGiggleQuiz #FactOrFib #TrueOrFalse #FunFacts #DidYouKnow")
     global _HK; _HK = 'dungsai'
-    return _single(th, out, 'ĐÚNG HAY SAI?', '🤔', 'Đúng hay sai? ' + vi, vi, en, ans, f'{ae} · {ev}', f'Đáp án là: {ans}. {ev}', f'{ae}! {ee}', min(THINK, 6.0), cap, f'ds-{i}',
-                   afg='#0B6B3A' if ok else '#C92A2A', header='ĐÁP ÁN · ANSWER')
+    return _single(th, out, 'FACT OR FIB?', '🤔', 'True or false? ' + f['s'], f['s'], 'True or fib? You decide!', 'TRUE!' if ok else 'FIB!', f['e'],
+                   ('That is true! ' if ok else 'That is a fib! ') + f['e'], bot_line, min(THINK, 7.0), cap, f'fact-{i}',
+                   afg='#0B6B3A' if ok else '#C92A2A', header='TRUE OR FIB?', end_title='Did you guess right?', ask_bar='Comment TRUE or FIB!')
 
 
 def make_quyluat(th, out, D):
-    seq, ans, rule, lv = quyluat(int(os.environ.get('RID') or (_vn_days() // 3 if os.environ.get('ROT') else KC)))
-    isnum = all(isinstance(x, int) for x in seq); nd, nx = ('Dãy số', 'Số') if isnum else ('Dãy chữ cái và ký hiệu', 'Phần tử')
+    seq, ans, rule, lv = quyluat(int(os.environ.get('RID') or KC))
+    isnum = all(isinstance(x, int) for x in seq); nd, nx = ('Number pattern', 'number') if isnum else ('Letter pattern', 'item')
     shown = ',  '.join(str(x) for x in seq) + ',  ?'
     spoken = ', '.join(str(x) for x in seq)
-    cap = (f"🔢 Quy luật nào đây? {shown} (mức {lv}/5)\n\n⏱️ {nx} tiếp theo là gì? Gõ đáp án trong bình luận!\n\n"
-           "#SongVuiMoiNgay #QuyLuat #IQ #BrainTeaser #DoVui")
+    cap = (f"🔢 Pattern Pop! {shown} (level {lv}/5)\n\n⏱️ What comes next? Type your answer in the comments!\n\n"
+           "#DailyGiggleQuiz #PatternPop #IQTest #BrainTeaser #MathPuzzle")
     global _HK; _HK = 'quyluat'
-    return _single(th, out, 'QUY LUẬT NÀO ĐÂY?', '🔢', f'Quy luật nào đây? Mức {lv} trên 5. {nd}: {spoken}. {nx} tiếp theo là gì?', shown, f'Level {lv}/5 · What comes next?', str(ans), f'Quy luật: {rule}', f'{nx} tiếp theo là {ans}. Quy luật: {rule}.',
-                   f'The next one is {ans}!', min(THINK + 2, 10.0), cap, f'ql-{seq[0]}-{ans}', afg='#0B6B3A', header='ĐÁP ÁN · QUY LUẬT', top=f'{nx} tiếp theo?')
+    return _single(th, out, 'PATTERN POP', '🔢', f'{nd}, level {lv} of 5. {spoken}. What comes next?', shown, f'Level {lv}/5 · What comes next?', str(ans), f'Rule: {rule}',
+                   f'The next {nx} is {ans}. The rule: {rule}.', random.Random(KC).choice(['Beep! Pattern power!', 'Calculating... yes!', 'Numbers are my friends!']),
+                   min(THINK + 2, 10.0), cap, f'ql-{seq[0]}-{ans}', header='ANSWER · THE RULE', top=f'What comes next?')
 
 
 def make_tienganh(th, out, D):
-    _k = int(os.environ.get('RID') or (_vn_days() // 3 if os.environ.get('ROT') else KC)); i = spread_idx('en', ANH10, _k) if not os.environ.get('RID') else _k % len(ANH10)
-    vi, en, _ = ANH10[i]
-    cap = (f"🗣️ 10 giây tiếng Anh: \"{vi}\" nói thế nào?\n\nĐáp án trong video, nói theo Robot Tây nhé! Bạn nhớ được câu này không?\n\n"
-           "#SongVuiMoiNgay #TiengAnhMoiNgay #HocTiengAnh #EnglishInUse #Shorts")
+    """Would You Rather: no right answer, built to start a comment war."""
+    data = load_en()['wyr']
+    i = spread_idx('wyr', [(x['a'] + ' ' + x['b'],) for x in data], int(os.environ.get('RID') or KC)) if not os.environ.get('RID') else int(os.environ['RID']) % len(data)
+    x = data[i]; rg = random.Random(KC * 11 + 5)
+    cap_a, cap_b = x['a'][0].upper() + x['a'][1:], x['b'][0].upper() + x['b'][1:]
+    cat_pick = rg.choice('AB'); bot_pick = 'B' if cat_pick == 'A' else 'A'
+    cap = (f"🤷 Would you rather...\n🅰️ {cap_a}\n🅱️ {cap_b}\n\n💬 Comment A or B, and tell us why!\n\n"
+           "#DailyGiggleQuiz #WouldYouRather #ThisOrThat #ChooseOne #FunQuestions")
     global _HK; _HK = 'tienganh'
-    return _single(th, out, '10 GIÂY TIẾNG ANH', '💬', f'Nói câu này bằng tiếng Anh: {vi}', vi, 'Say it in English!', en, vi, f'Tiếng Anh là: {en}. Nói theo Robot nhé!', f'{en}. Repeat after me: {en}.', 5.0, cap, f'en-{i}', afg='#0B6B3A',
-                   header='TIẾNG ANH · ENGLISH', top=vi, bot_slow=True)
+    pick_txt = lambda p: cap_a if p == 'A' else cap_b
+    return _single(th, out, 'WOULD YOU RATHER?', '🤷', f'Would you rather {x["a"]}, or {x["b"]}? Comment A or B!', f'A: {cap_a}', f'or  B: {cap_b}',
+                   f'Mimi picks {cat_pick}!', f'Bolt picks {bot_pick}. What about you?', f'I pick {cat_pick}! {pick_txt(cat_pick)}!',
+                   f'Bolt picks {bot_pick}. {pick_txt(bot_pick)}! Now you decide!', 6.0, cap, f'wyr-{i}', afg='#1971C2', header='OUR PICKS',
+                   end_title='Comment A or B!', ask_bar='Comment A or B!')
 
 
-def make_thu(th, out, D):
-    """Khung giờ thử nghiệm: xoay vòng 3 loạt mới theo ngày."""
-    os.environ['ROT'] = '1'
-    return [make_dungsai, make_quyluat, make_tienganh][_vn_days() % 3](th, out, D)
-
-
-# ------------------------------------------------------------------ Vua Tiếng Việt: 2 câu / video (câu 1 có đáp án, câu 2 mời bình luận)
-_VTV = {}
-
-
-def _vtv_data():
-    if not _VTV:
-        d = json.load(open(os.path.join(M.ROOT, 'data', 'vuatv.json'), encoding='utf8'))
-        kt = d['kt']; by = {}
-        for x in kt: by.setdefault(x['t'], []).append(x)
-        for k, v in by.items(): random.Random(31).shuffle(v)
-        # xen kẽ các dạng câu theo tỉ lệ (chính tả, từ dễ nhầm, nghĩa từ, thành ngữ, tìm lỗi sai không đứng cạnh nhau)
-        _VTV['kt'] = [x for *_, x in sorted((round((i + 0.5) / len(v), 6), ['cs', 'dn', 'ng', 'tn', 'nn', 'loi'].index(k), x['id'], x) for k, v in by.items() for i, x in enumerate(v))]
-        sx = d['sx']; random.Random(53).shuffle(sx); _VTV['sx'] = sx
-    return _VTV
-
-
-def _vtv_pick(kc):
-    d = _vtv_data(); return d['kt'][kc % len(d['kt'])], d['sx'][kc % len(d['sx'])]
-
-
-def _vtv_opts(q, kc):
-    o = list(q['opts']); random.Random(kc * 31 + len(q['id']) + sum(map(ord, q['id']))).shuffle(o); return o
+# ------------------------------------------------------------------ Word Scramble
+def _scramble(word, seed):
+    rg = random.Random(seed); letters = list(word)
+    for _ in range(50):
+        rg.shuffle(letters)
+        if ''.join(letters) != word: break
+    return ' '.join(letters).upper()
 
 
 def make_vuatv(th, out, D):
-    q1, q2 = _vtv_pick(int(os.environ.get('RID') or KC))
-    o1 = _vtv_opts(q1, KC); L = 'ABC'
-    ans1 = q1['a']
-    letter = L[o1.index(ans1)] if o1 else ''
-    # --- lời Mèo đọc và chữ trên thẻ cho câu 1
-    spoken_q = q1['q'].replace('___', 'chỗ trống')
-    if o1: spoken_q += ' ' + ' Hay '.join(f'{L[i]}, {x}.' for i, x in enumerate(o1)).replace('. Hay', '? Hay')
-    shown_opts = '   |   '.join(f'{L[i]}. {x}' for i, x in enumerate(o1))
-    q_main = q1['q'].replace('Điền từ thích hợp: ', '').replace('Điền từ còn thiếu vào thành ngữ: ', '').replace('Tìm từ viết SAI trong câu: ', '')
-    q_top = {'cs': None, 'dn': 'Điền từ thích hợp', 'ng': None, 'tn': 'Điền từ còn thiếu vào thành ngữ', 'nn': None, 'loi': 'Tìm từ viết SAI trong câu'}[q1['t']]
-    q_sub = shown_opts
-    ans_say = (f'Đáp án là {letter}: {ans1}. ' if o1 else f'Đáp án là: {ans1}. ') + q1['ex']
-    ans_card = (f'{letter}. {ans1}' if o1 else ans1)
-    en_say = {'cs': f"{ans1}. It means: {q1['en']}.", 'dn': f"{ans1}. It means: {q1['en']}.", 'ng': q1['en'] + '.', 'nn': q1['en'] + '.', 'tn': q1['en'], 'loi': f"The right word means: {q1['en']}."}[q1['t']]
-    # --- câu 2: xếp chữ
-    lt = ' '.join(q2['letters']); hint = f"Chủ đề: {q2['topic']}  ·  {q2['n_letters']} chữ cái  ·  {q2['n_words']} tiếng"
-    T1, T2 = 6.0, 8.0
-    tr = Track(); tr.put(sfx_pop(), 0.0)
-    intro = say(hook('vuatv'), CAT_VOICES, 'in', '+6%', '+22Hz'); e = tr.put(intro, 0.25, 'cat'); t = e + 0.4
-    k1 = say('Câu một. ' + spoken_q, CAT_VOICES, 'q1', '+4%', '+22Hz'); a1 = say(ans_say, CAT_VOICES, 'a1', '+4%', '+22Hz'); b1 = say(en_say, BOT_VOICES, 'b1', '+0%', '-6Hz', robot=True)
-    s1 = dict(t0=t); tr.put(sfx_whoosh(), t); e = tr.put(k1, t + 0.2, 'cat'); s1['cd'] = e + 0.15; tr.put(M.synth_ticks(T1), s1['cd'])
-    s1['rv'] = s1['cd'] + T1; tr.put(sfx_ting(), s1['rv']); tr.put(sfx_win(), s1['rv'] + 0.05)
-    e = tr.put(a1, s1['rv'] + 0.1, 'cat'); e = tr.put(b1, e + 0.1, 'bot'); s1['t1'] = e + 0.8
-    k2 = say('Câu hai. Sắp xếp lại các chữ cái này thành một từ có nghĩa. ' + f"Chủ đề: {q2['topic']}.", CAT_VOICES, 'q2', '+4%', '+22Hz')
-    s2 = dict(t0=s1['t1']); tr.put(sfx_whoosh(), s2['t0']); e = tr.put(k2, s2['t0'] + 0.2, 'cat'); s2['cd'] = e + 0.15; tr.put(M.synth_ticks(T2), s2['cd'])
-    s2['rv'] = s2['cd'] + T2; tr.put(sfx_ting(), s2['rv'])
-    outv = say('Ai giải được, gõ đáp án vào bình luận nhé!', CAT_VOICES, 'out', '+6%', '+22Hz')
-    e = tr.put(outv, s2['rv'] + 0.2, 'cat'); tr.put(get_laugh(C, 1.6) * 0.8, e, 'cat'); t_end = s2['rv'] + 0.1; total = e + 1.9
-    tr.put(music.calm_bgm(total, tr.speak, seed=2), 0.0)  # nhạc nền nhẹ, đổi theo từng video
-    audio, env = tr.mix(total)
-    st = Stage(th, 'VUA TIẾNG VIỆT', '👑', total, env, tr.speak)
-    c1 = card(q_main, q_sub, th[0], th[1], th[4], th[5], th[6], tail='left', top=q_top, maxh=700, max_size=76)
-    r1 = card(ans_card, q1['ex'], th[0], th[1], '#FFFFFF', '#0B6B3A', '#1971C2', header='ĐÁP ÁN · ANSWER', accent='#2BAE66', maxh=700, max_size=90, sub_ratio=0.4)
-    c2 = card(lt, hint, th[0], th[1], th[4], th[5], th[6], tail='left', top='Xếp lại các chữ cái thành từ có nghĩa', maxh=700, max_size=96, sub_ratio=0.45)
-    tag1, tag2 = pill('CÂU 1/2', 40, th[6], '#FFFFFF'), pill('CÂU 2/2', 40, th[6], '#FFFFFF'); tag2c = pill('THỬ THÁCH: ĐOÁN TỪ', 40, th[6], '#FFFFFF')
-    cdl = pill('Gõ đáp án vào bình luận!', 32, '#FFFFFF', th[5]); end_p = pill('Gõ đáp án câu 2 vào bình luận!', 36, th[6], '#FFFFFF', '💬')
-    end_e = pill(f'Tiếp theo {teaser()[0]} · {teaser()[1]}', 32, '#FFFFFF', th[5], '⏰'); CY = 700
-
-    def draw(t):
-        im = st.base(t); cat = '😺'; over = None
-        if t < s1['t0']:
-            paste_c(im, tag2c, W / 2, 330); paste_c(im, c2, W / 2, CY)  # khung đầu (ảnh bìa) = câu 2 để người xem tò mò
-        elif t < s2['t0']:
-            u = t - s1['t0']; paste_c(im, tag1, W / 2, 330, ease_back(u / 0.3))
-            if t < s1['rv']:
-                paste_c(im, c1, W / 2, CY, 0.93 + 0.07 * ease_back(u / 0.32))
-                if t >= s1['cd']:
-                    v = t - s1['cd']; frac = v - int(v)
-                    paste_c(im, ring(1 - v / T1, max(1, int(math.ceil(T1 - v))), st.th[6], '#FFFFFF'), W / 2, 1330, 1 + 0.16 * max(0, 1 - frac / 0.22)); cat = '😼'; over = '🤔'
-            else:
-                paste_c(im, r1, W / 2, CY, 0.5 + 0.5 * ease_back((t - s1['rv']) / 0.32)); confetti(im, t - s1['rv'], C + 3); cat = '😸'; over = '👏'
-        else:
-            u = t - s2['t0']; paste_c(im, tag2, W / 2, 330, ease_back(u / 0.3)); paste_c(im, c2, W / 2, CY, 0.93 + 0.07 * ease_back(u / 0.32))
-            if t < s2['rv'] and t >= s2['cd']:
-                v = t - s2['cd']; frac = v - int(v)
-                paste_c(im, ring(1 - v / T2, max(1, int(math.ceil(T2 - v))), st.th[6], '#FFFFFF'), W / 2, 1330, 1 + 0.16 * max(0, 1 - frac / 0.22))
-                paste_c(im, cdl, W / 2, 1150); cat = '😼'; over = '🤔'
-            if t >= s2['rv']:
-                w2 = t - s2['rv']; paste_c(im, end_p, W / 2, 1090, ease_back(w2 / 0.3)); paste_c(im, end_e, W / 2, 1175, ease_back((w2 - 0.15) / 0.3)); cat = '😹'
-        st.char(im, 'cat', cat, t, boost=1.5 if t >= s2['rv'] else 1.0); st.char(im, 'bot', '🤖', t, over=over)
-        return im
-
-    encode(draw, total, audio, out, shots=(0.7, s1['cd'] + 2.0, s1['rv'] + 0.8, s2['cd'] + 3.0, s2['rv'] + 0.8))
-    cap = (f"👑 Vua Tiếng Việt: {q_main.replace(chr(95) * 3, chr(95) * 5)[:46]} · xếp chữ chủ đề {q2['topic']}\n\n1️⃣ {q1['q'].replace('___', '_____')}" + (f"\n{shown_opts}" if shown_opts else '') +
-           f"\n\n2️⃣ Sắp xếp lại các chữ cái thành từ có nghĩa:\n🔤 {lt}\n({hint})\n\n💬 Gõ đáp án câu 2 vào bình luận nhé!\n\n"
-           "#SongVuiMoiNgay #VuaTiengViet #TiengViet #ChinhTa #DoVui")
-    return cap, f'vtv-{q1["id"]}-{q2["id"]}'
+    words = load_en()['words']
+    i = spread_idx('word', [(w['w'],) for w in words], int(os.environ.get('RID') or KC), gap=20) if not os.environ.get('RID') else int(os.environ['RID']) % len(words)
+    w = words[i]; sc = _scramble(w['w'], i * 31 + KC)
+    cap = (f"🔤 Word Scramble! Unscramble: {sc}\nHint: {w['c']} ({len(w['w'])} letters)\n\n⏱️ Comment your answer before the reveal!\n\n"
+           "#DailyGiggleQuiz #WordScramble #WordGame #Anagram #BrainTeaser")
+    global _HK; _HK = 'vuatv'
+    return _single(th, out, 'WORD SCRAMBLE', '🔤', f'Unscramble these letters. Hint: {w["c"]}, {len(w["w"])} letters. {sc.replace(" ", ", ")}.', sc, f'Hint: {w["c"]} · {len(w["w"])} letters',
+                   w['w'].upper(), f'Category: {w["c"]}', f'The word is {w["w"]}!', random.Random(KC).choice(['Spelling bee champion!', 'Beep boop, I knew it!', 'Letters in order, perfect!']),
+                   min(THINK + 2, 10.0), cap, f'word-{w["w"]}', header='THE WORD', top='Unscramble it!')
 
 
-# ------------------------------------------------------------------ Loạt 3: Đuổi hình bắt chữ bằng emoji
+
+
+
+# ------------------------------------------------------------------ Emoji Charades
 def make_emoji(th, out, D):
     if D.get('emoji'):
-        q = dict(id=D.get('id', 'sheet'), emoji=str(D['emoji']), kind=str(D.get('kind', 'VH')), vi=str(D.get('vi', '')).strip(), en=str(D.get('en', '')).strip(),
-                 mean=str(D.get('mean', '')).strip(), g_en=str(D.get('g_en', '')).strip(), g_vi=str(D.get('g_vi', '')).strip())
+        q = dict(id=D.get('id', 'sheet'), emoji=str(D['emoji']), cat=str(D.get('cat', 'Idiom')), ans=str(D.get('ans', '')).strip(),
+                 mean=str(D.get('mean', '')).strip(), g=str(D.get('g', '')).strip())
     else:
-        data = load_v2()['emoji']; eid = os.environ.get('EID')
-        q = next((x for x in data if x['id'] == eid), None) or M.pick(data, C, 41)
-    kc = q['kind'].strip(); kc = kc if kc in KINDS else KIND_BY_NAME.get(kc.lower(), 'VH')
-    kv, ke, ask_line = KINDS[kc]
+        data = load_en()['emoji']; eid = os.environ.get('EID')
+        q = next((x for x in data if x['id'] == eid), None) or data[spread_idx('emoji', [(x['ans'],) for x in data], KC, gap=20)]
     ems = [e for e in q['emoji'].split() if M.emoji_img(e, 64) is not None][:5]
-    words = q['vi'].split()
-    g_en, g_vi = (q['g_en'], q.get('g_vi', '')) if q.get('g_en') else GUESS_DEFAULT
+    words = q['ans'].split()
+    guess = q.get('g') or GUESS_DEFAULT[0]
     tr = Track()
-    ask = say(hook('emoji') + ' ' + ask_line, CAT_VOICES, 'ask', '+8%', '+22Hz')
-    gs = say(g_en, BOT_VOICES, 'guess', '+0%', '-6Hz', robot=True)
-    a1 = say(q['vi'] + '!', CAT_VOICES, 'a1', '+0%', '+22Hz')
-    a2 = say('. '.join(x for x in (q['en'].rstrip('.'), q['mean'].rstrip('.')) if x) + '.', BOT_VOICES, 'a2', '+6%', '-6Hz', robot=True)
+    ask = say(hook('emoji') + f" It is a {q['cat'].lower()}, {len(words)} word{'s' if len(words) > 1 else ''}.", CAT_VOICES, 'ask', CAT_RATE, CAT_PITCH)
+    gs = say(guess, BOT_VOICES, 'guess', '+0%', '-6Hz', robot=True)
+    a1 = say(q['ans'] + '!', CAT_VOICES, 'a1', '+0%', CAT_PITCH)
+    a2 = say(q['mean'].rstrip('.') + '.' if q.get('mean') else 'Beep boop, nailed it!', BOT_VOICES, 'a2', '+6%', '-6Hz', robot=True)
     for i in range(len(ems)): tr.put(sfx_pop(), 0.05 + i * 0.3)
     e = tr.put(ask, 0.2, 'cat'); t_cd = e + 0.1; tr.put(M.synth_ticks(THINK), t_cd)
     t_gs = t_cd + 0.5; tr.put(gs, t_gs, 'bot'); t_hint = t_cd + THINK * 0.62; tr.put(sfx_pop(), t_hint)
     t_rv = t_cd + THINK; tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
     e = tr.put(a1, t_rv + 0.25, 'cat'); e = tr.put(a2, e + 0.15, 'bot')
     t_end = e; tr.put(get_laugh(C, 1.8) * 0.8, t_end, 'cat'); total = t_end + 1.9
-    tr.put(music.calm_bgm(total, tr.speak, seed=1), 0.0)  # nhạc nền nhẹ, đổi theo từng video
+    tr.put(music.calm_bgm(total, tr.speak, seed=1), 0.0)
     audio, env = tr.mix(total)
-    st = Stage(th, f'ĐUỔI HÌNH BẮT CHỮ · TẬP {C + 1}', '🧩', total, env, tr.speak)
-    chip = pill(f"{kv} · {len(words)} tiếng  ·  {ke}", 30, '#FFFFFF', th[5])
+    st = Stage(th, f'EMOJI CHARADES · #{KC + 1}', '🧩', total, env, tr.speak)
+    chip = pill(f"{q['cat']} · {len(words)} word{'s' if len(words) > 1 else ''}", 30, '#FFFFFF', th[5])
     PH = 290
     panel = Image.new('RGBA', (940, PH), (0, 0, 0, 0)); ImageDraw.Draw(panel).rounded_rectangle((0, 0, 939, PH - 1), 54, fill=(255, 255, 255, 225))
     n = max(1, len(ems)); gap = 940 / n; ES = int(min(200, gap * 0.86))
-    # ô chữ: tự xuống dòng (tối đa 2 dòng), tự thu nhỏ
     for fs in (58, 50, 44, 38):
         fw = M.font(th[0], fs, th[1]); bh = int(fs * 1.85); padx = int(fs * 0.48); sp = 16
         bw = [max(int(fs * 1.7), int(fw.getlength(w)) + 2 * padx) for w in words]
@@ -1241,9 +755,9 @@ def make_emoji(th, out, D):
         lines.append(cur)
         if len(lines) <= 2: break
     BH = len(lines) * bh + (len(lines) - 1) * 14 + 26
-    hint_n = 0 if len(words) <= 1 else max(1, len(words) // 4)  # đáp án 1 tiếng thì không gợi ý (tránh lộ đáp án)
+    hint_n = 0 if len(words) <= 1 else max(1, len(words) // 4)  # one-word answers get no hint (it would give the answer away)
 
-    def boxes(reveal):  # reveal: số tiếng đã mở
+    def boxes(reveal):
         im = Image.new('RGBA', (960, BH), (0, 0, 0, 0)); d = ImageDraw.Draw(im); y = 8
         for ln in lines:
             lw = sum(bw[i] for i in ln) + sp * (len(ln) - 1); x = (960 - lw) / 2
@@ -1260,17 +774,17 @@ def make_emoji(th, out, D):
         return im
     B0, B1, BA = boxes(0), boxes(hint_n), boxes(len(words))
     BY = 712 + BH / 2; top = 712 + BH + 4
-    g_card = card(g_en, g_vi, BOT_FONT, None, BOT_FILL, BOT_FG, BOT_SUB, w=600, maxh=250, tail='right', max_size=48, sub_ratio=0.74)
-    m_card = card(q['en'], q['mean'], M.TAGFONT, None, '#FFFFFF', '#0B6B3A', '#1971C2', maxh=max(170, 1196 - top), max_size=46, sub_ratio=0.8)
+    g_card = card(guess, '', BOT_FONT, None, BOT_FILL, BOT_FG, BOT_SUB, w=600, maxh=250, tail='right', max_size=48, sub_ratio=0.74)
+    m_card = card(q['ans'], q.get('mean', ''), M.TAGFONT, None, '#FFFFFF', '#0B6B3A', '#1971C2', maxh=max(170, 1196 - top), max_size=46, sub_ratio=0.8)
     MY = top + (m_card.height - 192) / 2; GY2 = min(1090, top + 16 + (g_card.height - 192) / 2)
-    end_p = pill(CTA_PILLS[C % len(CTA_PILLS)], 29, th[6], '#FFFFFF', '🔔')
+    end_p = pill('Follow for a new puzzle every day!', 29, th[6], '#FFFFFF', '🔔')
 
     def draw(t):
         im = st.base(t)
         paste_c(im, chip, W / 2, 335)
         im.alpha_composite(panel, (70, 400))
         for i, ch in enumerate(ems):
-            p = (t + 1.5 - i * 0.3) / 0.25  # hiện sẵn ngay khung đầu
+            p = (t + 1.5 - i * 0.3) / 0.25
             if p > 0: M.paste_emoji(im, ch, 70 + gap * i + gap / 2, 400 + PH / 2 + 8 * math.sin(t * 3 + i), max(4, int(ES * ease_back(p))))
         bx = BA if t >= t_rv else B1 if t >= t_hint else B0
         k = 1 + 0.10 * max(0, 1 - (t - t_rv) / 0.25) if t >= t_rv else 1 + 0.06 * max(0, 1 - (t - t_hint) / 0.2) if t >= t_hint else 1
@@ -1290,39 +804,32 @@ def make_emoji(th, out, D):
         return im
 
     encode(draw, total, audio, out, shots=(0.3, 1.5, t_gs + 1.0, t_hint + 0.5, t_rv + 0.6, t_rv + 2.5, t_end + 1.0))
-    return (f"🧩 Đuổi hình bắt chữ: {' '.join(ems)}\n{ask_line} ({len(words)} tiếng)\nCan you guess it from the emojis? ({ke})\n\n"
-            f"👇 Bạn đoán ra không?\n\n#SongVuiMoiNgay #DuoiHinhBatChu #EmojiQuiz #TiengViet #HocTiengAnh"), q['id']
+    return (f"🧩 Emoji Charades: {' '.join(ems)}\n{q['cat']}, {len(words)} word{'s' if len(words) > 1 else ''}. Can you guess it?\n\n"
+            f"👇 Drop your guess in the comments!\n\n#DailyGiggleQuiz #EmojiChallenge #EmojiQuiz #GuessTheEmoji #BrainTeaser"), q['id']
 
 
-# Lời kêu gọi theo dõi/đăng ký, xoay vòng theo từng video. Mỗi câu đánh một tâm lý: báo đáp (vui thì tiếp sức cho mèo),
-# việc nhỏ ai cũng làm được, sợ lỡ mất (FOMO), khen người xem rồi mời thử sức khó hơn, thói quen mỗi ngày, cùng chia sẻ với bạn bè.
+# Follow / subscribe calls to action, rotated. Weekend posts only, once per series per week.
 CTAS = [
-    dict(vi='Thấy vui thì bấm theo dõi nha, mèo có thêm động lực nghĩ ra trò mới cho bạn, meo meo!',
-         en='Had fun? Tap follow, and our cat will invent even better games for you!',
-         title='Vui thì theo dõi Mèo nha!', sub='Had fun? Follow our cat!',
-         cap='😻 Bạn thấy vui thì theo dõi Trang nha, Mèo có thêm động lực nghĩ ra những trò mới hay hơn cho bạn, meo meo!'),
-    dict(vi='Chỉ một cú bấm theo dõi nhỏ xíu thôi, mà mèo vui cả ngày luôn đó, meo!',
-         en='One tiny tap on follow, and this cat purrs all day!',
-         title='Một cú bấm, Mèo vui cả ngày!', sub='One tap, one happy cat!',
-         cap='🐾 Chỉ một cú bấm Theo dõi thôi mà Mèo vui cả ngày luôn đó. Cảm ơn bạn nhiều nhé!'),
-    dict(vi='Mai mèo lại có thử thách mới. Theo dõi để gặp mèo sớm nhất, kẻo mèo giấu đáp án đó nha!',
-         en='New challenge tomorrow! Follow, or the cat will hide the answer!',
-         title='Mai có thử thách mới nè!', sub='Follow, or the cat hides the answer!',
-         cap='🔔 Mai Mèo lại có thử thách mới! Theo dõi Trang để gặp Mèo sớm nhất, kẻo Mèo giấu đáp án đó nha 😼'),
-    dict(vi='Dù đúng hay sai, não bạn cũng vừa tập thể dục xong rồi đó! Theo dõi để tập thêm mỗi ngày nhé!',
-         en='Right or wrong, your brain just got stronger! Follow for a daily workout!',
-         title='Não bạn vừa tập thể dục xong!', sub='Your brain just got stronger!',
-         cap='🧠 Dù đúng hay sai thì não bạn cũng vừa tập thể dục xong rồi! Theo dõi Trang để tập thêm mỗi ngày nhé!'),
-    dict(vi='Mỗi ngày chơi một chút cho vui, não khỏe, tinh thần thoải mái. Theo dõi mèo để giữ thói quen đẹp này nhé!',
-         en='A little play every day keeps the brain happy. Follow to keep the habit!',
-         title='Mỗi ngày chơi một chút cho vui', sub='A little play every day',
-         cap='🌟 Mỗi ngày chơi một chút cho vui, não khỏe, tinh thần thoải mái. Theo dõi Trang để giữ thói quen đẹp này cùng Mèo nhé!'),
-    dict(vi='Chơi một mình thì vui, rủ bạn bè chơi cùng còn vui hơn! Theo dõi mèo và gửi thử thách này cho bạn nhé, meo!',
-         en='Fun alone, funnier with friends! Follow and send this challenge to a buddy!',
-         title='Rủ bạn bè chơi cùng nhé!', sub='Send it to a buddy!',
-         cap='💞 Chơi một mình thì vui, rủ bạn bè chơi cùng còn vui hơn! Theo dõi Trang và gửi thử thách này cho bạn nhé!'),
+    dict(say_cat="Had fun? Tap follow, and Bolt and I will cook up even better games for you, meow!",
+         say_bot="Beep boop! Follow us for a daily dose of giggles!",
+         title='Had fun? Follow us!', sub='Daily giggles, just for you', cap="😻 Had fun? Follow the page and Mimi and Bolt will keep the games coming every day!"),
+    dict(say_cat="One tiny tap on follow, and this cat purrs all day long!",
+         say_bot="My circuits are tingling already. Please follow!",
+         title='One tap, one happy cat!', sub='Tap follow to make Mimi purr', cap="🐾 One tiny tap on Follow makes Mimi purr all day. Thank you!"),
+    dict(say_cat="New puzzle tomorrow! Follow, or Bolt might hide the answer!",
+         say_bot="Beep! I will hide it so well. Follow to find out!",
+         title='New puzzle tomorrow!', sub='Follow so you never miss one', cap="🔔 New puzzle tomorrow! Follow the page so you never miss one 😼"),
+    dict(say_cat="Right or wrong, your brain just got a workout! Follow for a daily brain boost!",
+         say_bot="Brain muscles level up! Follow for more!",
+         title='Your brain just got stronger!', sub='Follow for a daily workout', cap="🧠 Right or wrong, your brain just got a workout! Follow for a daily brain boost."),
+    dict(say_cat="A little play every day keeps the brain happy. Follow to keep the habit going!",
+         say_bot="Habit unlocked! Follow to keep the streak alive!",
+         title='Play a little every day', sub='Follow to keep your streak', cap="🌟 A little play every day keeps the brain happy. Follow to keep the streak alive!"),
+    dict(say_cat="Fun alone, funnier with friends! Follow and send this puzzle to a buddy!",
+         say_bot="Share the puzzle, double the giggles!",
+         title='Send it to a friend!', sub='Follow and share the fun', cap="💞 Fun alone, funnier with friends! Follow and send this puzzle to a buddy."),
 ]
-CTA_PILLS = ['Theo dõi Mèo nhé!', 'Mai có thử thách mới!', 'Vui thì theo dõi nha!']
+CTA_PILLS = ['Follow Mimi and Bolt!', 'New puzzle tomorrow!', 'Follow for daily fun!']
 
 
 def _cta_pick():
@@ -1330,16 +837,16 @@ def _cta_pick():
 
 
 def _append_cta(out, th):
-    """Màn kêu gọi theo dõi/đăng ký (mỗi tuần một lần ở mỗi loạt) nối vào cuối video."""
+    """Follow/subscribe end card, added to the end of one video per series per weekend."""
     tr = Track(); V = _cta_pick()
-    a = say(V['vi'], CAT_VOICES, 'cta', '+6%', '+22Hz')
-    b = say(V['en'], BOT_VOICES, 'ctab', '+0%', '-6Hz', robot=True)
+    a = say(V['say_cat'], CAT_VOICES, 'cta', CAT_RATE, CAT_PITCH)
+    b = say(V['say_bot'], BOT_VOICES, 'ctab', '+0%', '-6Hz', robot=True)
     tr.put(sfx_pop(), 0.0); e = tr.put(a, 0.2, 'cat'); e = tr.put(b, e + 0.1, 'bot'); total = e + 1.3
-    tr.put(music.calm_bgm(total, tr.speak, seed=2), 0.0)  # nhạc nền nhẹ, đổi theo từng video
+    tr.put(music.calm_bgm(total, tr.speak, seed=2), 0.0)
     audio, env = tr.mix(total)
-    st = Stage(th, 'SỐNG VUI MỖI NGÀY', '🔔', total, env, tr.speak)
+    st = Stage(th, PAGE_NAME.upper(), '🔔', total, env, tr.speak)
     c = card(V['title'], V['sub'], th[0], th[1], th[4], th[5], th[6], maxh=520)
-    p1 = pill('Bấm Theo dõi Trang Sống vui mỗi ngày', 34, th[6], '#FFFFFF', '🔔'); p2 = pill('Đăng ký kênh YouTube Tin Tường TV', 32, '#FFFFFF', th[5], '▶️')
+    p1 = pill('Follow the page: Daily Giggle Quiz', 34, th[6], '#FFFFFF', '🔔'); p2 = pill('Subscribe on YouTube: Daily Giggle Quiz', 30, '#FFFFFF', th[5], '▶️')
 
     def draw(t):
         im = st.base(t)
@@ -1357,7 +864,7 @@ def _append_cta(out, th):
 
 
 def build(kind, c, D):
-    """Dựng video cho một loạt. Trả về (đường dẫn video, chú thích, mã nội dung)."""
+    """Build one video. Returns (video path, caption, content id)."""
     global C, THINK, KC
     C = int(c); D = D or {}
     try: KC = int(D.get('kcount'))
@@ -1365,19 +872,16 @@ def build(kind, c, D):
     try: THINK = float(min(12, max(4, float(D.get('think') or THINK))))
     except Exception: pass
     os.makedirs(WORK, exist_ok=True); M.ensure_fonts()
-    music.STYLE = KC * 13 + sum(map(ord, kind)) * 7  # mỗi video một cách phối nhạc nền khác nhau
+    music.STYLE = KC * 13 + sum(map(ord, kind)) * 7
     th = list(M.THEMES[(C * 5) % len(M.THEMES)])
-    if th[0] in ('Pacifico.ttf', 'DancingScript.ttf', 'Lobster.ttf', 'Pattaya.ttf'): th[0], th[1] = 'Baloo2.ttf', 700  # chữ đố cần dễ đọc
+    if th[0] in ('Pacifico.ttf', 'DancingScript.ttf', 'Lobster.ttf', 'Pattaya.ttf'): th[0], th[1] = 'Baloo2.ttf', 700  # puzzle text must be easy to read
     out = f'{WORK}/final.mp4'
-    cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'tuan': make_tuan, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv, 'thu': make_thu}[kind](th, out, D)
-    if D.get('cta') or kind == 'tuan':  # mỗi tuần một lần ở mỗi loạt: thêm màn kêu gọi theo dõi
+    cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv}[kind](th, out, D)
+    if D.get('cta'):
         try:
             V = _append_cta(out, th); cid = str(cid) + '+cta'
-            head, tags = cap.rsplit('\n\n#', 1); cap = f"{head}\n\n{V['cap']}\n▶️ Đăng ký kênh YouTube Tin Tường TV để xem thêm nhé!\n\n#{tags}"
-        except Exception as e: print('CTA lỗi', e)
-    if D.get('q_vi'):  # câu nói vui của ngày đưa vào chú thích
-        qs = f"😹 Mèo Vui: “{str(D['q_vi']).strip()}”" + (f"\n🤖 Robot Tây: “{str(D['q_en']).strip()}”" if D.get('q_en') else '')
-        head, tags = cap.rsplit('\n\n#', 1); cap = f"{head}\n\n{qs}\n\n#{tags}"
+            head, tags = cap.rsplit('\n\n#', 1); cap = f"{head}\n\n{V['cap']}\n▶️ Subscribe on YouTube: Daily Giggle Quiz\n\n#{tags}"
+        except Exception as e: print('CTA failed', e)
     return out, cap, cid
 
 

@@ -1,6 +1,6 @@
 """Sống vui mỗi ngày - dựng Reel song ngữ (1 slide: câu nói vui + tiếng cười + câu đố) rồi đăng Facebook.
 Mỗi lần chạy = 1 Reel. Sau khi đăng Reel mới, bình luận ĐÁP ÁN của Reel trước.
-Biến môi trường: PAYLOAD (json: page_id, force, preview), FB_PAGE_TOKEN_SVMN, FB_PAGE_ID (dự phòng), DRY_TTS=1 (thử cục bộ, không gọi TTS)."""
+Biến môi trường: PAYLOAD (json: page_id, force, preview), FB_PAGE_TOKEN_GIGGLE, FB_PAGE_ID (dự phòng), DRY_TTS=1 (thử cục bộ, không gọi TTS)."""
 import os, sys, io, json, math, random, time, wave, struct, asyncio, subprocess, textwrap, urllib.request
 import numpy as np
 import requests
@@ -11,7 +11,7 @@ FONT_DIR = os.path.join(ROOT, 'assets', 'fonts')
 STATE_PATH = os.path.join(ROOT, 'state.json')
 W, H = 1080, 1920
 GV = 'https://graph.facebook.com/v23.0'
-WORK = os.environ.get('WORK_DIR', '/tmp/svmn')
+WORK = os.environ.get('WORK_DIR', '/tmp/giggle')
 os.makedirs(WORK, exist_ok=True)
 
 P = json.loads(os.environ.get('PAYLOAD') or '{}') or {}
@@ -19,7 +19,7 @@ PREVIEW = str(P.get('preview', os.environ.get('IN_PREVIEW') or os.environ.get('P
 FORCE = str(P.get('force', os.environ.get('IN_FORCE', ''))).lower() in ('1', 'true', 'yes')
 DRY_TTS = os.environ.get('DRY_TTS') == '1'
 PAGE_ID = str(P.get('page_id') or os.environ.get('FB_PAGE_ID') or '').strip()
-TOKEN = os.environ.get('FB_PAGE_TOKEN_SVMN', '').strip()
+TOKEN = os.environ.get('FB_PAGE_TOKEN_GIGGLE', '').strip()
 
 # ---------------------------------------------------------------- phông chữ (tải từ Google Fonts nếu thiếu)
 GF = 'https://raw.githubusercontent.com/google/fonts/main/ofl/'
@@ -507,7 +507,7 @@ def pick(lst, counter, salt):
 
 def main():
     ensure_fonts()
-    data = json.load(open(os.path.join(ROOT, 'data', 'content.json'), encoding='utf8'))
+    data = {}
     st = load_state()
     c = int(os.environ.get('COUNTER') or st.get('counter', 0))
     now = time.time()
@@ -523,7 +523,7 @@ def main():
         if kind and kind in (cfg.get('disabled') or []): print('Bảng điều khiển: loạt', kind, 'đang tắt, bỏ qua.'); return
         if q.get('on') and ((q.get('from', 23) <= hr or hr < q.get('to', 5)) if q.get('from', 23) > q.get('to', 5) else (q.get('from', 23) <= hr < q.get('to', 5))):
             print('Bảng điều khiển: đang trong giờ im lặng, bỏ qua.'); return
-    if kind in ('meo', 'odd', 'emoji', 'tuan', 'dungsai', 'quyluat', 'tienganh', 'vuatv', 'thu'):  # BẢN MỚI: gameshow Mèo Vui + Robot Tây (reel/show.py)
+    if kind in ('meo', 'odd', 'emoji', 'dungsai', 'quyluat', 'tienganh', 'vuatv'):  # BẢN MỚI: gameshow Mèo Vui + Robot Tây (reel/show.py)
         import show
         D = P.get('data') or {}
         if isinstance(D, str): D = json.loads(D or '{}')
@@ -544,15 +544,15 @@ def main():
         out, caption, cid = show.build(kind, c, D)
         open(f'{WORK}/caption.txt', 'w', encoding='utf8').write(caption)
         try:  # bản để đăng thủ công lên YouTube Shorts: tiêu đề (tối đa 100 ký tự) + mô tả
-            first = next((l.strip() for l in caption.splitlines() if l.strip()), 'Sống vui mỗi ngày')
+            first = next((l.strip() for l in caption.splitlines() if l.strip()), 'Daily Giggle Quiz')
             ttl = (first[:88] + ' #Shorts').strip()
-            open(f'{WORK}/youtube.txt', 'w', encoding='utf8').write('TIÊU ĐỀ:\n' + ttl + '\n\nMÔ TẢ:\n' + caption + '\n\n#Shorts\n')
+            open(f'{WORK}/youtube.txt', 'w', encoding='utf8').write('TIÊU ĐỀ:\n' + ttl + '\n\nMÔ TẢ:\n' + caption + '\n\nSubscribe for a new puzzle every day!' + '\n\n#Shorts\n')
         except Exception as e: print('youtube.txt lỗi', e)
         print('Tin số', c, 'loạt', kind, cid); print(caption)
         if PREVIEW:
             print('PREVIEW: không đăng, không đổi trạng thái.'); return
         if not (PAGE_ID and TOKEN):
-            sys.exit('Thiếu page_id hoặc secret FB_PAGE_TOKEN_SVMN')
+            sys.exit('Thiếu page_id hoặc secret FB_PAGE_TOKEN_GIGGLE')
         vid = publish(st, c, now, out, caption, {'kind': kind, 'id': cid}, None)
         if kind == 'meo' and D.get('va'):  # nguồn cho Bảng vàng ở câu đố sau
             st['board_src'] = {'video': vid, 'ans': str(D['va']), 't': now}; save_state(st)
@@ -656,7 +656,7 @@ def main():
     if PREVIEW:
         print('PREVIEW: không đăng, không đổi trạng thái.'); return
     if not (PAGE_ID and TOKEN):
-        sys.exit('Thiếu page_id hoặc secret FB_PAGE_TOKEN_SVMN')
+        sys.exit('Thiếu page_id hoặc secret FB_PAGE_TOKEN_GIGGLE')
 
     heads = ['✅ ĐÁP ÁN / ANSWER', '💡 Đáp án đây rồi! / Here is the answer!', '🎯 Bạn đoán đúng chưa? / Did you get it?',
              '🔎 Cùng xem đáp án nhé! / Let us check the answer!']

@@ -11,7 +11,7 @@ on:
         description: 'Ép đăng dù vừa đăng cách đây dưới 40 phút (true/false)'
         default: 'false'
       kind:
-        description: 'Loạt: meo | odd | emoji | tienganh | quyluat | dungsai | vuatv | tuan'
+        description: 'Series: meo | odd | emoji | tienganh | quyluat | dungsai | vuatv'
         default: 'meo'
 permissions:
   contents: write
@@ -42,9 +42,9 @@ jobs:
           IN_PREVIEW: ${{ github.event.inputs.preview }}
           IN_FORCE: ${{ github.event.inputs.force }}
           IN_KIND: ${{ github.event.inputs.kind }}
-          FB_PAGE_TOKEN_SVMN: ${{ secrets.FB_PAGE_TOKEN_SVMN }}
+          FB_PAGE_TOKEN_GIGGLE: ${{ secrets.FB_PAGE_TOKEN_GIGGLE }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          WORK_DIR: /tmp/svmn
+          WORK_DIR: /tmp/giggle
         run: python reel/make.py
       - name: Đăng YouTube Shorts (công khai)
         if: success() && github.event.inputs.preview != 'true' && github.event.client_payload.preview != true
@@ -54,7 +54,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: public
-          WORK_DIR: /tmp/svmn
+          WORK_DIR: /tmp/giggle
         run: python reel/yt_upload.py
       - name: Lưu video xem thử
         if: always()
@@ -62,9 +62,9 @@ jobs:
         with:
           name: video-${{ github.run_number }}
           path: |
-            /tmp/svmn/final.mp4
-            /tmp/svmn/caption.txt
-            /tmp/svmn/youtube.txt
+            /tmp/giggle/final.mp4
+            /tmp/giggle/caption.txt
+            /tmp/giggle/youtube.txt
           if-no-files-found: ignore
           retention-days: 14
       - name: Lưu trạng thái

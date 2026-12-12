@@ -1,11 +1,11 @@
-# Sống vui mỗi ngày
+# Daily Giggle Quiz
 
-Bot đăng Reel song ngữ Việt - Anh: một slide gồm câu nói vui (kèm tiếng cười) và một câu đố vui. Đáp án của tin trước được bình luận ngay sau khi tin sau lên sóng.
+Automatic English-language puzzle Reels (Facebook) and Shorts (YouTube) for a Western audience.
+Hosts: Mimi the Cat and Bolt the Robot. Built on the song-vui-moi-ngay architecture (Apps Script scheduler -> GitHub Actions -> Python video builder).
 
-- `reel/make.py`: chọn nội dung, vẽ slide (17 giao diện đổi phông/màu), đọc giọng Việt + Anh (edge-tts), ghép tiếng cười + tiếng tích tắc, dựng MP4 9:16, đăng Reel, bình luận đáp án tin trước.
-- `data/content.json`: 193 câu nói vui + 110 câu đố đã lọc.
-- `state.json`: bộ đếm tin, lịch sử, hàng đợi đáp án chờ bình luận (workflow tự cập nhật).
-- `.github/workflows/post.yml`: chạy khi Apps Script gửi lệnh `dang_tin`, hoặc chạy tay (mặc định chỉ xem thử).
-- `assets/laugh/`: (tuỳ chọn) bỏ tệp tiếng cười thật (.mp3/.wav) vào đây thì bot dùng thay cho tiếng cười tổng hợp.
+Series: Odd Emoji Out (`odd`), Emoji Charades (`emoji`), Cat's Riddles (`meo`), Pattern Pop (`quyluat`), Fact or Fib (`dungsai`), Word Scramble (`vuatv`), Would You Rather (`tienganh`).
 
-Secrets cần có: `FB_PAGE_TOKEN_SVMN` (mã truy cập Trang), `FB_PAGE_ID` (mã số Trang).
+- Content: `data/en_content.json` (rebuilt from `tools/en_*.py` with `python tools/build_en.py`).
+- Video builder: `reel/show.py`; posting: `reel/make.py`; YouTube: `reel/yt_upload.py`.
+- Scheduler: `appscript/Code.gs` (Apps Script, Script Properties `GH_TOKEN`, `PAGE_ID`).
+- Secrets: `FB_PAGE_TOKEN_GIGGLE`, `FB_PAGE_ID`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`.

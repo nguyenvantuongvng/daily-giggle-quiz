@@ -14,7 +14,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-color-emoji
       - run: pip install -r reel/requirements.txt
       - name: Dựng 3 video xem thử (không đăng)
-        env: { WORK_DIR: /tmp/svmn }
+        env: { WORK_DIR: /tmp/giggle }
         run: |
           KIND=meo COUNTER=5 RID=R122 python reel/show.py
           KIND=odd COUNTER=1 python reel/show.py
@@ -22,7 +22,7 @@ jobs:
           KIND=vuatv COUNTER=0 python reel/show.py
       - name: Lưu vào nhánh preview
         run: |
-          mkdir out && cp /tmp/svmn/meo.mp4 /tmp/svmn/odd.mp4 /tmp/svmn/emoji.mp4 /tmp/svmn/vuatv.mp4 /tmp/svmn/*_caption.txt out/ && cd out
+          mkdir out && cp /tmp/giggle/meo.mp4 /tmp/giggle/odd.mp4 /tmp/giggle/emoji.mp4 /tmp/giggle/vuatv.mp4 /tmp/giggle/*_caption.txt out/ && cd out
           git init -q && git checkout -q -b preview
           git config user.name "tuongspithue" && git config user.email "tuongspithue@users.noreply.github.com"
           git add . && git commit -q -m "video xem thử"

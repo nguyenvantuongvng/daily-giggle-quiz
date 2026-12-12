@@ -12,6 +12,6 @@ jobs:
       - run: pip install requests
       - name: Đọc số liệu Reel
         env:
-          FB_PAGE_TOKEN_SVMN: ${{ secrets.FB_PAGE_TOKEN_SVMN }}
+          FB_PAGE_TOKEN_GIGGLE: ${{ secrets.FB_PAGE_TOKEN_GIGGLE }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
         run: python reel/stats.py
