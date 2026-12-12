@@ -9,13 +9,13 @@ var CFG = {
   WEEKDAY_TIMES: [[4, 0], [8, 0], [19, 0], [23, 0]],
   WEEKEND_TIMES: [[4, 0], [8, 0], [19, 0], [21, 0], [23, 0]],
   WEEK_PLAN: [
-    ['matht', 'odd', 'trivia', 'emoji'],
-    ['link', 'meo', 'odd', 'trivia'],
+    ['cups', 'odd', 'trivia', 'emoji'],
+    ['link', 'meo', 'cups', 'trivia'],
     ['dungsai', 'emoji', 'matht', 'vuatv'],
     ['trivia', 'link', 'meo', 'odd'],
-    ['tienganh', 'dungsai', 'emoji', 'matht'],
-    ['link', 'odd', 'trivia', 'meo', 'vuatv'],
-    ['emoji', 'dungsai', 'meo', 'quyluat', 'tienganh']
+    ['tienganh', 'cups', 'emoji', 'matht'],
+    ['cups', 'odd', 'trivia', 'matht', 'vuatv'],
+    ['emoji', 'dungsai', 'link', 'meo', 'tienganh']
   ],
   EPOCH: '2026-12-14',   // a Monday (Vietnam date)
   THINK: 8,              // seconds for viewers to think (4-12)
@@ -83,6 +83,7 @@ function PREVIEW_TIENGANH() { return _send(true, false, 'tienganh'); }
 function PREVIEW_MATHT() { return _send(true, false, 'matht'); }
 function PREVIEW_LINK() { return _send(true, false, 'link'); }
 function PREVIEW_TRIVIA() { return _send(true, false, 'trivia'); }
+function PREVIEW_CUPS() { return _send(true, false, 'cups'); }
 function POST_MEO() { return _send(false, true, 'meo'); }
 function POST_ODD() { return _send(false, true, 'odd'); }
 function POST_EMOJI() { return _send(false, true, 'emoji'); }
