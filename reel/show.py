@@ -640,8 +640,29 @@ HOOKS = {
 _HK = 'dungsai'
 
 
+# Seasonal lines for US/UK/CA/AU viewers: every 3rd post of a series wears the season (inside the date window).
+SEASONS = [  # (from MM-DD, to MM-DD, hooks)
+    ('12-01', '12-26', ['Christmas brain teaser incoming!', 'Santa checked this one twice!', 'Unwrap this puzzle before the holidays!', 'Cozy holiday brain break!']),
+    ('12-27', '01-02', ['New Year, new puzzle!', 'Start the year with a smart move!', 'Resolution number one: solve this!']),
+    ('02-07', '02-14', ['Valentine puzzle, with love!', 'Share this one with your Valentine!']),
+    ('03-10', '03-17', ["Lucky puzzle for St. Patrick's Day!", 'Feeling lucky? Solve this one!']),
+    ('10-20', '10-31', ['Spooky season brain teaser!', 'Trick or treat? Solve it!']),
+    ('11-20', '11-30', ['Thanksgiving break puzzle!', 'Too full to move? Solve this!']),
+]
+
+
+def season_hooks(now=None):
+    t = time.gmtime(now or time.time()); md = '%02d-%02d' % (t.tm_mon, t.tm_mday)
+    for a, b, hs in SEASONS:
+        if (a <= md <= b) if a <= b else (md >= a or md <= b): return hs
+    return []
+
+
 def hook(kind):
-    h = HOOKS.get(kind) or ['']; return h[random.Random(KC * 7 + len(kind)).randrange(len(h))]
+    h = HOOKS.get(kind) or ['']; sh = season_hooks()
+    r = random.Random(KC * 7 + len(kind))
+    if sh and KC % 3 == 0: return sh[r.randrange(len(sh))]
+    return h[r.randrange(len(h))]
 
 
 def _vn_days():
