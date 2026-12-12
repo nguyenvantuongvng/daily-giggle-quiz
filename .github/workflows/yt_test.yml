@@ -1,0 +1,37 @@
+name: yt-test
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Loạt dựng thử'
+        default: 'cups'
+      privacy:
+        description: 'private | unlisted | public'
+        default: 'private'
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: pip, cache-dependency-path: reel/requirements.txt }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-color-emoji
+      - run: pip install -r reel/requirements.txt
+      - name: Dung video
+        env: { WORK_DIR: /tmp/giggle, KIND: '${{ github.event.inputs.kind }}', COUNTER: '4', CTA: '0', RID: '' }
+        run: python reel/show.py
+      - name: Tai len YouTube
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ github.event.inputs.privacy }}
+          WORK_DIR: /tmp/giggle
+          KIND: ${{ github.event.inputs.kind }}
+        run: |
+          printf 'TIÊU ĐỀ:\nCup Shuffle: Can You Find the Cat? 🐱🥤 #Shorts\n\nMÔ TẢ:\n' > /tmp/giggle/yt_meta.txt
+          cat /tmp/giggle/${KIND}_caption.txt >> /tmp/giggle/yt_meta.txt
+          YT_VIDEO=/tmp/giggle/${KIND}.mp4 YT_META=/tmp/giggle/yt_meta.txt python reel/yt_upload.py
