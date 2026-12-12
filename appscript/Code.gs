@@ -5,7 +5,7 @@
  *  Times are Vietnam time (script clock): 04:00 = 4pm ET / 9pm UK, 08:00 = 8pm ET / 5pm PT, 19:00 = 7am ET / 12pm UK,
  *  21:00 = 9am ET (weekend only), 23:00 = 11am ET / 4pm UK. */
 var CFG = {
-  GH_REPO: 'tuongspithue/daily-giggle-quiz',
+  GH_REPO: 'nguyenvantuongvng/daily-giggle-quiz',
   WEEKDAY_TIMES: [[4, 0], [8, 0], [19, 0], [23, 0]],
   WEEKEND_TIMES: [[4, 0], [8, 0], [19, 0], [21, 0], [23, 0]],
   WEEK_PLAN: [
