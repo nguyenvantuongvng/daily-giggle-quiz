@@ -986,8 +986,10 @@ def make_trivia(th, out, D):
 _CUPC = ['#E03131', '#1C7ED6', '#F59F00', '#2F9E44', '#AE3EC9', '#12B886']
 _CUPS = {}
 _ITEMS = [('cat', '😺'), ('puppy', '🐶'), ('bunny', '🐰'), ('panda', '🐼'), ('fox', '🦊'), ('chick', '🐥'), ('monkey', '🐵'), ('frog', '🐸'), ('penguin', '🐧'),
-          ('unicorn', '🦄'), ('duck', '🦆'), ('hamster', '🐹')]
-_SAME = ['#1C7ED6', '#2F9E44', '#AE3EC9']
+          ('unicorn', '🦄'), ('duck', '🦆'), ('hamster', '🐹'),
+          ('octopus', '🐙'), ('lion', '🦁'), ('tiger', '🐯'), ('piggy', '🐷'), ('cow', '🐮'), ('owl', '🦉'), ('turtle', '🐢'), ('whale', '🐳'), ('koala', '🐨'), ('ghost', '👻'),
+          ('pizza', '🍕'), ('donut', '🍩'), ('strawberry', '🍓'), ('star', '⭐'), ('diamond', '💎'), ('rocket', '🚀'), ('gift', '🎁'), ('ladybug', '🐞'), ('dino', '🦖'), ('alien', '👽')]
+_SAME = ['#1C7ED6', '#2F9E44', '#AE3EC9', '#E8590C', '#0CA678', '#D6336C', '#F59F00', '#E03131']
 
 
 def _cup_img(w, col):
@@ -1017,13 +1019,13 @@ def _hammer(phi, alpha=1.0):
 
 def make_cups(th, out, D):
     rg = random.Random(KC * 53 + 7)
-    names = [_ITEMS[0]] + rg.sample(_ITEMS[1:], 4)
+    names = rg.sample(_ITEMS, 5); pal = rg.sample(_CUPC + ['#D6336C', '#E8590C'], 6); sm = rg.sample(_SAME, 3)
     extra = KC % 3
     base = [dict(n=3, m=3, d0=0.70, think=3.0, same=False, gag=False), dict(n=4, m=5, d0=0.55, think=3.0, same=False, gag=True),
             dict(n=4, m=7, d0=0.45, think=3.5, same=True, gag=False), dict(n=5, m=8, d0=0.36, think=3.5, same=True, gag=True),
             dict(n=6, m=11, d0=0.27, think=4.0, same=True, gag=False)]
     tr = Track(); tr.put(sfx_pop(), 0.0)
-    e = tr.put(say(hook('cups') + ' Find the hidden animal!', CAT_VOICES, 'in', CAT_RATE, CAT_PITCH), 0.25, 'cat'); t = e + 0.2
+    e = tr.put(say(hook('cups') + ' Find the hidden surprise!', CAT_VOICES, 'in', CAT_RATE, CAT_PITCH), 0.25, 'cat'); t = e + 0.2
     R = []
     for r, B in enumerate(base):
         n, m, d0, think = B['n'], B['m'] + (extra if r else 0), B['d0'], B['think']; nm, em = names[r]
@@ -1055,8 +1057,8 @@ def make_cups(th, out, D):
             e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, 'a4', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
             e = tr.put(say('Beep boop, I lost track of everything!', BOT_VOICES, 'a5', '+0%', '-6Hz', robot=True), e + 0.1, 'bot')
         R.append(dict(n=n, cat0=cat0, fs=fs, sw=swl, t0=t0, t_lift=t_lift, t_th=t_th, t_rv=t_rv, think=think, t_end=e + 0.9, G=G, same=B['same'], nm=nm, em=em,
-                      col=_SAME[(r - 2) % 3] if B['same'] else None)); t = e + 0.9
-    lg = get_laugh(C, 2.4); t_end = t; tr.put(lg * 0.9, t_end, 'cat'); total = t_end + 2.7
+                      col=sm[(r - 2) % 3] if B['same'] else None, pal=pal)); t = e + 0.9
+    lg = get_laugh(C, 2.4); t_end = t; e = tr.put(say('So, how many rounds did you find? Tell us in the comments!', CAT_VOICES, 'z', CAT_RATE, CAT_PITCH), t + 0.1, 'cat'); tr.put(lg * 0.9, e + 0.15, 'cat'); total = e + 0.15 + 2.7
     R[-1]['t_end'] = total + 1
     tr.put(music.calm_bgm(total, tr.speak, seed=3), 0.0)
     audio, env = tr.mix(total)
@@ -1066,7 +1068,7 @@ def make_cups(th, out, D):
     banners = [pill(f'ROUND {i + 1}/5 · FIND THE {q["nm"].upper()}{tags[i]}', 34, th[6], '#FFFFFF', q['em']) for i, q in enumerate(R)]
     revp = [pill(f'CUP {q["fs"] + 1}!', 54, '#2BAE66', '#FFFFFF', q['em']) for q in R]
     cdl = pill('Comment the cup number!', 32, '#FFFFFF', th[5]); bonk = pill('BONK!', 76, '#F03E3E', '#FFFFFF')
-    end_p = pill('Did you find them all?', 44, th[6], '#FFFFFF', '⏱️'); nxt = teaser(); end_e = pill(f'{nxt[0]} · {nxt[1]}', 32, '#FFFFFF', th[5], '⏰')
+    end_p = pill('How many rounds did you get?', 44, th[6], '#FFFFFF', '⏱️'); nxt = teaser(); end_e = pill(f'{nxt[0]} · {nxt[1]}', 32, '#FFFFFF', th[5], '⏰')
     YT = 850
 
     def sx(n, s): sp = min(300, 940 / n); return W / 2 + (s - (n - 1) / 2) * sp
@@ -1101,7 +1103,7 @@ def make_cups(th, out, D):
             x, arc = pos[c]; lf = min(1.0, lift) if c == q['cat0'] else 0.0
             if c == q['cat0'] and lf > 0.02: M.paste_emoji(im, q['em'], x, YT - cw * 0.42, int(cw * 0.85))
             if c == wc and wl > 0.02: M.paste_emoji(im, '💨', x, YT - cw * 0.35, int(cw * 0.6))
-            col = q['col'] or _CUPC[c]
+            col = q['col'] or q['pal'][c]
             paste_c(im, _cup_img(cw, col), x, YT - chh / 2 - (lf if c != wc else wl) * chh * 1.1 - arc)
             ImageDraw.Draw(im).ellipse((x - cw * 0.5, YT + 2, x + cw * 0.5, YT + 18), fill=(0, 0, 0, 50))
         if q['t_th'] <= t:
@@ -1140,7 +1142,7 @@ def make_cups(th, out, D):
 
     g1, g3 = R[1]['G'], R[3]['G']
     encode(draw, total, audio, out, shots=(R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, g1['open'] + 0.5, g1['hit'] + 0.3, R[2]['sw'][2][0] + 0.1, g3['hit'] + 0.3, R[4]['sw'][3][0] + 0.1, R[4]['t_rv'] + 0.6))
-    cap = ("🥤 Cup Shuffle! Watch the cups, follow the hidden animal, and tell us which cup it is under.\n\n⏱️ 5 rounds, getting faster and trickier! Comment your cup number for each round.\n\n"
+    cap = ("🥤 Cup Shuffle! Watch the cups, follow the hidden surprise, and tell us which cup it is under.\n\n⏱️ 5 rounds, getting faster and trickier! How many rounds did you find? Comment 1 to 5, plus your cup numbers!\n\n"
            "#BrainSnack #CupShuffle #ShellGame #EyeTest #BrainTeaser")
     return cap, f'cups-{KC % 9}-' + ''.join(str(q['fs']) for q in R)
 
