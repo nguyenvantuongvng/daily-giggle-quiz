@@ -21,7 +21,7 @@ def main():
     outp = f'{WORK}/marathon.mp4'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p',
                     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outp], check=True)
-    title = f'Brain Teaser Marathon #{n}: 12 Puzzles, Riddles and Emoji Games | Daily Giggle Quiz'[:100]
+    title = f'Brain Teaser Marathon #{n}: 12 Puzzles, Riddles and Emoji Games | Brain Snack'[:100]
     desc = ('12 fresh brain teasers with Mimi the Cat and Bolt the Robot: ' + ', '.join(sorted(set(NAMES[k] for k in PLAN))) + '.\n'
             'Pause, think, then see the answer. Score yourself and tell us your result in the comments!\n\nNew puzzles every day on Shorts. Subscribe so you never miss one.\n\n'
             '#braintease #puzzle #riddles #quiz #emoji')
