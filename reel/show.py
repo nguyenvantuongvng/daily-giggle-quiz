@@ -40,7 +40,7 @@ WEEK_PLAN = [
 WEEK_EPOCH = '2026-12-14'  # a Monday
 DAY_TIMES = [[(4, 0), (8, 0), (19, 0), (23, 0)]] * 5 + [[(4, 0), (8, 0), (19, 0), (21, 0), (23, 0)]] * 2
 KIND_VI = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?',
-           'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Find the Cat'}
+           'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Cup Shuffle'}
 GUESS_DEFAULT = ('Hmm... is it a banana?', 'Hmm... is it a banana?')
 
 
@@ -637,7 +637,7 @@ HOOKS = {
                  'Tough choice ahead!', 'What would you choose?', 'Here is a fun one!', 'Be honest, which one is it?'],
     'matht': ['Can you avoid the trap?', 'Calculator not allowed!', 'Order of operations, activate!', 'Quick math, big trap!', 'Your math teacher would be proud!', 'Looks easy. Is it?'],
     'link': ['One word fits all three!', 'Find the missing link!', 'Three words, one secret connection!', 'Can you crack the link?', 'Think word-detective!', 'Bolt is stuck on this one!'],
-    'cups': ['Watch the cat!', 'Keep your eyes on the cup!', 'Can you follow the cat?', 'Do not blink!', 'Where did the cat go?', 'Eyes on the prize!'],
+    'cups': ['Watch the cups!', 'Keep your eyes on the cup!', 'Can you follow it?', 'Do not blink!', 'Where did it go?', 'Eyes on the prize!'],
     'trivia': ['Quiz time! A, B, C or D?', 'Think you know this one?', 'Pick your answer fast!', 'Mimi says she knows. Do you?', 'Trivia challenge, go!', 'Lock in your answer!'],
     'emoji': ['Can you decode these emojis?', 'Look at the emojis. What do they say?', 'Most people cannot guess this one!', 'Time to test your emoji skills!',
               'Just a few emojis, but what do they mean?', 'Bet you can guess it!', 'Quick eyes, quick brain!', 'These emojis are hiding a secret!'],
@@ -982,9 +982,12 @@ def make_trivia(th, out, D):
                    header='THE ANSWER', end_title='How many did you get?', ask_bar='Comment A, B, C or D!', qh=380, extra=extra)
 
 
-# ------------------------------------------------------------------ Find the Cat (cup shuffle game, 3 rounds, faster each time)
-_CUPC = ['#E03131', '#1C7ED6', '#F59F00', '#2F9E44', '#AE3EC9']
+# ------------------------------------------------------------------ Cup Shuffle (5 rounds, faster each time, different hidden animals, Bolt's wrong guess + bubble hammer)
+_CUPC = ['#E03131', '#1C7ED6', '#F59F00', '#2F9E44', '#AE3EC9', '#12B886']
 _CUPS = {}
+_ITEMS = [('cat', '😺'), ('puppy', '🐶'), ('bunny', '🐰'), ('panda', '🐼'), ('fox', '🦊'), ('chick', '🐥'), ('monkey', '🐵'), ('frog', '🐸'), ('penguin', '🐧'),
+          ('unicorn', '🦄'), ('duck', '🦆'), ('hamster', '🐹')]
+_SAME = ['#1C7ED6', '#2F9E44', '#AE3EC9']
 
 
 def _cup_img(w, col):
@@ -1000,48 +1003,70 @@ def _cup_img(w, col):
     return im
 
 
+def _hammer(phi, alpha=1.0):
+    """Bubble hammer image + head position offset. phi = degrees above horizontal (0 = head level with pivot, pointing left)."""
+    L = 360; a = math.radians(phi); hx, hy = -L * math.cos(a), -L * math.sin(a)
+    S = 900; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = S // 2
+    d.line((c, c, c + hx, c + hy), fill='#A0612B', width=30)
+    r = 95; cx, cy = c + hx, c + hy
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill='#74C0FC', outline='#1C7ED6', width=8)
+    d.ellipse((cx - r * 0.55, cy - r * 0.6, cx - r * 0.15, cy - r * 0.2), fill=(255, 255, 255, 200))
+    if alpha < 1: im.putalpha(im.getchannel('A').point(lambda v: int(v * alpha)))
+    return im
+
+
 def make_cups(th, out, D):
     rg = random.Random(KC * 53 + 7)
-    base = [(3, 3, 0.70, 3.0), (4, 6, 0.46, 3.5), (5, 9, 0.32, 4.0)]  # cups, swaps, seconds per swap, think time
+    names = [_ITEMS[0]] + rg.sample(_ITEMS[1:], 4)
     extra = KC % 3
+    base = [dict(n=3, m=3, d0=0.70, think=3.0, same=False, gag=False), dict(n=4, m=5, d0=0.55, think=3.0, same=False, gag=True),
+            dict(n=4, m=7, d0=0.45, think=3.5, same=True, gag=False), dict(n=5, m=8, d0=0.36, think=3.5, same=True, gag=True),
+            dict(n=6, m=11, d0=0.27, think=4.0, same=True, gag=False)]
     tr = Track(); tr.put(sfx_pop(), 0.0)
-    e = tr.put(say(hook('cups') + ' Watch where the cat hides!', CAT_VOICES, 'in', CAT_RATE, CAT_PITCH), 0.25, 'cat'); t = e + 0.2
-    lines = ['Round one. Keep your eyes on the cat!', 'Round two. More cups, more speed!', 'Final round. Super fast! Ready?']
+    e = tr.put(say(hook('cups') + ' Find the hidden animal!', CAT_VOICES, 'in', CAT_RATE, CAT_PITCH), 0.25, 'cat'); t = e + 0.2
     R = []
-    for r, (n, m, d0, think) in enumerate(base):
-        m += extra if r else 0
+    for r, B in enumerate(base):
+        n, m, d0, think = B['n'], B['m'] + (extra if r else 0), B['d0'], B['think']; nm, em = names[r]
         while True:
-            cat0 = rg.randrange(n); occ = list(range(n)); sw = []; slot_cat = cat0
+            cat0 = rg.randrange(n); occ = list(range(n)); sw = []
             for k in range(m):
-                if rg.random() < 0.65: i = occ.index(cat0)
-                else: i = rg.randrange(n)
+                i = occ.index(cat0) if rg.random() < 0.65 else rg.randrange(n)
                 j = rg.choice([x for x in range(n) if x != i]); sw.append((i, j)); occ[i], occ[j] = occ[j], occ[i]
             fs = occ.index(cat0)
             if fs != cat0: break
-        v = say(lines[r], CAT_VOICES, f'r{r}', CAT_RATE, CAT_PITCH)
-        t0 = t; tr.put(sfx_whoosh(), t); e = tr.put(v, t + 0.1, 'cat'); t_lift = e + 0.25
-        tr.put(sfx_pop(), t_lift); tr.put(sfx_pop(), t_lift + 1.6)
-        tt = t_lift + 2.1; swl = []
+        line = [f'Round one. Find the {nm}!', f'Round two. Find the {nm}. Faster!', f'Round three. Now the cups all look the same. Find the {nm}!',
+                f'Round four. Find the {nm}. Even faster!', f'Final round. Find the {nm}. Super fast!'][r]
+        t0 = t; tr.put(sfx_whoosh(), t); e = tr.put(say(line, CAT_VOICES, f'r{r}', CAT_RATE, CAT_PITCH), t + 0.1, 'cat'); t_lift = e + 0.2
+        tr.put(sfx_pop(), t_lift); tr.put(sfx_pop(), t_lift + 1.3)
+        tt = t_lift + 1.7; swl = []
         for k, (i, j) in enumerate(sw):
             d = d0 * (1 - 0.4 * k / max(1, m - 1)); swl.append((tt, d, i, j)); tr.put(sfx_whoosh() * 0.45, tt); tt += d + 0.04
-        t_th = tt + 0.25; tr.put(M.synth_ticks(think), t_th); t_rv = t_th + think
+        t_th = tt + 0.25; tr.put(M.synth_ticks(think), t_th); t_rv = t_th + think; G = None
+        if B['gag']:
+            ws = rg.choice([x for x in range(n) if x != fs]); g0 = t_rv + 0.1
+            tr.put(say('Is it this one? Beep!', BOT_VOICES, f'g{r}', '+0%', '-6Hz', robot=True), g0 + 0.5, 'bot')
+            G = dict(ws=ws, g0=g0, open=g0 + 0.6, hs=g0 + 1.7, hit=g0 + 1.95, ret=g0 + 3.0, end=g0 + 3.5)
+            tr.put(sfx_buzz(), G['hit']); tr.put(sfx_pop(), G['hit'])
+            tr.put(say('Ouch! My circuits!', BOT_VOICES, f'o{r}', '+0%', '-6Hz', robot=True), G['hit'] + 0.15, 'bot')
+            t_rv = G['end'] + 0.1
         tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
-        if r < 2:
-            e = tr.put(say(f'Cup number {fs + 1}! Did you find it?', CAT_VOICES, f'a{r}', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
+        if r < 4: e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, f'a{r}', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
         else:
-            e = tr.put(say(f'Cup number {fs + 1}! Meow!', CAT_VOICES, 'a2', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
-            e = tr.put(say('Beep boop, I lost track of the cat!', BOT_VOICES, 'a3', '+0%', '-6Hz', robot=True), e + 0.1, 'bot')
-        R.append(dict(n=n, cat0=cat0, fs=fs, sw=swl, t0=t0, t_lift=t_lift, t_th=t_th, t_rv=t_rv, think=think, t_end=e + 1.0)); t = e + 1.0
+            e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, 'a4', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
+            e = tr.put(say('Beep boop, I lost track of everything!', BOT_VOICES, 'a5', '+0%', '-6Hz', robot=True), e + 0.1, 'bot')
+        R.append(dict(n=n, cat0=cat0, fs=fs, sw=swl, t0=t0, t_lift=t_lift, t_th=t_th, t_rv=t_rv, think=think, t_end=e + 0.9, G=G, same=B['same'], nm=nm, em=em,
+                      col=_SAME[(r - 2) % 3] if B['same'] else None)); t = e + 0.9
     lg = get_laugh(C, 2.4); t_end = t; tr.put(lg * 0.9, t_end, 'cat'); total = t_end + 2.7
     R[-1]['t_end'] = total + 1
     tr.put(music.calm_bgm(total, tr.speak, seed=3), 0.0)
     audio, env = tr.mix(total)
-    st = Stage(th, f'FIND THE CAT · #{KC + 1}', '🐱', total, env, tr.speak)
-    labels = [pill(str(k + 1), 44, '#FFFFFF', th[5]) for k in range(5)]
-    banners = [pill(f'ROUND {i + 1}/3 · {b[0]} CUPS' + (' · FAST!' if i == 1 else ' · SUPER FAST!' if i == 2 else ''), 38, th[6], '#FFFFFF') for i, b in enumerate(base)]
-    revp = [pill(f'CUP {r["fs"] + 1}!', 54, '#2BAE66', '#FFFFFF', '🐱') for r in R]
-    cdl = pill('Comment the cup number!', 32, '#FFFFFF', th[5])
-    end_p = pill('Did you find the cat?', 44, th[6], '#FFFFFF', '⏱️'); nxt = teaser(); end_e = pill(f'{nxt[0]} · {nxt[1]}', 32, '#FFFFFF', th[5], '⏰')
+    st = Stage(th, f'CUP SHUFFLE · #{KC + 1}', '🥤', total, env, tr.speak)
+    labels = [pill(str(k + 1), 44, '#FFFFFF', th[5]) for k in range(6)]
+    tags = ['', ' · FASTER', ' · SAME CUPS!', ' · FASTER!', ' · SUPER FAST!']
+    banners = [pill(f'ROUND {i + 1}/5 · FIND THE {q["nm"].upper()}{tags[i]}', 34, th[6], '#FFFFFF', q['em']) for i, q in enumerate(R)]
+    revp = [pill(f'CUP {q["fs"] + 1}!', 54, '#2BAE66', '#FFFFFF', q['em']) for q in R]
+    cdl = pill('Comment the cup number!', 32, '#FFFFFF', th[5]); bonk = pill('BONK!', 76, '#F03E3E', '#FFFFFF')
+    end_p = pill('Did you find them all?', 44, th[6], '#FFFFFF', '⏱️'); nxt = teaser(); end_e = pill(f'{nxt[0]} · {nxt[1]}', 32, '#FFFFFF', th[5], '⏰')
     YT = 850
 
     def sx(n, s): sp = min(300, 940 / n); return W / 2 + (s - (n - 1) / 2) * sp
@@ -1051,7 +1076,7 @@ def make_cups(th, out, D):
         r = 0
         for k, q in enumerate(R):
             if t >= q['t0']: r = k
-        q = R[r]; n = q['n']; sp = min(300, 940 / n); cw = int(min(230, sp * 0.8)); chh = int(cw * 1.15)
+        q = R[r]; n = q['n']; sp = min(300, 940 / n); cw = int(min(230, sp * 0.8)); chh = int(cw * 1.15); G = q['G']
         occ = list(range(n)); cur = None
         for (s0, d, i, j) in q['sw']:
             if t >= s0 + d: occ[i], occ[j] = occ[j], occ[i]
@@ -1063,20 +1088,44 @@ def make_cups(th, out, D):
             s0, d, i, j = cur; p = ease((t - s0) / d); a, b = occ[i], occ[j]; arc = min(90, abs(i - j) * 42 + 30) * math.sin(math.pi * p)
             pos[a] = [sx(n, i) + (sx(n, j) - sx(n, i)) * p, arc]; pos[b] = [sx(n, j) + (sx(n, i) - sx(n, j)) * p, -arc * 0.6]
         lift = 0.0; tl = q['t_lift']
-        if tl <= t < tl + 0.4: lift = ease((t - tl) / 0.4)
-        elif tl + 0.4 <= t < tl + 1.4: lift = 1.0
-        elif tl + 1.4 <= t < tl + 1.8: lift = 1 - ease((t - tl - 1.4) / 0.4)
+        if tl <= t < tl + 0.35: lift = ease((t - tl) / 0.35)
+        elif tl + 0.35 <= t < tl + 1.15: lift = 1.0
+        elif tl + 1.15 <= t < tl + 1.5: lift = 1 - ease((t - tl - 1.15) / 0.35)
         elif t >= q['t_rv']: lift = ease_back((t - q['t_rv']) / 0.4)
+        wl = 0.0; wc = None
+        if G:
+            wc = occ[G['ws']] if t >= q['sw'][-1][0] else None
+            if G['open'] <= t < G['ret']: wl = 0.8 * ease((t - G['open']) / 0.3)
+            elif G['ret'] <= t < G['ret'] + 0.35: wl = 0.8 * (1 - ease((t - G['ret']) / 0.35))
         for c in sorted(pos, key=lambda c: pos[c][1]):
             x, arc = pos[c]; lf = min(1.0, lift) if c == q['cat0'] else 0.0
-            if c == q['cat0'] and lf > 0.02: M.paste_emoji(im, '😺' if t < q['t_rv'] else '😸', x, YT - cw * 0.42, int(cw * 0.85))
-            paste_c(im, _cup_img(cw, _CUPC[c]), x, YT - chh / 2 - lf * chh * 1.1 - arc)
+            if c == q['cat0'] and lf > 0.02: M.paste_emoji(im, q['em'], x, YT - cw * 0.42, int(cw * 0.85))
+            if c == wc and wl > 0.02: M.paste_emoji(im, '💨', x, YT - cw * 0.35, int(cw * 0.6))
+            col = q['col'] or _CUPC[c]
+            paste_c(im, _cup_img(cw, col), x, YT - chh / 2 - (lf if c != wc else wl) * chh * 1.1 - arc)
             ImageDraw.Draw(im).ellipse((x - cw * 0.5, YT + 2, x + cw * 0.5, YT + 18), fill=(0, 0, 0, 50))
         if q['t_th'] <= t:
             for s in range(n): paste_c(im, labels[s], sx(n, s), YT + 80, 1.0)
         if t >= q['t_rv'] and t < q['t_end']: paste_c(im, revp[r], W / 2, 330, ease_back((t - q['t_rv']) / 0.3)); confetti(im, t - q['t_rv'], C + r)
         else: paste_c(im, banners[r], W / 2, 330, 0.8 + 0.2 * ease_back((t - q['t0']) / 0.3))
-        if q['t_th'] <= t < q['t_rv']:
+        hamr = None; botx = boty = None; over = '🤔' if q['t_th'] <= t < q['t_rv'] else '👏' if t >= q['t_rv'] else None; bsize = None
+        if G and G['g0'] <= t < G['ret'] + 0.5:
+            xt = sx(n, G['ws']); yt = YT - chh - 130; hx0, hy0 = 830, 1330
+            if t < G['g0'] + 0.55: p = ease((t - G['g0']) / 0.55); botx = hx0 + (xt - hx0) * p; boty = hy0 + (yt - hy0) * p - 160 * math.sin(math.pi * p)
+            elif t < G['ret']: botx, boty = xt, yt + 8 * math.sin(t * 9)
+            else: p = ease((t - G['ret']) / 0.5); botx = xt + (hx0 - xt) * p; boty = yt + (hy0 - yt) * p - 120 * math.sin(math.pi * p)
+            bsize = 230
+            over = '❓' if G['open'] <= t < G['hit'] else '💫' if G['hit'] <= t < G['ret'] else None
+            if G['hs'] - 0.3 <= t < G['ret']:
+                if t < G['hs']: phi = 110 - 35 * ease((t - (G['hs'] - 0.3)) / 0.3)
+                elif t < G['hit']: phi = 75 * (1 - ((t - G['hs']) / (G['hit'] - G['hs'])) ** 2)
+                else: phi = 0
+                hm = _hammer(phi); pvx, pvy = xt + 360, boty - 20
+                if t >= G['hit']: botx += 10 * math.sin((t - G['hit']) * 50) * max(0, 1 - (t - G['hit']) / 0.5)
+                hamr = (hm, pvx, pvy)
+            if G['hit'] <= t < G['ret']: paste_c(im, bonk, xt, boty - 165, ease_back((t - G['hit']) / 0.2))
+        if q['t_th'] <= t < q['t_rv'] and not (G and G['g0'] <= t): pass
+        if q['t_th'] <= t < (G['g0'] if G else q['t_rv']):
             u = t - q['t_th']; frac = u - int(u)
             paste_c(im, ring(1 - u / q['think'], max(1, int(math.ceil(q['think'] - u))), st.th[6], '#FFFFFF'), W / 2, 1330, 1 + 0.16 * max(0, 1 - frac / 0.22))
             paste_c(im, cdl, W / 2, 1150)
@@ -1084,13 +1133,16 @@ def make_cups(th, out, D):
             u = t - t_end; paste_c(im, end_p, W / 2, 1050, ease_back(u / 0.3)); paste_c(im, end_e, W / 2, 1135, ease_back((u - 0.15) / 0.3))
         cat = '😺' if t < q['t_th'] else '😼' if t < q['t_rv'] else '😹' if t >= t_end else '😸'
         st.char(im, 'cat', cat, t, boost=1.5 if t >= t_end else 1.0)
-        st.char(im, 'bot', '🤖', t, over='🤔' if q['t_th'] <= t < q['t_rv'] else '👏' if t >= q['t_rv'] else None)
+        if botx is None: st.char(im, 'bot', '🤖', t, over=over)
+        else: st.char(im, 'bot', '🤖', t, over=over, x=botx, y=boty, size=bsize)
+        if hamr: _paste_clip(im, hamr[0], hamr[1], hamr[2])
         return im
 
-    encode(draw, total, audio, out, shots=(R[0]['t_lift'] + 0.9, R[0]['sw'][0][0] + 0.2, R[0]['t_th'] + 1.0, R[0]['t_rv'] + 0.6, R[1]['sw'][1][0] + 0.15, R[2]['sw'][2][0] + 0.1, R[2]['t_rv'] + 0.6, t_end + 1.2))
-    cap = ("🐱 Find the Cat! Watch the cups, follow the cat, and tell us which cup it is hiding under.\n\n⏱️ 3 rounds, getting faster! Comment your cup number for each round.\n\n"
-           "#BrainSnack #FindTheCat #ShellGame #EyeTest #BrainTeaser")
-    return cap, f'cups-{KC % 9}-{R[0]["fs"]}{R[1]["fs"]}{R[2]["fs"]}'
+    g1, g3 = R[1]['G'], R[3]['G']
+    encode(draw, total, audio, out, shots=(R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, g1['open'] + 0.5, g1['hit'] + 0.3, R[2]['sw'][2][0] + 0.1, g3['hit'] + 0.3, R[4]['sw'][3][0] + 0.1, R[4]['t_rv'] + 0.6))
+    cap = ("🥤 Cup Shuffle! Watch the cups, follow the hidden animal, and tell us which cup it is under.\n\n⏱️ 5 rounds, getting faster and trickier! Comment your cup number for each round.\n\n"
+           "#BrainSnack #CupShuffle #ShellGame #EyeTest #BrainTeaser")
+    return cap, f'cups-{KC % 9}-' + ''.join(str(q['fs']) for q in R)
 
 
 def build(kind, c, D):
