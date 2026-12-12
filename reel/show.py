@@ -29,18 +29,18 @@ THINK = 8.0  # seconds for viewers to think (Apps Script can send data.think)
 # 04:00 = 4pm ET / 9pm UK, 08:00 = 8pm ET / 5pm PT, 19:00 = 7am ET / 12pm UK, 21:00 = 9am ET (weekend only), 23:00 = 11am ET / 4pm UK.
 # MUST match CFG in appscript/Code.gs.
 WEEK_PLAN = [
-    ['quyluat', 'meo', 'odd', 'emoji'],                 # Mon
-    ['vuatv', 'tienganh', 'emoji', 'odd'],              # Tue
-    ['vuatv', 'quyluat', 'odd', 'emoji'],               # Wed
-    ['meo', 'dungsai', 'odd', 'tienganh'],              # Thu
-    ['tienganh', 'vuatv', 'odd', 'emoji'],              # Fri
-    ['quyluat', 'dungsai', 'meo', 'emoji', 'odd'],      # Sat
-    ['dungsai', 'meo', 'vuatv', 'quyluat', 'tienganh'], # Sun
+    ['matht', 'odd', 'trivia', 'emoji'],                # Mon
+    ['link', 'meo', 'odd', 'trivia'],                   # Tue
+    ['dungsai', 'emoji', 'matht', 'vuatv'],             # Wed
+    ['trivia', 'link', 'meo', 'odd'],                   # Thu
+    ['tienganh', 'dungsai', 'emoji', 'matht'],          # Fri
+    ['link', 'odd', 'trivia', 'meo', 'vuatv'],          # Sat
+    ['emoji', 'dungsai', 'meo', 'quyluat', 'tienganh'], # Sun
 ]
 WEEK_EPOCH = '2026-12-14'  # a Monday
 DAY_TIMES = [[(4, 0), (8, 0), (19, 0), (23, 0)]] * 5 + [[(4, 0), (8, 0), (19, 0), (21, 0), (23, 0)]] * 2
 KIND_VI = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?',
-           'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?'}
+           'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time'}
 GUESS_DEFAULT = ('Hmm... is it a banana?', 'Hmm... is it a banana?')
 
 
@@ -580,7 +580,7 @@ def quyluat(seed):
 
 # ------------------------------------------------------------------ shared single-question template
 def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, say_cat, say_bot, think, caption, cid, afg='#0B6B3A', header='ANSWER', top=None,
-            end_title='Did you get it?', ask_bar='Type your answer in the comments!'):
+            end_title='Did you get it?', ask_bar='Type your answer in the comments!', qh=620, extra=None):
     tr = Track()
     ask = say(hook(_HK) + ' ' + ask_text, CAT_VOICES, 'ask', CAT_RATE, CAT_PITCH)
     a1 = say(say_cat, CAT_VOICES, 'a1', CAT_RATE, CAT_PITCH)
@@ -594,7 +594,7 @@ def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, say_cat, 
     tr.put(music.calm_bgm(total, tr.speak, seed=3), 0.0)
     audio, env = tr.mix(total)
     st = Stage(th, f'{title} · #{KC + 1}', emoji, total, env, tr.speak)
-    q_card = card(qmain, qsub, th[0], th[1], th[4], th[5], th[6], tail='left')
+    q_card = card(qmain, qsub, th[0], th[1], th[4], th[5], th[6], tail='left', maxh=qh)
     a_card = card(amain, asub, th[0], th[1], '#FFFFFF', afg, '#1971C2', header=header, accent='#2BAE66', top=top, maxh=600, max_size=110)
     nxt = teaser()
     end_p = pill(end_title, 44, th[6], '#FFFFFF', '⏱️')
@@ -612,6 +612,7 @@ def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, say_cat, 
             paste_c(im, cdl, W / 2, 1150)
         if t >= t_end:
             u = t - t_end; paste_c(im, end_p, W / 2, 1050, ease_back(u / 0.3)); paste_c(im, end_e, W / 2, 1135, ease_back((u - 0.15) / 0.3))
+        if extra: extra(im, t >= t_rv, t >= t_end)
         cat = '😺' if t < t_cd else '😼' if t < t_rv else '😸' if t < t_end else '😹'
         st.char(im, 'cat', cat, t, boost=1.5 if t >= t_end else 1.0)
         st.char(im, 'bot', '🤖', t, over='🤔' if t_cd <= t < t_rv else '👏' if t >= t_rv else None)
@@ -634,6 +635,9 @@ HOOKS = {
                 'What number comes next? Think fast!', 'Is your brain pattern-ready?', 'Look closely, the pattern is right there!', 'Try this one on for size!'],
     'tienganh': ['This one splits the room!', 'Choose wisely, you only get one!', 'Mimi and Bolt cannot agree on this one!', 'Pick a side, no fence-sitting!',
                  'Tough choice ahead!', 'What would you choose?', 'Here is a fun one!', 'Be honest, which one is it?'],
+    'matht': ['Can you avoid the trap?', 'Calculator not allowed!', 'Order of operations, activate!', 'Quick math, big trap!', 'Your math teacher would be proud!', 'Looks easy. Is it?'],
+    'link': ['One word fits all three!', 'Find the missing link!', 'Three words, one secret connection!', 'Can you crack the link?', 'Think word-detective!', 'Bolt is stuck on this one!'],
+    'trivia': ['Quiz time! A, B, C or D?', 'Think you know this one?', 'Pick your answer fast!', 'Mimi says she knows. Do you?', 'Trivia challenge, go!', 'Lock in your answer!'],
     'emoji': ['Can you decode these emojis?', 'Look at the emojis. What do they say?', 'Most people cannot guess this one!', 'Time to test your emoji skills!',
               'Just a few emojis, but what do they mean?', 'Bet you can guess it!', 'Quick eyes, quick brain!', 'These emojis are hiding a secret!'],
 }
@@ -884,6 +888,99 @@ def _append_cta(out, th):
     return V
 
 
+# ------------------------------------------------------------------ New retention games: Math Trap, Word Link, Trivia Time
+_EXTRA = {}
+
+
+def load_extra():
+    if not _EXTRA: _EXTRA.update(json.load(open(os.path.join(M.ROOT, 'data', 'en_extra.json'), encoding='utf8')))
+    return _EXTRA
+
+
+_OPW = {'+': 'plus', '-': 'minus', '×': 'times', '÷': 'divided by'}
+
+
+def _mt_eval(tk):
+    """Left-to-right (the common mistake); brackets are respected."""
+    v = None; op = None
+    for x in tk:
+        if isinstance(x, str): op = x; continue
+        n = _mt_eval(x) if isinstance(x, list) else x
+        v = n if v is None else (v + n if op == '+' else v - n if op == '-' else v * n if op == '×' else v / n)
+    return v
+
+
+def _mt_str(tk):
+    return ' '.join(('(' + _mt_str(x) + ')') if isinstance(x, list) else str(x) for x in tk)
+
+
+def _mt_say(tk):
+    return ' '.join(('open bracket ' + _mt_say(x) + ' close bracket') if isinstance(x, list) else _OPW.get(x, str(x)) for x in tk)
+
+
+def math_trap(seed):
+    rg = random.Random(seed * 7919 + 11)
+    for _ in range(500):
+        f = rg.randrange(6); a, b, c, d = (rg.randint(2, 12) for _ in range(4))
+        if f == 0: tk = [a, '+', b, '×', c]
+        elif f == 1: tk = [a + 8, '-', b, '×', c, '+', d]
+        elif f == 2: tk = [a, '+', b * c, '÷', c]
+        elif f == 3: tk = [a, '×', b, '+', c, '×', d]
+        elif f == 4: tk = [a, '+', b, '×', [c + d, '-', d]]
+        else: tk = [a, '×', b, '-', c * d, '÷', d]
+        ans = eval(_mt_str(tk).replace('×', '*').replace('÷', '/'))
+        naive = _mt_eval(tk)
+        if ans != int(ans) or naive != int(naive) or ans == naive or not 1 <= ans <= 250: continue
+        return tk, int(ans), int(naive), ('Brackets first, then multiply and divide, then add and subtract.' if any(isinstance(x, list) for x in tk)
+                                          else 'Multiply and divide first, then add and subtract.')
+    return [3, '+', 4, '×', 5], 23, 35, 'Multiply first, then add.'
+
+
+def make_matht(th, out, D):
+    tk, ans, naive, rule = math_trap(int(os.environ.get('RID') or KC))
+    ex = _mt_str(tk)
+    cap = (f"🧮 Math Trap! What is {ex} ?\n\n⏱️ No calculator! Can you avoid the trap? Comment your answer before the reveal!\n\n"
+           "#BrainSnack #MathTrap #MathPuzzle #OrderOfOperations #BrainTeaser")
+    global _HK; _HK = 'matht'
+    return _single(th, out, 'MATH TRAP', '🧮', f'What is {_mt_say(tk)}? No calculator!', ex + ' = ?', 'Careful, there is a trap!', str(ans), f'Not {naive}! {rule}',
+                   f'The answer is {ans}. {rule}', random.Random(KC).choice([f'Many people say {naive}. Beep, not this time!', f'The trap says {naive}. My circuits say {ans}!', 'Math power, activated!']),
+                   min(THINK + 3, 10.0), cap, f'mt-{ex}', header='ANSWER', top='Solve it!', end_title='Did you fall for it?', ask_bar='Comment your answer!')
+
+
+def make_link(th, out, D):
+    data = load_extra()['link']
+    i = spread_idx('link', [(' '.join(x['w']),) for x in data], int(os.environ.get('RID') or KC), gap=15) if not os.environ.get('RID') else int(os.environ['RID']) % len(data)
+    x = data[i]; where = 'after' if x['p'] == 'a' else 'before'
+    q = ' · '.join(w.upper() for w in x['w'])
+    cap = (f"🔗 Word Link! Which one word goes {where} all three?\n{q}\n\n⏱️ Comment your answer before the reveal!\n\n"
+           "#BrainSnack #WordLink #WordGame #BrainTeaser #WordPuzzle")
+    global _HK; _HK = 'link'
+    return _single(th, out, 'WORD LINK', '🔗', f'Which one word goes {where} all three? {", ".join(x["w"])}.', q, f'One word fits {where} all three. What is it?',
+                   x['a'].upper(), ', '.join(x['f']), f'The word is {x["a"]}! {", ".join(x["f"])}.', random.Random(KC).choice(['Linked and loaded!', 'Beep boop, easy!', 'My brain just clicked!']),
+                   min(THINK + 1, 9.0), cap, f'link-{x["a"]}-{x["w"][0]}', header='THE MISSING LINK', top='Find the link!')
+
+
+def make_trivia(th, out, D):
+    data = load_extra()['trivia']
+    i = spread_idx('trivia', [(x['q'],) for x in data], int(os.environ.get('RID') or KC), gap=15) if not os.environ.get('RID') else int(os.environ['RID']) % len(data)
+    x = data[i]; opts = [x['a']] + list(x['w']); random.Random(i * 31 + KC).shuffle(opts)
+    L = 'ABCD'; ci = opts.index(x['a']); letter = L[ci]
+    cap = (f"🧠 Trivia Time! {x['q']}\n" + '\n'.join(f'{L[k]}) {o}' for k, o in enumerate(opts)) +
+           "\n\n⏱️ Comment A, B, C or D before the reveal!\n\n#BrainSnack #TriviaTime #QuizTime #GeneralKnowledge #TriviaQuestions")
+    global _HK; _HK = 'trivia'
+    pills = [pill(f'{L[k]}  {o}', 40, '#FFFFFF', th[5]) for k, o in enumerate(opts)]
+    good = [pill(f'{L[k]}  {o}', 40, '#2BAE66' if k == ci else '#E9ECEF', '#FFFFFF' if k == ci else '#868E96') for k, o in enumerate(opts)]
+
+    def extra(im, rev, ended):
+        if ended: return
+        for k in range(4):
+            paste_c(im, (good if rev else pills)[k], W / 2 + (-262 if k % 2 == 0 else 262), 985 + 88 * (k // 2), 1.0)
+    spoken = ' '.join(f'{L[k]}, {o}.' for k, o in enumerate(opts))
+    return _single(th, out, 'TRIVIA TIME', '🧠', f'{x["q"]} {spoken}', x['q'], 'A, B, C or D?', f'{letter}: {x["a"]}', x['e'], f'The answer is {letter}, {x["a"]}! {x["e"]}',
+                   random.Random(KC).choice(['I knew it! Well, I guessed!', 'Brain power!', 'Beep boop, I love trivia!']), min(THINK, 7.0), cap, f'trivia-{i}',
+                   header='THE ANSWER', end_title='How many did you get?', ask_bar='Comment A, B, C or D!', qh=380, extra=extra)
+
+
 def build(kind, c, D):
     """Build one video. Returns (video path, caption, content id)."""
     global C, THINK, KC
@@ -897,7 +994,8 @@ def build(kind, c, D):
     th = list(M.THEMES[(C * 5) % len(M.THEMES)])
     if th[0] in ('Pacifico.ttf', 'DancingScript.ttf', 'Lobster.ttf', 'Pattaya.ttf'): th[0], th[1] = 'Baloo2.ttf', 700  # puzzle text must be easy to read
     out = f'{WORK}/final.mp4'
-    cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv}[kind](th, out, D)
+    cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv,
+           'matht': make_matht, 'link': make_link, 'trivia': make_trivia}[kind](th, out, D)
     if D.get('cta'):
         try:
             V = _append_cta(out, th); cid = str(cid) + '+cta'
