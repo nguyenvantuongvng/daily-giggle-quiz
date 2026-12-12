@@ -8,7 +8,7 @@ WORK = os.environ.get('WORK_DIR', '/tmp/giggle')
 def main():
     cid, sec, rt = (os.environ.get(k) for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'))
     if not (cid and sec and rt): print('YouTube: chưa có khóa, bỏ qua'); return 0
-    vid, meta = f'{WORK}/final.mp4', f'{WORK}/youtube.txt'
+    vid, meta = os.environ.get('YT_VIDEO', f'{WORK}/final.mp4'), os.environ.get('YT_META', f'{WORK}/youtube.txt')
     if not (os.path.exists(vid) and os.path.exists(meta)): print('YouTube: chưa có video/tiêu đề, bỏ qua'); return 0
     txt = open(meta, encoding='utf8').read()
     title = txt.split('TIÊU ĐỀ:\n', 1)[1].split('\n\nMÔ TẢ:', 1)[0].strip()[:100]
@@ -16,7 +16,7 @@ def main():
     tok = requests.post('https://oauth2.googleapis.com/token', data=dict(client_id=cid, client_secret=sec, refresh_token=rt, grant_type='refresh_token'), timeout=60)
     if tok.status_code != 200: print('YouTube: lỗi đổi token', tok.status_code, tok.text[:300]); return 1
     h = {'Authorization': 'Bearer ' + tok.json()['access_token']}
-    body = {'snippet': {'title': title, 'description': desc, 'categoryId': '24', 'tags': ['puzzle', 'riddle', 'brain teaser', 'quiz', 'emoji', 'shorts', 'fun'], 'defaultLanguage': 'en', 'defaultAudioLanguage': 'en'},
+    body = {'snippet': {'title': title, 'description': desc, 'categoryId': '24', 'tags': ['puzzle', 'riddle', 'brain teaser', 'quiz', 'emoji', 'fun'] + (['compilation', 'marathon', 'puzzle compilation'] if os.environ.get('YT_LONG') else ['shorts']), 'defaultLanguage': 'en', 'defaultAudioLanguage': 'en'},
             'status': {'privacyStatus': os.environ.get('YT_PRIVACY', 'private'), 'selfDeclaredMadeForKids': False}}
     data = open(vid, 'rb').read()
     r = requests.post('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
