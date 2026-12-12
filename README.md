@@ -1,4 +1,4 @@
-# Daily Giggle Quiz
+# Brain Snack
 
 Automatic English-language puzzle Reels (Facebook) and Shorts (YouTube) for a Western audience.
 Hosts: Mimi the Cat and Bolt the Robot. Built on the song-vui-moi-ngay architecture (Apps Script scheduler -> GitHub Actions -> Python video builder).
