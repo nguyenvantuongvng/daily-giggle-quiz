@@ -9,13 +9,13 @@ var CFG = {
   WEEKDAY_TIMES: [[4, 0], [8, 0], [19, 0], [23, 0]],
   WEEKEND_TIMES: [[4, 0], [8, 0], [19, 0], [21, 0], [23, 0]],
   WEEK_PLAN: [
-    ['quyluat', 'meo', 'odd', 'emoji'],
-    ['vuatv', 'tienganh', 'emoji', 'odd'],
-    ['vuatv', 'quyluat', 'odd', 'emoji'],
-    ['meo', 'dungsai', 'odd', 'tienganh'],
-    ['tienganh', 'vuatv', 'odd', 'emoji'],
-    ['quyluat', 'dungsai', 'meo', 'emoji', 'odd'],
-    ['dungsai', 'meo', 'vuatv', 'quyluat', 'tienganh']
+    ['matht', 'odd', 'trivia', 'emoji'],
+    ['link', 'meo', 'odd', 'trivia'],
+    ['dungsai', 'emoji', 'matht', 'vuatv'],
+    ['trivia', 'link', 'meo', 'odd'],
+    ['tienganh', 'dungsai', 'emoji', 'matht'],
+    ['link', 'odd', 'trivia', 'meo', 'vuatv'],
+    ['emoji', 'dungsai', 'meo', 'quyluat', 'tienganh']
   ],
   EPOCH: '2026-12-14',   // a Monday (Vietnam date)
   THINK: 8,              // seconds for viewers to think (4-12)
@@ -80,6 +80,9 @@ function PREVIEW_QUYLUAT() { return _send(true, false, 'quyluat'); }
 function PREVIEW_DUNGSAI() { return _send(true, false, 'dungsai'); }
 function PREVIEW_VUATV() { return _send(true, false, 'vuatv'); }
 function PREVIEW_TIENGANH() { return _send(true, false, 'tienganh'); }
+function PREVIEW_MATHT() { return _send(true, false, 'matht'); }
+function PREVIEW_LINK() { return _send(true, false, 'link'); }
+function PREVIEW_TRIVIA() { return _send(true, false, 'trivia'); }
 function POST_MEO() { return _send(false, true, 'meo'); }
 function POST_ODD() { return _send(false, true, 'odd'); }
 function POST_EMOJI() { return _send(false, true, 'emoji'); }
