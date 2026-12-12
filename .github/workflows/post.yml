@@ -2,6 +2,8 @@ name: dang-tin
 on:
   repository_dispatch:
     types: [dang_tin]
+  schedule:
+    - cron: '3 21,1,12,14,16 * * *'
   workflow_dispatch:
     inputs:
       preview:
@@ -42,6 +44,7 @@ jobs:
           IN_PREVIEW: ${{ github.event.inputs.preview }}
           IN_FORCE: ${{ github.event.inputs.force }}
           IN_KIND: ${{ github.event.inputs.kind }}
+          EVENT_NAME: ${{ github.event_name }}
           FB_PAGE_TOKEN_GIGGLE: ${{ secrets.FB_PAGE_TOKEN_GIGGLE }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           WORK_DIR: /tmp/giggle
