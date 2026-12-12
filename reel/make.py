@@ -551,6 +551,12 @@ def main():
         print('Tin số', c, 'loạt', kind, cid); print(caption)
         if PREVIEW:
             print('PREVIEW: không đăng, không đổi trạng thái.'); return
+        if not (PAGE_ID and TOKEN):  # YouTube-only mode until Facebook keys exist
+            print('No Facebook keys: YouTube-only mode, state still updated.')
+            st['counter'] = c + 1; st['last_time'] = now
+            kc = st.setdefault('kcount', {}); kc[kind] = int(kc.get(kind, 0)) + 1
+            st['history'] = (st.get('history', []) + [{'kind': kind, 'id': cid, 'n': c, 'post': '', 'video': 'yt-only', 't': time.strftime('%Y-%m-%d %H:%M', time.gmtime(now))}])[-120:]
+            save_state(st); return
         if not (PAGE_ID and TOKEN):
             sys.exit('Thiếu page_id hoặc secret FB_PAGE_TOKEN_GIGGLE')
         vid = publish(st, c, now, out, caption, {'kind': kind, 'id': cid}, None)
