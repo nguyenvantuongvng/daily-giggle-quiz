@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brain Snack control</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f6fb;color:#1c2333}
+header{background:#1c7ed6;color:#fff;padding:14px 18px;font-size:20px;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 4px #0001}
+h2{margin:0 0 10px;font-size:16px}
+button{border:0;border-radius:8px;padding:7px 12px;margin:2px;cursor:pointer;background:#e7f0fb;color:#17497e;font-weight:600}
+button.go{background:#2f9e44;color:#fff}button.warn{background:#e03131;color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eee;padding:5px 6px;text-align:left}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#e7f0fb;font-size:12px;margin:1px}
+.on{background:#d3f9d8}.off{background:#ffe3e3}.now{outline:2px solid #f08c00}
+#msg{position:fixed;bottom:10px;left:10px;right:10px;background:#222;color:#fff;border-radius:8px;padding:8px 12px;display:none}
+</style></head><body>
+<header>Brain Snack · control panel <span id="stat" style="font-size:13px;font-weight:400"></span></header>
+<main>
+<div class="card"><h2>Status</h2><div id="status">Loading…</div>
+ <button id="bpause" onclick="togglePause()">…</button>
+ <button onclick="load()">Refresh</button>
+ <button onclick="act('setupTriggers',{},'Triggers created')">Re-create schedule triggers</button></div>
+<div class="card"><h2>Posts per series (all time) · click to preview / post now</h2><div id="kinds"></div>
+ <p style="font-size:12px;color:#555">Preview = build only (no posting). Post = publish right now (force).</p></div>
+<div class="card"><h2>Weekly plan (Vietnam time)</h2><div id="plan" style="overflow:auto"></div></div>
+<div class="card"><h2>Last posts</h2><div id="hist" style="overflow:auto"></div></div>
+<div class="card"><h2>GitHub runs</h2><div id="runs" style="overflow:auto"></div></div>
+<div class="card"><h2>Script log</h2><pre id="log" style="font-size:12px;white-space:pre-wrap;max-height:200px;overflow:auto"></pre></div>
+</main><div id="msg"></div>
+<script>
+var KN={odd:'Odd Emoji Out',emoji:'Emoji Charades',meo:"Cat's Riddles",quyluat:'Pattern Pop',dungsai:'Fact or Fib',vuatv:'Word Scramble',tienganh:'Would You Rather',matht:'Math Trap',link:'Word Link',trivia:'Trivia Time',cups:'Cup Shuffle'};
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];var S={},I={};
+function run(op,args){return new Promise(function(ok,no){google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){no(e)}).api(op,args||{})})}
+function say(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},4000)}
+function act(op,args,okmsg){run(op,args).then(function(r){say(okmsg+' ('+JSON.stringify(r).slice(0,80)+')');setTimeout(load,2500)}).catch(function(e){say('Error: '+(e.message||e))})}
+function kindAct(k,preview){if(!preview&&!confirm('Post '+KN[k]+' NOW to the live channel?'))return;act('dispatch',{kind:k,preview:preview,force:!preview},(preview?'Preview':'Post')+' sent: '+k)}
+function togglePause(){var p=!(S.config&&S.config.paused);act('setConfig',{paused:p},p?'Paused':'Resumed')}
+function toggleKind(k){var d=(S.config&&S.config.disabled||[]).slice();var i=d.indexOf(k);if(i<0)d.push(k);else d.splice(i,1);act('setConfig',{disabled:d},'Updated')}
+function load(){
+ run('info').then(function(i){I=i;return run('state')}).then(function(s){S=s;draw()}).catch(function(e){say('Error: '+(e.message||e))});
+ run('runs').then(function(r){document.getElementById('runs').innerHTML='<table>'+r.map(function(x){return '<tr><td>'+x.name+'</td><td>'+(x.conclusion||x.status)+'</td><td>'+x.at.replace('T',' ').slice(0,16)+'</td><td><a target="_blank" href="'+x.url+'">open</a></td></tr>'}).join('')+'</table>'});
+ run('log').then(function(l){document.getElementById('log').textContent=l.slice(-25).join('\n')});
+}
+function draw(){
+ var c=S.config||{};document.getElementById('bpause').textContent=c.paused?'▶ Resume posting':'⏸ Pause posting';document.getElementById('bpause').className=c.paused?'go':'warn';
+ document.getElementById('status').innerHTML='Posting: <b>'+(c.paused?'PAUSED':'ACTIVE')+'</b> · counter '+S.counter+' · GitHub token '+(I.hasToken?'✔':'✘ missing')+' · Facebook Page ID '+(I.hasPage?'✔':'– (YouTube-only mode)')+' · now-slot: '+(I.now||'none')+' · day '+I.day+' ('+DAYS[I.wd]+')';
+ var dis=c.disabled||[];
+ document.getElementById('kinds').innerHTML=Object.keys(KN).map(function(k){return '<div style="display:inline-block;margin:4px;padding:6px;border-radius:10px;background:'+(dis.indexOf(k)<0?'#f1f8f1':'#fdf0f0')+'"><b>'+KN[k]+'</b> <span class="pill">'+((S.kcount||{})[k]||0)+'</span><br><button onclick="kindAct(\''+k+'\',true)">Preview</button><button class="go" onclick="kindAct(\''+k+'\',false)">Post</button><button onclick="toggleKind(\''+k+'\')">'+(dis.indexOf(k)<0?'Disable':'Enable')+'</button></div>'}).join('');
+ var tw=I.times.weekday,te=I.times.weekend;
+ document.getElementById('plan').innerHTML='<table><tr><th></th><th>Slots</th></tr>'+I.plan.map(function(d,i){var ts=i<5?tw:te;return '<tr><td>'+DAYS[i]+'</td><td>'+d.map(function(k,j){var t=ts[j];return '<span class="pill '+(i===I.wd&&I.now===k?'now':'')+'">'+('0'+t[0]).slice(-2)+':'+('0'+t[1]).slice(-2)+' '+(KN[k]||k)+'</span>'}).join('')+'</td></tr>'}).join('')+'</table>';
+ document.getElementById('hist').innerHTML='<table><tr><th>UTC time</th><th>Series</th><th>Content</th><th>Video</th></tr>'+(S.history||[]).map(function(h){return '<tr><td>'+h.t+'</td><td>'+(KN[h.kind]||h.kind)+'</td><td>'+(h.id||'')+'</td><td>'+(h.video||'')+'</td></tr>'}).join('')+'</table>';
+}
+load();
+</script></body></html>
