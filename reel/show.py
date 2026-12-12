@@ -1,4 +1,4 @@
-"""Daily Giggle Quiz: English-language gameshow Reels for a Western audience.
+"""Brain Snack: English-language gameshow Reels for a Western audience.
 Hosts: Mimi the Cat and Bolt the Robot. Series (internal kind -> public name):
   odd = Odd Emoji Out | emoji = Emoji Charades | meo = Cat's Riddles | quyluat = Pattern Pop
   dungsai = Fact or Fib | vuatv = Word Scramble | tienganh = Would You Rather
@@ -21,7 +21,7 @@ CAT_PITCH, CAT_RATE = '+6Hz', '+6%'
 BOT_FONT = 'ChakraPetch-Bold.ttf'
 BOT_FILL, BOT_FG, BOT_SUB = '#10243E', '#E6FBFF', '#7FE9FF'
 CAT_NAME, BOT_NAME = 'Mimi the Cat', 'Bolt the Robot'
-PAGE_NAME = 'Daily Giggle Quiz'
+PAGE_NAME = 'Brain Snack'
 
 THINK = 8.0  # seconds for viewers to think (Apps Script can send data.think)
 
@@ -425,7 +425,7 @@ def make_meo(th, out, D):
 
     encode(draw, total, audio, out, shots=(0.15, t_ask + 1.0, t_cd + 2.4, t_g + 0.8, t_bz + 0.25, t_rv + 0.5, t_end + 1.2))
     return (f"😺 Cat's Riddle: {r['q']}\n🤖 Bolt the Robot guessed wrong. Can YOU solve it?\n\n⏱️ Drop your answer in the comments before you watch the reveal!\n\n"
-            "#DailyGiggleQuiz #Riddles #BrainTeaser #CanYouGuess #FunForAll"), r['id']
+            "#BrainSnack #Riddles #BrainTeaser #CanYouGuess #FunForAll"), r['id']
 
 
 
@@ -534,7 +534,7 @@ def make_odd(th, out, D):
     encode(draw, total, audio, out, shots=(0.2, L[0]['t0'] + 2, L[0]['t1'] + 0.6, L[1]['t0'] + 2, L[2]['t0'] + 2, L[3]['t0'] + 3, L[3]['t1'] - 0.5, t_end + 1.5))
     bs = lambda x: x.split('|')[0]
     return (f"🔍 Odd Emoji Out: {' · '.join(bs(lv['a']) + bs(lv['b']) if bs(lv['a']) != bs(lv['b']) else bs(lv['a']) for lv in levels)} (4 levels, getting harder)\n"
-            "Spot the odd emoji! 4 levels, the last one is all yours. Comment the row and column when you find it!\n\n#DailyGiggleQuiz #OddOneOut #FindTheDifference #EmojiChallenge #BrainTeaser"), 'odd-' + '-'.join(lv['a'] + '+' + lv['b'] for lv in levels) + '@%d,%d,%d' % (levels[3]['pos'][1] + 1, levels[3]['pos'][0] + 1, levels[3]['n'])
+            "Spot the odd emoji! 4 levels, the last one is all yours. Comment the row and column when you find it!\n\n#BrainSnack #OddOneOut #FindTheDifference #EmojiChallenge #BrainTeaser"), 'odd-' + '-'.join(lv['a'] + '+' + lv['b'] for lv in levels) + '@%d,%d,%d' % (levels[3]['pos'][1] + 1, levels[3]['pos'][0] + 1, levels[3]['n'])
 
 
 
@@ -676,7 +676,7 @@ def make_dungsai(th, out, D):
     ans, bot = ('TRUE', 'TRUE') if ok else ('FIB', 'FALSE')
     bot_line = random.Random(KC * 3 + 1).choice(['Whoa, really?', 'Mind blown!', 'Beep boop, I did not know that!', 'My circuits are spinning!', 'Fascinating!'])
     cap = (f"🤔 Fact or Fib? {f['s']}\n\n⏱️ Comment TRUE or FIB before the reveal!\n\n"
-           "#DailyGiggleQuiz #FactOrFib #TrueOrFalse #FunFacts #DidYouKnow")
+           "#BrainSnack #FactOrFib #TrueOrFalse #FunFacts #DidYouKnow")
     global _HK; _HK = 'dungsai'
     return _single(th, out, 'FACT OR FIB?', '🤔', 'True or false? ' + f['s'], f['s'], 'True or fib? You decide!', 'TRUE!' if ok else 'FIB!', f['e'],
                    ('That is true! ' if ok else 'That is a fib! ') + f['e'], bot_line, min(THINK, 7.0), cap, f'fact-{i}',
@@ -689,7 +689,7 @@ def make_quyluat(th, out, D):
     shown = ',  '.join(str(x) for x in seq) + ',  ?'
     spoken = ', '.join(str(x) for x in seq)
     cap = (f"🔢 Pattern Pop! {shown} (level {lv}/5)\n\n⏱️ What comes next? Type your answer in the comments!\n\n"
-           "#DailyGiggleQuiz #PatternPop #IQTest #BrainTeaser #MathPuzzle")
+           "#BrainSnack #PatternPop #IQTest #BrainTeaser #MathPuzzle")
     global _HK; _HK = 'quyluat'
     return _single(th, out, 'PATTERN POP', '🔢', f'{nd}, level {lv} of 5. {spoken}. What comes next?', shown, f'Level {lv}/5 · What comes next?', str(ans), f'Rule: {rule}',
                    f'The next {nx} is {ans}. The rule: {rule}.', random.Random(KC).choice(['Beep! Pattern power!', 'Calculating... yes!', 'Numbers are my friends!']),
@@ -704,7 +704,7 @@ def make_tienganh(th, out, D):
     cap_a, cap_b = x['a'][0].upper() + x['a'][1:], x['b'][0].upper() + x['b'][1:]
     cat_pick = rg.choice('AB'); bot_pick = 'B' if cat_pick == 'A' else 'A'
     cap = (f"🤷 Would you rather...\n🅰️ {cap_a}\n🅱️ {cap_b}\n\n💬 Comment A or B, and tell us why!\n\n"
-           "#DailyGiggleQuiz #WouldYouRather #ThisOrThat #ChooseOne #FunQuestions")
+           "#BrainSnack #WouldYouRather #ThisOrThat #ChooseOne #FunQuestions")
     global _HK; _HK = 'tienganh'
     pick_txt = lambda p: cap_a if p == 'A' else cap_b
     return _single(th, out, 'WOULD YOU RATHER?', '🤷', f'Would you rather {x["a"]}, or {x["b"]}? Comment A or B!', f'A: {cap_a}', f'or  B: {cap_b}',
@@ -727,7 +727,7 @@ def make_vuatv(th, out, D):
     i = spread_idx('word', [(w['w'],) for w in words], int(os.environ.get('RID') or KC), gap=20) if not os.environ.get('RID') else int(os.environ['RID']) % len(words)
     w = words[i]; sc = _scramble(w['w'], i * 31 + KC)
     cap = (f"🔤 Word Scramble! Unscramble: {sc}\nHint: {w['c']} ({len(w['w'])} letters)\n\n⏱️ Comment your answer before the reveal!\n\n"
-           "#DailyGiggleQuiz #WordScramble #WordGame #Anagram #BrainTeaser")
+           "#BrainSnack #WordScramble #WordGame #Anagram #BrainTeaser")
     global _HK; _HK = 'vuatv'
     return _single(th, out, 'WORD SCRAMBLE', '🔤', f'Unscramble these letters. Hint: {w["c"]}, {len(w["w"])} letters. {sc.replace(" ", ", ")}.', sc, f'Hint: {w["c"]} · {len(w["w"])} letters',
                    w['w'].upper(), f'Category: {w["c"]}', f'The word is {w["w"]}!', random.Random(KC).choice(['Spelling bee champion!', 'Beep boop, I knew it!', 'Letters in order, perfect!']),
@@ -826,7 +826,7 @@ def make_emoji(th, out, D):
 
     encode(draw, total, audio, out, shots=(0.3, 1.5, t_gs + 1.0, t_hint + 0.5, t_rv + 0.6, t_rv + 2.5, t_end + 1.0))
     return (f"🧩 Emoji Charades: {' '.join(ems)}\n{q['cat']}, {len(words)} word{'s' if len(words) > 1 else ''}. Can you guess it?\n\n"
-            f"👇 Drop your guess in the comments!\n\n#DailyGiggleQuiz #EmojiChallenge #EmojiQuiz #GuessTheEmoji #BrainTeaser"), q['id']
+            f"👇 Drop your guess in the comments!\n\n#BrainSnack #EmojiChallenge #EmojiQuiz #GuessTheEmoji #BrainTeaser"), q['id']
 
 
 # Follow / subscribe calls to action, rotated. Weekend posts only, once per series per week.
@@ -867,7 +867,7 @@ def _append_cta(out, th):
     audio, env = tr.mix(total)
     st = Stage(th, PAGE_NAME.upper(), '🔔', total, env, tr.speak)
     c = card(V['title'], V['sub'], th[0], th[1], th[4], th[5], th[6], maxh=520)
-    p1 = pill('Follow the page: Daily Giggle Quiz', 34, th[6], '#FFFFFF', '🔔'); p2 = pill('Subscribe on YouTube: Daily Giggle Quiz', 30, '#FFFFFF', th[5], '▶️')
+    p1 = pill('Follow the page: Brain Snack', 34, th[6], '#FFFFFF', '🔔'); p2 = pill('Subscribe on YouTube: Brain Snack', 30, '#FFFFFF', th[5], '▶️')
 
     def draw(t):
         im = st.base(t)
@@ -901,7 +901,7 @@ def build(kind, c, D):
     if D.get('cta'):
         try:
             V = _append_cta(out, th); cid = str(cid) + '+cta'
-            head, tags = cap.rsplit('\n\n#', 1); cap = f"{head}\n\n{V['cap']}\n▶️ Subscribe on YouTube: Daily Giggle Quiz\n\n#{tags}"
+            head, tags = cap.rsplit('\n\n#', 1); cap = f"{head}\n\n{V['cap']}\n▶️ Subscribe on YouTube: Brain Snack\n\n#{tags}"
         except Exception as e: print('CTA failed', e)
     return out, cap, cid
 
