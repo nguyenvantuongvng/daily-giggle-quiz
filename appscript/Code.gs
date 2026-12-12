@@ -100,3 +100,46 @@ function SETUP_TRIGGERS() {
   _log('Created ' + Object.keys(all).length + ' time slots: 4 videos Mon-Fri, 5 Sat-Sun (30 per week)');
 }
 function SHOW_LOG() { Logger.log(_props().getProperty('LOG')); }
+
+/* ---------------- Control panel (web app) ----------------
+ * Script Properties: PANEL_KEY = any secret word. Deploy > New deployment > Web app, Execute as: Me.
+ * Open: <web app url>?k=<PANEL_KEY>. The page itself lives in appscript/dashboard.html (updates without redeploy). */
+function doGet(e) {
+  var key = _props().getProperty('PANEL_KEY');
+  if (!key || ((e && e.parameter && e.parameter.k) || '') !== key) return HtmlService.createHtmlOutput('No access');
+  var h = UrlFetchApp.fetch('https://raw.githubusercontent.com/' + CFG.GH_REPO + '/main/appscript/dashboard.html?cb=' + Date.now()).getContentText();
+  var b64 = Utilities.base64Encode(h, Utilities.Charset.UTF_8);
+  return HtmlService.createHtmlOutput('<body><script>document.open();document.write(decodeURIComponent(escape(atob("' + b64 + '"))));document.close();</script></body>')
+    .setTitle('Brain Snack control').addMetaTag('viewport', 'width=device-width,initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+function _gh(path, method, body) {
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + CFG.GH_REPO + path, {
+    method: method || 'get', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + _props().getProperty('GH_TOKEN'), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    payload: body ? JSON.stringify(body) : null
+  });
+  return { code: r.getResponseCode(), json: (function () { try { return JSON.parse(r.getContentText()); } catch (e) { return null; } })() };
+}
+function _file(path) {
+  var r = _gh('/contents/' + path + '?ref=main');
+  if (r.code !== 200) return { text: '', sha: null };
+  return { text: Utilities.newBlob(Utilities.base64Decode(r.json.content.replace(/\n/g, ''))).getDataAsString('UTF-8'), sha: r.json.sha };
+}
+function api(op, a) {
+  a = a || {};
+  if (op === 'info') { var t = _today(); return { plan: CFG.WEEK_PLAN, times: { weekday: CFG.WEEKDAY_TIMES, weekend: CFG.WEEKEND_TIMES }, epoch: CFG.EPOCH, tz: CFG.TZ, think: CFG.THINK, day: t.day, wd: t.wd, now: _kindNow(), hasToken: !!_props().getProperty('GH_TOKEN'), hasPage: !!_props().getProperty('PAGE_ID') }; }
+  if (op === 'state') { var s = {}, c = {}; try { s = JSON.parse(_file('state.json').text || '{}'); } catch (e) {} try { c = JSON.parse(_file('config.json').text || '{}'); } catch (e) {} return { counter: s.counter || 0, kcount: s.kcount || {}, history: (s.history || []).slice(-25).reverse(), config: c }; }
+  if (op === 'runs') { var r = _gh('/actions/runs?per_page=12'); return (r.json && r.json.workflow_runs || []).map(function (x) { return { name: x.name, status: x.status, conclusion: x.conclusion, at: x.created_at, url: x.html_url }; }); }
+  if (op === 'log') return JSON.parse(_props().getProperty('LOG') || '[]');
+  if (op === 'dispatch') { return _send(!!a.preview, !!a.force, a.kind); }
+  if (op === 'setConfig') {
+    var f = _file('config.json'), cfg = {}; try { cfg = JSON.parse(f.text || '{}'); } catch (e) {}
+    ['paused', 'disabled', 'quiet'].forEach(function (k) { if (a[k] !== undefined) cfg[k] = a[k]; });
+    var res = _gh('/contents/config.json', 'put', { message: 'panel: update config', content: Utilities.base64Encode(JSON.stringify(cfg, null, 1), Utilities.Charset.UTF_8), sha: f.sha, branch: 'main' });
+    return { ok: res.code === 200 || res.code === 201, config: cfg };
+  }
+  if (op === 'setupTriggers') { SETUP_TRIGGERS(); return ScriptApp.getProjectTriggers().length; }
+  if (op === 'triggers') return ScriptApp.getProjectTriggers().length;
+  throw new Error('unknown op ' + op);
+}
