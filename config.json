@@ -1,5 +1,9 @@
 {
- "paused": false,
+ "paused": true,
  "disabled": [],
- "quiet": {"on": false, "from": 23, "to": 5}
+ "quiet": {
+  "on": false,
+  "from": 23,
+  "to": 5
+ }
 }
