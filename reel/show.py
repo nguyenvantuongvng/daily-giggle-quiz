@@ -66,7 +66,12 @@ _DATA = {}
 
 
 def load_en():
-    if not _DATA: _DATA.update(json.load(open(os.path.join(M.ROOT, 'data', 'en_content.json'), encoding='utf8')))
+    if not _DATA:
+        _DATA.update(json.load(open(os.path.join(M.ROOT, 'data', 'en_content.json'), encoding='utf8')))
+        try:
+            mo = json.load(open(os.path.join(M.ROOT, 'data', 'en_more.json'), encoding='utf8'))
+            for k in ('riddles', 'emoji', 'facts', 'wyr', 'words'): _DATA[k] = list(_DATA.get(k, [])) + mo.get(k, [])
+        except Exception as ex: print('en_more.json skipped:', ex)
     return _DATA
 
 
@@ -286,14 +291,158 @@ def _mascot(who, ch, k, size):
     return _MC[key]
 
 
+# ------------------------------------------------------------------ Brain Snack look: own palettes, patterned backgrounds, show effects
+BS_THEMES = [  # (font, weight, top, bottom, card fill, card text, accent, background emoji)
+    ('Baloo2.ttf', 700, '#2E1065', '#C026D3', '#FFF5FF', '#3B0764', '#F59F00', '🌟🎮🎵'),
+    ('Nunito.ttf', 800, '#0B1F4B', '#1D9BF0', '#F2F9FF', '#0B2A55', '#FF6B6B', '🚀🌙⭐'),
+    ('Grandstander.ttf', 800, '#064E3B', '#34D399', '#F2FFF8', '#053B2E', '#FF9F1C', '🌿🦎🍀'),
+    ('ChakraPetch-Bold.ttf', None, '#111827', '#7C3AED', '#F7F3FF', '#1E1B4B', '#22D3EE', '🤖⚡🔮'),
+    ('Comfortaa.ttf', 700, '#FF512F', '#DD2476', '#FFF4F6', '#4A0D22', '#FFD43B', '🔥🍓🎯'),
+    ('Itim.ttf', None, '#0EA5E9', '#6366F1', '#F5F8FF', '#1E2A78', '#FBBF24', '💎🧊🌀'),
+    ('Lemonada.ttf', 700, '#F59E0B', '#EF4444', '#FFFAF0', '#4A1D0B', '#2563EB', '🍊🍕🎪'),
+    ('Oswald.ttf', 600, '#134E4A', '#2DD4BF', '#F0FFFC', '#042F2E', '#F472B6', '🐠🐚🌊'),
+    ('BeVietnamPro-ExtraBold.ttf', None, '#312E81', '#EC4899', '#FFF5FB', '#2E1065', '#FACC15', '🎡🎠🍭'),
+    ('PlaypenSans.ttf', 700, '#365314', '#A3E635', '#FBFFE9', '#1A2E05', '#9333EA', '🥝🐸🏀'),
+    ('Mali-Bold.ttf', None, '#0F172A', '#0EA5A4', '#EFFFFE', '#042F2E', '#F97316', '🛸👽🌌'),
+    ('Baloo2.ttf', 700, '#9D174D', '#FB923C', '#FFF7F2', '#500724', '#0EA5E9', '🍉🍦🌴'),
+]
+PATTERN_OF = {'cups': 'rays', 'odd': 'checker', 'meo': 'stars', 'emoji': 'dots', 'dungsai': 'stripes', 'tienganh': 'split', 'vuatv': 'letters',
+              'matht': 'symbols', 'link': 'rings', 'trivia': 'spot', 'quyluat': 'symbols'}
+FLOAT_OF = {'cups': '🥤🎯✨🎪🎲', 'odd': '🔍👀🧐💡🔦', 'meo': '🐟🧶🐾🐱🥛', 'emoji': '😎🎬🎭🎨🎤', 'dungsai': '🤔❓💭🧐📰', 'tienganh': '🤷🤯👍👎🗳',
+            'vuatv': '🔤📚🧩🎓', 'matht': '➕➖➗🧮🔢', 'link': '🔗🧩🎯💡', 'trivia': '🧠🏆🎓💡🌍', 'quyluat': '🔢🧮💡🔮'}
+BS_EXTRA = '🎉✨🌈🎈🥳💥'
+_KIND_NOW = KIND
+_ACTS, _BUBS, _FLASH = [], [], []  # character actions, speech bubbles, white flashes (filled by the series builders)
+
+
+_SHC = {}
+
+
+def soft_shadow(im, cx, cy, w, h, a=70):
+    """Real translucent shadow (ImageDraw on RGBA would write opaque black once the frame is converted to RGB)."""
+    k = (int(w), int(h), a)
+    if k not in _SHC:
+        t = Image.new('RGBA', (int(w) + 40, int(h) + 40), (0, 0, 0, 0)); ImageDraw.Draw(t).ellipse((20, 20, 20 + int(w), 20 + int(h)), fill=(0, 0, 0, a))
+        _SHC[k] = t.filter(ImageFilter.GaussianBlur(7))
+    paste_c(im, _SHC[k], cx, cy)
+
+
+def act(who, t0, kind, dur=0.8): _ACTS.append((who, t0, kind, dur))
+def bubble(who, t0, t1, text): _BUBS.append((who, t0, t1, text))
+def flash(t0): _FLASH.append(t0)
+
+
+def fin(im, t):
+    """Frame-wide finishing touches (white flash on the big moments)."""
+    for t0 in _FLASH:
+        if t0 <= t < t0 + 0.32:
+            a = int(160 * (1 - (t - t0) / 0.32)); im.alpha_composite(Image.new('RGBA', (W, H), (255, 255, 255, a)))
+    return im
+
+
+def _spark(d, x, y, r, a):
+    q = r * 0.28
+    d.polygon([(x, y - r), (x + q, y - q), (x + r, y), (x + q, y + q), (x, y + r), (x - q, y + q), (x - r, y), (x - q, y - q)], fill=(255, 255, 255, a))
+
+
+def deco_bg(kind, th):
+    """Gradient + a pattern that is unique to each series (so every series has its own look)."""
+    base = gradient(th[2], th[3]); ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    rg = random.Random(sum(map(ord, kind)) * 17 + C); pat = PATTERN_OF.get(kind, 'stars')
+    if pat == 'rays':
+        cx, cy, n = W / 2, 700, 20
+        for i in range(0, n, 2):
+            a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            d.polygon([(cx, cy), (cx + 2600 * math.cos(a0), cy + 2600 * math.sin(a0)), (cx + 2600 * math.cos(a1), cy + 2600 * math.sin(a1))], fill=(255, 255, 255, 30))
+    elif pat == 'checker':
+        s_ = 135
+        for r in range(H // s_ + 1):
+            for c in range(W // s_ + 1):
+                if (r + c) % 2 == 0: d.rectangle((c * s_, r * s_, (c + 1) * s_, (r + 1) * s_), fill=(255, 255, 255, 22))
+    elif pat == 'stars':
+        for _ in range(46): _spark(d, rg.uniform(0, W), rg.uniform(0, H), rg.uniform(10, 34), rg.randint(70, 140))
+    elif pat == 'dots':
+        for r in range(H // 64 + 1):
+            for c in range(W // 64 + 2):
+                rad = 4 + 14 * r / (H / 64); x, y = c * 64 + (32 if r % 2 else 0), r * 64
+                d.ellipse((x - rad, y - rad, x + rad, y + rad), fill=(255, 255, 255, 34))
+    elif pat == 'stripes':
+        for x in range(0, W + int(H * 0.6), 220): d.polygon([(x, 0), (x + 100, 0), (x + 100 - H * 0.6, H), (x - H * 0.6, H)], fill=(255, 255, 255, 24))
+    elif pat == 'split':
+        d.rectangle((0, 0, W // 2, H), fill=(25, 113, 194, 80)); d.rectangle((W // 2, 0, W, H), fill=(224, 49, 49, 80)); d.rectangle((W // 2 - 4, 0, W // 2 + 4, H), fill=(255, 255, 255, 130))
+    elif pat in ('letters', 'symbols'):
+        chars = 'ABCDEGHKLMNOPRSTUWY' if pat == 'letters' else '+-x/=%0123456789'; f = M.font(M.TAGFONT, 120)
+        for _ in range(26): d.text((rg.uniform(-20, W - 60), rg.uniform(0, H - 120)), rg.choice(chars), font=f, fill=(255, 255, 255, 36))
+    elif pat == 'rings':
+        for k in range(1, 12): r = k * 150; d.ellipse((W / 2 - r, 700 - r, W / 2 + r, 700 + r), outline=(255, 255, 255, 34), width=16)
+    else:  # spot: two stage-light beams
+        d.polygon([(120, -20), (330, -20), (W / 2 + 160, 1250), (W / 2 - 360, 1250)], fill=(255, 255, 255, 28))
+        d.polygon([(W - 120, -20), (W - 330, -20), (W / 2 - 160, 1250), (W / 2 + 360, 1250)], fill=(255, 255, 255, 28))
+    base.alpha_composite(ov)
+    return base
+
+
+_BUBC = {}
+
+
+def bubble_img(text, who, off=0):
+    key = (text, who, int(off // 20))
+    if key in _BUBC: return _BUBC[key]
+    f = M.font(M.TAGFONT, 32); lines = M.wrap(text, f, 520); lw = max(f.getlength(x) for x in lines); h = len(lines) * M.lh(f) + 40; w = int(lw) + 64
+    fill, fg, edge = ('#FFFFFF', '#3B0764', '#8E7CF8') if who == 'cat' else (BOT_FILL, BOT_FG, '#FFD84D')
+    im = Image.new('RGBA', (w + 40, h + 84), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    tx = max(40, min(w - 40, w / 2 + off)) + 20
+    d.rounded_rectangle((20, 14, 20 + w, 14 + h), 36, fill=fill, outline=edge, width=5)
+    d.polygon([(tx - 22, 14 + h - 2), (tx + 22, 14 + h - 2), (tx + 4, 14 + h + 42)], fill=fill, outline=edge)
+    d.line([(tx - 18, 14 + h), (tx + 18, 14 + h)], fill=fill, width=7)
+    M.draw_lines(d, lines, f, 20 + w / 2, 14 + 20, fg)
+    _BUBC[key] = im
+    return im
+
+
+def sfx_drumroll(dur=1.3):
+    t = _t(dur); rate = 12 + 30 * (t / dur); ph = np.cumsum(rate) / SR
+    hit = np.exp(-9 * np.mod(ph, 1)); n = np.random.default_rng(11).standard_normal(len(t))
+    n = n - np.convolve(n, np.ones(40) / 40, 'same')
+    return (0.55 * n * hit + 0.5 * np.sin(2 * np.pi * 120 * t) * hit) * (0.25 + 0.75 * (t / dur)) * 0.55
+
+
+def sfx_boom():
+    t = _t(0.7); return (np.sin(2 * np.pi * (70 - 25 * t) * t) * np.exp(-t * 6) * 0.7 + np.random.default_rng(5).standard_normal(len(t)) * np.exp(-t * 18) * 0.25)
+
+
+BANTER_PRE = [
+    ('Ooh, ooh! I know this one! ...Nope, it slipped away.', 'Bolt, the timer has not even started!'),
+    ('My answer is... banana! Beep!', 'Bolt, bananas are never the answer!'),
+    ('Too easy! I will only use ten percent of my brain.', 'Which ten percent, the one that works?'),
+    ('Hold on, my battery needs a snack first.', 'Robots do not snack, Bolt!'),
+    ('I calculated the answer! It is... buffering...', 'Please do not freeze again, Bolt!'),
+    ('I am so sure, I will bet my antenna!', 'Careful, I will hold you to that!'),
+    ('I bet you cannot beat me this time, Mimi!', 'Oh really? Let everyone vote!'),
+    ('My sensors say it is a trick question!', 'Everything is a trick question to you!'),
+    ('Can I phone a friend? My toaster knows things.', 'Bolt, your toaster only knows toast!'),
+    ('I am ready! My circuits are tingling!', 'That is just static, Bolt.'),
+    ('Calculating... carry the one... uh oh.', 'Nobody asked you to carry anything!'),
+    ('Mimi, race you to the answer!', 'You are on, metal head!'),
+]
+POST_TEASE = ['Bolt, you owe me a fish snack!', 'Told you it was easy, Bolt!', 'Nice try, metal head!', 'Next time, listen first!', 'Even my whiskers knew that one!',
+              'High paw, Bolt!', 'See? Cats are smarter than toasters!', 'Do not worry Bolt, we will get the next one!']
+REACTS = [('hop', '🎉'), ('shake', '💥'), ('spin', '🥴'), ('wobble', '🤯')]
+
+
 class Stage:
     """Nền chuyển động + thanh tiến độ + tên loạt + hai nhân vật."""
     def __init__(self, th, title, title_emoji, total, env, speak, chars=True, char_y=1330, char_size=270):
         self.th, self.total, self.env, self.speak = th, total, env, speak
-        self.bg = gradient(th[2], th[3])
+        self.bg = deco_bg(_KIND_NOW, th)
         rng = random.Random(C * 7 + 1)
-        pool = list(th[7]) + list(M.EXTRA_EMOJI)
-        self.float = [(rng.choice(pool), rng.uniform(0, W), rng.uniform(0, H), rng.uniform(40, 110), rng.uniform(70, 130), rng.uniform(0, 6.28)) for _ in range(12)]
+        pool = list(FLOAT_OF.get(_KIND_NOW, '')) * 2 + list(th[7]) + list(BS_EXTRA)
+        self.float = [(rng.choice(pool), rng.uniform(0, W), rng.uniform(0, H), rng.uniform(40, 110), rng.uniform(70, 130), rng.uniform(0, 6.28)) for _ in range(16)]
+        self.glow = None
+        if chars:
+            g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+            for gx in (250, 830): gd.ellipse((gx - char_size * 0.95, char_y - char_size * 0.8, gx + char_size * 0.95, char_y + char_size * 0.95), fill=(255, 255, 255, 80))
+            self.glow = g.filter(ImageFilter.GaussianBlur(46))
         dark = M.lum(M.hexrgb(th[2])) < 110
         self.ink = '#FFFFFF' if dark else th[5]
         self.title = pill(title, 44, th[6], '#FFFFFF', title_emoji)
@@ -307,6 +456,7 @@ class Stage:
 
     def base(self, t):
         im = self.bg.copy()
+        if self.glow is not None: im.alpha_composite(self.glow)
         for ch, x, y, sp, sz, ph in self.float:  # emoji trôi nhẹ lên trên
             yy = (y - sp * t) % (H + 200) - 100; xx = x + 26 * math.sin(t * 0.9 + ph)
             M.paste_emoji(im, ch, xx, yy, int(sz), alpha=0.28)
@@ -320,15 +470,34 @@ class Stage:
         x = x if x is not None else (250 if who == 'cat' else 830); y = y or self.cy; size = size or self.cs
         k = self.talk(who, t) * boost
         bob = 6 * math.sin(t * 2.2 + (0 if who == 'cat' else 1.7))
-        d = ImageDraw.Draw(im); d.ellipse((x - size * 0.38, y + size * 0.47, x + size * 0.38, y + size * 0.57), fill=(0, 0, 0, 45))
+        dx = dy = rot = 0.0; sc = 1.0
+        for w_, t0, kd, du in _ACTS:  # little stage actions: hop / shake / spin / zoom / wobble
+            if w_ == who and t0 <= t < t0 + du:
+                p = (t - t0) / du
+                if kd == 'hop': dy -= 95 * abs(math.sin(p * math.pi * 2))
+                elif kd == 'shake': dx += 18 * math.sin(p * 70) * (1 - p)
+                elif kd == 'spin': rot += 360 * ease(p)
+                elif kd == 'zoom': sc *= 1 + 0.3 * math.sin(p * math.pi)
+                elif kd == 'wobble': rot += 14 * math.sin(p * 26) * (1 - p)
+        x += dx; y += dy
+        soft_shadow(im, x, y - dy + size * 0.52, size * 0.76, size * 0.1, 60)
         e = _mascot(who, ch, k, size)
         if e is not None:
-            sx, sy = 1 + 0.05 * k, 1 + 0.13 * k
-            e2 = e.resize((int(e.width * sx), int(e.height * sy)), Image.BILINEAR) if k > 0.03 else e
-            im.alpha_composite(e2, (int(x - e2.width / 2), int(y + e.height / 2 - e2.height + bob - 10 * k)))
+            sx, sy = (1 + 0.05 * k) * sc, (1 + 0.13 * k) * sc
+            e2 = e.resize((int(e.width * sx), int(e.height * sy)), Image.BILINEAR) if (k > 0.03 or sc != 1.0) else e
+            if rot:
+                e2 = e2.rotate(rot, resample=Image.BILINEAR, expand=True)
+                im.alpha_composite(e2, (max(0, int(x - e2.width / 2)), max(0, int(y + bob - 10 * k - e2.height / 2))))
+            else:
+                im.alpha_composite(e2, (int(x - e2.width / 2), int(y + e.height / 2 - e2.height + bob - 10 * k)))
         if over:
             M.paste_emoji(im, over, x + size * 0.36, y - size * 0.55 + 8 * math.sin(t * 5), int(size * 0.42), rot=10 * math.sin(t * 4))
         paste_c(im, self.tag_cat if who == 'cat' else self.tag_bot, x, y + size * 0.72)
+        for w_, t0, t1, text in _BUBS:  # speech bubble with the spoken line (also helps people watching muted)
+            if w_ == who and t0 <= t < t1:
+                bi = bubble_img(text, who, x - min(max(x, bubble_img(text, who, 0).width / 2 + 20), W - bubble_img(text, who, 0).width / 2 - 20))
+                bx = min(max(x, bi.width / 2 + 20), W - bi.width / 2 - 20)
+                paste_c(im, bi, bx, y - size * 0.5 - bi.height / 2 - 6 + 6 * math.sin(t * 4), 0.6 + 0.4 * ease_back((t - t0) / 0.2))
 
 
 def confetti(im, t, seed=1, n=55):
@@ -347,13 +516,13 @@ def encode(draw, total, audio, out, shots=()):
     M.write_wav(f'{WORK}/a.wav', audio)
     if os.environ.get('SAVE_FRAMES'):
         os.makedirs(os.environ['SAVE_FRAMES'], exist_ok=True)
-        for i, t in enumerate(shots): draw(t).convert('RGB').save(os.path.join(os.environ['SAVE_FRAMES'], f'{KIND}_{i}.jpg'), quality=85)
+        for i, t in enumerate(shots): fin(draw(t), t).convert('RGB').save(os.path.join(os.environ['SAVE_FRAMES'], f'{KIND}_{i}.jpg'), quality=85)
         if os.environ.get('FRAMES_ONLY'): return
     tmp = f'{WORK}/v_tmp.mp4'
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
     for f in range(int(total * FPS)):
-        p.stdin.write(draw(f / FPS).convert('RGB').tobytes())
+        p.stdin.write(fin(draw(f / FPS), f / FPS).convert('RGB').tobytes())
     p.stdin.close()
     if p.wait() != 0: sys.exit('ffmpeg lỗi')
     subprocess.check_call(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-i', f'{WORK}/a.wav', '-map', '0:v', '-map', '1:a',
@@ -381,9 +550,9 @@ def make_meo(th, out, D):
     lg = get_laugh(C, 2.4)
     t_ask = 0.25; tr.put(sfx_pop(), 0.0); e = tr.put(ask, t_ask, 'cat')
     t_cd = e + 0.15; tr.put(M.synth_ticks(THINK), t_cd)
-    t_g = t_cd + THINK; tr.put(sfx_whoosh(), t_g - 0.05); e = tr.put(gs, t_g + 0.15, 'bot')
-    t_bz = e + 0.05; tr.put(sfx_buzz(), t_bz)
-    t_rv = t_bz + 0.5; tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
+    t_g = t_cd + THINK; tr.put(sfx_drumroll(1.2) * 0.7, t_g - 1.25); tr.put(sfx_whoosh(), t_g - 0.05); e = tr.put(gs, t_g + 0.15, 'bot'); act('bot', t_g + 0.15, 'zoom', 0.9)
+    t_bz = e + 0.05; tr.put(sfx_buzz(), t_bz); act('bot', t_bz, 'shake', 0.6); flash(t_bz)
+    t_rv = t_bz + 0.5; tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05); tr.put(sfx_boom(), t_rv); flash(t_rv); act('cat', t_rv, 'hop', 0.9)
     e = tr.put(a1, t_rv - 0.35, 'cat'); e = tr.put(a2, max(e, t_rv + 0.6) + 0.1, 'bot')
     t_end = e + 0.1; tr.put(lg * 0.9, t_end, 'cat'); total = t_end + 2.5
     tr.put(music.calm_bgm(total, tr.speak, seed=4), 0.0)
@@ -467,7 +636,7 @@ def make_odd(th, out, D):
         else: lv['cdstart'] = t
         tr.put(music.acc_ticks(lv['dur'], final=(li == 3)), lv['cdstart'])
         lv['t1'] = lv['cdstart'] + lv['dur']
-        if li < 3: tr.put(sfx_ting(), lv['t1']); t = lv['t1'] + 1.3
+        if li < 3: tr.put(sfx_ting(), lv['t1']); flash(lv['t1']); act('cat', lv['t1'], 'hop', 0.8); t = lv['t1'] + 1.3
         else: tr.put(music.timeup(), lv['t1']); t = lv['t1'] + 0.3
     v = say('How many levels did you find?', CAT_VOICES, 'end', CAT_RATE, CAT_PITCH); b = say('Comment the row and column of the odd emoji!', BOT_VOICES, 'endb', '+0%', '-6Hz', robot=True)
     t_end = t; e = tr.put(v, t_end + 0.1, 'cat'); e = tr.put(b, e + 0.1, 'bot'); tr.put(get_laugh(C, 1.6) * 0.7, e, 'cat'); total = e + 1.7
@@ -580,16 +749,25 @@ def quyluat(seed):
 
 # ------------------------------------------------------------------ shared single-question template
 def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, say_cat, say_bot, think, caption, cid, afg='#0B6B3A', header='ANSWER', top=None,
-            end_title='Did you get it?', ask_bar='Type your answer in the comments!', qh=620, extra=None):
-    tr = Track()
+            end_title='Did you get it?', ask_bar='Type your answer in the comments!', qh=620, extra=None, bub=True):
+    tr = Track(); rg = random.Random(KC * 5 + sum(map(ord, _HK)))
+    pre_b, pre_m = BANTER_PRE[rg.randrange(len(BANTER_PRE))]; tease = POST_TEASE[rg.randrange(len(POST_TEASE))]; r_kind, r_emo = REACTS[(KC + rg.randrange(4)) % len(REACTS)]
     ask = say(hook(_HK) + ' ' + ask_text, CAT_VOICES, 'ask', CAT_RATE, CAT_PITCH)
+    b1 = say(pre_b, BOT_VOICES, 'b1', '+0%', '-6Hz', robot=True); m1 = say(pre_m, CAT_VOICES, 'm1', CAT_RATE, CAT_PITCH)
     a1 = say(say_cat, CAT_VOICES, 'a1', CAT_RATE, CAT_PITCH)
     a2 = say(say_bot, BOT_VOICES, 'a2', '+0%', '-6Hz', robot=True)
+    m2 = say(tease, CAT_VOICES, 'm2', CAT_RATE, CAT_PITCH)
     lg = get_laugh(C, 2.4)
     tr.put(sfx_pop(), 0.0); e = tr.put(ask, 0.25, 'cat')
-    t_cd = e + 0.15; tr.put(M.synth_ticks(think), t_cd)
-    t_rv = t_cd + think; tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
-    e = tr.put(a1, t_rv + 0.1, 'cat'); e = tr.put(a2, e + 0.1, 'bot')
+    t_b0 = e + 0.3; e = tr.put(b1, t_b0, 'bot'); t_b1 = e; act('bot', t_b0, 'wobble', 0.9)
+    t_m0 = e + 0.2; e = tr.put(m1, t_m0, 'cat'); t_m1 = e; act('cat', t_m0 + 0.2, 'hop', 0.8)
+    if bub: bubble('bot', t_b0, t_b1 + 0.2, pre_b); bubble('cat', t_m0, t_m1 + 0.3, pre_m)
+    t_cd = e + 0.25; tr.put(M.synth_ticks(think), t_cd)
+    t_rv = t_cd + think; tr.put(sfx_drumroll(1.3), t_rv - 1.3); tr.put(sfx_boom(), t_rv); tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05); flash(t_rv)
+    e = tr.put(a1, t_rv + 0.1, 'cat'); act('cat', t_rv + 0.1, 'hop', 0.9)
+    t_a20 = e + 0.1; e = tr.put(a2, t_a20, 'bot'); t_a21 = e; act('bot', t_a20, r_kind, 1.0)
+    t_m20 = e + 0.15; e = tr.put(m2, t_m20, 'cat'); t_m21 = e; act('cat', t_m20, 'wobble', 0.7)
+    if bub: bubble('bot', t_a20, t_a21 + 0.2, say_bot); bubble('cat', t_m20, t_m21 + 0.3, tease)
     t_end = e + 0.1; tr.put(lg * 0.9, t_end, 'cat'); total = t_end + 2.5
     tr.put(music.calm_bgm(total, tr.speak, seed=3), 0.0)
     audio, env = tr.mix(total)
@@ -615,10 +793,11 @@ def _single(th, out, title, emoji, ask_text, qmain, qsub, amain, asub, say_cat, 
         if extra: extra(im, t >= t_rv, t >= t_end)
         cat = '😺' if t < t_cd else '😼' if t < t_rv else '😸' if t < t_end else '😹'
         st.char(im, 'cat', cat, t, boost=1.5 if t >= t_end else 1.0)
-        st.char(im, 'bot', '🤖', t, over='🤔' if t_cd <= t < t_rv else '👏' if t >= t_rv else None)
+        ov = '😏' if t_b0 <= t < t_b1 else '🤔' if t_cd <= t < t_rv else r_emo if t_a20 <= t < t_a21 + 0.4 else '👏' if t >= t_rv else None
+        st.char(im, 'bot', '🤖', t, over=ov)
         return im
 
-    encode(draw, total, audio, out, shots=(0.15, t_cd + 2.0, t_rv + 0.6, t_end + 1.2))
+    encode(draw, total, audio, out, shots=(0.15, t_b0 + 0.6, t_m0 + 0.6, t_cd + 2.0, t_rv + 0.6, t_a20 + 0.5, t_end + 1.2))
     return caption, cid
 
 
@@ -761,8 +940,9 @@ def make_emoji(th, out, D):
     for i in range(len(ems)): tr.put(sfx_pop(), 0.05 + i * 0.3)
     e = tr.put(ask, 0.2, 'cat'); t_cd = e + 0.1; tr.put(M.synth_ticks(THINK), t_cd)
     t_gs = t_cd + 0.5; tr.put(gs, t_gs, 'bot'); t_hint = t_cd + THINK * 0.62; tr.put(sfx_pop(), t_hint)
-    t_rv = t_cd + THINK; tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
-    e = tr.put(a1, t_rv + 0.25, 'cat'); e = tr.put(a2, e + 0.15, 'bot')
+    t_rv = t_cd + THINK; tr.put(sfx_drumroll(1.3), t_rv - 1.3); tr.put(sfx_boom(), t_rv); tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05); flash(t_rv)
+    act('bot', t_gs, 'wobble', 0.9); act('cat', t_rv + 0.25, 'hop', 0.9)
+    e = tr.put(a1, t_rv + 0.25, 'cat'); act('bot', e + 0.15, 'hop', 0.9); e = tr.put(a2, e + 0.15, 'bot')
     t_end = e; tr.put(get_laugh(C, 1.8) * 0.8, t_end, 'cat'); total = t_end + 1.9
     tr.put(music.calm_bgm(total, tr.speak, seed=1), 0.0)
     audio, env = tr.mix(total)
@@ -894,7 +1074,12 @@ _EXTRA = {}
 
 
 def load_extra():
-    if not _EXTRA: _EXTRA.update(json.load(open(os.path.join(M.ROOT, 'data', 'en_extra.json'), encoding='utf8')))
+    if not _EXTRA:
+        _EXTRA.update(json.load(open(os.path.join(M.ROOT, 'data', 'en_extra.json'), encoding='utf8')))
+        try:
+            mo = json.load(open(os.path.join(M.ROOT, 'data', 'en_more.json'), encoding='utf8'))
+            for k in ('trivia', 'link'): _EXTRA[k] = list(_EXTRA.get(k, [])) + mo.get(k, [])
+        except Exception as ex: print('en_more.json skipped:', ex)
     return _EXTRA
 
 
@@ -979,7 +1164,7 @@ def make_trivia(th, out, D):
     spoken = ' '.join(f'{L[k]}, {o}.' for k, o in enumerate(opts))
     return _single(th, out, 'TRIVIA TIME', '🧠', f'{x["q"]} {spoken}', x['q'], 'A, B, C or D?', f'{letter}: {x["a"]}', x['e'], f'The answer is {letter}, {x["a"]}! {x["e"]}',
                    random.Random(KC).choice(['I knew it! Well, I guessed!', 'Brain power!', 'Beep boop, I love trivia!']), min(THINK, 7.0), cap, f'trivia-{i}',
-                   header='THE ANSWER', end_title='How many did you get?', ask_bar='Comment A, B, C or D!', qh=380, extra=extra)
+                   header='THE ANSWER', end_title='How many did you get?', ask_bar='Comment A, B, C or D!', qh=380, extra=extra, bub=False)
 
 
 # ------------------------------------------------------------------ Cup Shuffle (5 rounds, faster each time, different hidden animals, Bolt's wrong guess + bubble hammer)
@@ -1038,7 +1223,9 @@ def make_cups(th, out, D):
             if fs != cat0: break
         line = [f'Round one. Find the {nm}!', f'Round two. Find the {nm}. Faster!', f'Round three. Now the cups all look the same. Find the {nm}!',
                 f'Round four. Find the {nm}. Even faster!', f'Final round. Find the {nm}. Super fast!'][r]
-        t0 = t; tr.put(sfx_whoosh(), t); e = tr.put(say(line, CAT_VOICES, f'r{r}', CAT_RATE, CAT_PITCH), t + 0.1, 'cat'); t_lift = e + 0.2
+        t0 = t; tr.put(sfx_whoosh(), t); e = tr.put(say(line, CAT_VOICES, f'r{r}', CAT_RATE, CAT_PITCH), t + 0.1, 'cat')
+        if r in (2, 4): e = tr.put(say(['', '', 'Wait, the cups look identical now?!', '', 'My eyes are spinning! Beep!'][r], BOT_VOICES, f'q{r}', '+0%', '-6Hz', robot=True), e + 0.1, 'bot'); act('bot', e - 0.9, 'wobble', 1.0)
+        t_lift = e + 0.2
         tr.put(sfx_pop(), t_lift); tr.put(sfx_pop(), t_lift + 1.3)
         tt = t_lift + 1.7; swl = []
         for k, (i, j) in enumerate(sw):
@@ -1051,6 +1238,7 @@ def make_cups(th, out, D):
             tr.put(sfx_buzz(), G['hit']); tr.put(sfx_pop(), G['hit'])
             tr.put(say('Ouch! My circuits!', BOT_VOICES, f'o{r}', '+0%', '-6Hz', robot=True), G['hit'] + 0.15, 'bot')
             t_rv = G['end'] + 0.1
+        tr.put(sfx_drumroll(1.2) * 0.8, t_rv - 1.2); tr.put(sfx_boom(), t_rv); flash(t_rv); act('cat', t_rv + 0.1, 'hop', 0.9)
         tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
         if r < 4: e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, f'a{r}', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
         else:
@@ -1105,7 +1293,7 @@ def make_cups(th, out, D):
             if c == wc and wl > 0.02: M.paste_emoji(im, '💨', x, YT - cw * 0.35, int(cw * 0.6))
             col = q['col'] or q['pal'][c]
             paste_c(im, _cup_img(cw, col), x, YT - chh / 2 - (lf if c != wc else wl) * chh * 1.1 - arc)
-            ImageDraw.Draw(im).ellipse((x - cw * 0.5, YT + 2, x + cw * 0.5, YT + 18), fill=(0, 0, 0, 50))
+            soft_shadow(im, x, YT + 10, cw, 16, 70)
         if q['t_th'] <= t:
             for s in range(n): paste_c(im, labels[s], sx(n, s), YT + 80, 1.0)
         if t >= q['t_rv'] and t < q['t_end']: paste_c(im, revp[r], W / 2, 330, ease_back((t - q['t_rv']) / 0.3)); confetti(im, t - q['t_rv'], C + r)
@@ -1157,8 +1345,9 @@ def build(kind, c, D):
     except Exception: pass
     os.makedirs(WORK, exist_ok=True); M.ensure_fonts()
     music.STYLE = KC * 13 + sum(map(ord, kind)) * 7
-    th = list(M.THEMES[(C * 5) % len(M.THEMES)])
-    if th[0] in ('Pacifico.ttf', 'DancingScript.ttf', 'Lobster.ttf', 'Pattaya.ttf'): th[0], th[1] = 'Baloo2.ttf', 700  # puzzle text must be easy to read
+    global _KIND_NOW
+    _KIND_NOW = kind; _ACTS.clear(); _BUBS.clear(); _FLASH.clear()
+    th = list(BS_THEMES[(C * 5 + sum(map(ord, kind))) % len(BS_THEMES)])
     out = f'{WORK}/final.mp4'
     cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv,
            'matht': make_matht, 'link': make_link, 'trivia': make_trivia, 'cups': make_cups}[kind](th, out, D)
