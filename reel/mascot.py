@@ -1,7 +1,7 @@
 """Linh vật vẽ riêng cho Sống vui mỗi ngày: Mèo Vui và Robot Tây (vẽ bằng Pillow, không dùng emoji)."""
 from PIL import Image, ImageDraw
 
-OR, OR_D, CREAM, PINK, INK, WHITE = '#F5A04A', '#D9822B', '#FFF1DC', '#FF8FA3', '#2B2B3A', '#FFFFFF'
+OR, OR_D, CREAM, PINK, INK, WHITE = '#8E7CF8', '#5B47C9', '#F1ECFF', '#FF8FA3', '#2B2B3A', '#FFFFFF'  # Mimi is a lavender cat (Brain Snack look)
 
 
 def _arc_eye(d, cx, cy, r, w, up=True):
@@ -177,12 +177,12 @@ def cat(mood='😺', k=0.0, size=270, outfit=0):
 def bot(mood='🤖', k=0.0, size=270, outfit=0):
     S = 600; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     f = lambda x, y: (x * S, y * S)
-    d.line([f(0.5, 0.26), f(0.5, 0.10)], fill='#6B7685', width=14); d.ellipse((0.43 * S, 0.02 * S, 0.57 * S, 0.14 * S), fill='#FA5252', outline='#C92A2A', width=5)
-    for x0, x1 in ((0.07, 0.19), (0.81, 0.93)): d.rounded_rectangle((x0 * S, 0.44 * S, x1 * S, 0.68 * S), 24, fill='#E03131', outline='#A61E1E', width=5)
-    d.rounded_rectangle((0.16 * S, 0.24 * S, 0.84 * S, 0.88 * S), 70, fill='#B8C2CF', outline='#6B7685', width=7)
+    d.line([f(0.5, 0.26), f(0.5, 0.10)], fill='#6B7685', width=14); d.ellipse((0.43 * S, 0.02 * S, 0.57 * S, 0.14 * S), fill='#FF4D8D', outline='#C2255C', width=5)
+    for x0, x1 in ((0.07, 0.19), (0.81, 0.93)): d.rounded_rectangle((x0 * S, 0.44 * S, x1 * S, 0.68 * S), 24, fill='#12B886', outline='#0B7A5C', width=5)
+    d.rounded_rectangle((0.16 * S, 0.24 * S, 0.84 * S, 0.88 * S), 70, fill='#FFD84D', outline='#C9971A', width=7)
     hat, face, neck = OUTFITS[outfit % len(OUTFITS)]
     _hat(d, S, hat, 0.26, 0.22, 0.34)
-    if hat in ('headphones', 'flower'): d.line([f(0.5, 0.26), f(0.5, 0.10)], fill='#6B7685', width=14); d.ellipse((0.43 * S, 0.02 * S, 0.57 * S, 0.14 * S), fill='#FA5252', outline='#C92A2A', width=5)
+    if hat in ('headphones', 'flower'): d.line([f(0.5, 0.26), f(0.5, 0.10)], fill='#6B7685', width=14); d.ellipse((0.43 * S, 0.02 * S, 0.57 * S, 0.14 * S), fill='#FF4D8D', outline='#C2255C', width=5)
     d.rounded_rectangle((0.24 * S, 0.34 * S, 0.76 * S, 0.60 * S), 44, fill='#1B2A3D')
     for x in (0.38, 0.62):
         if mood == '😸':  # mắt cười
