@@ -436,6 +436,7 @@ def festive(now=None):
     if f: return None if f in ('none', 'off', '0') else f
     t = time.gmtime((now or time.time()) + 7 * 3600); md = '%02d-%02d' % (t.tm_mon, t.tm_mday)
     if '12-10' <= md <= '12-26': return 'noel'
+    if md >= '12-27' or md <= '01-03': return 'newyear'
     if '01-20' <= md <= '02-14': return 'tet'
     return None
 
@@ -446,7 +447,9 @@ FEST_THEMES = {
     'tet': [('Baloo2.ttf', 700, '#991B1B', '#EF4444', '#FFF8EB', '#4A0D0D', '#F59E0B', '🧧🌸🏮'), ('Nunito.ttf', 800, '#7F1D1D', '#F59E0B', '#FFFBEB', '#450A0A', '#B45309', '🎆🧨🍊'),
             ('Grandstander.ttf', 800, '#B91C1C', '#FB923C', '#FFF7ED', '#431407', '#D97706', '🌸🐉🏮')],
 }
-FEST_FLOAT = {'noel': '🎄🎁❄️🎅⭐🔔🍪', 'tet': '🧧🌸🏮🎆🍊🧨🌼'}
+FEST_THEMES['newyear'] = [('Baloo2.ttf', 700, '#0F172A', '#4C1D95', '#F8F5FF', '#1E1B4B', '#F59E0B', '🎆🥂🎉'), ('Nunito.ttf', 800, '#1E1B4B', '#0EA5E9', '#F2F9FF', '#0B2A55', '#EAB308', '🎇🕛✨'),
+                          ('Grandstander.ttf', 800, '#831843', '#7C3AED', '#FFF5FB', '#3B0764', '#F59E0B', '🍾🎊🌟')]
+FEST_FLOAT = {'noel': '🎄🎁❄️🎅⭐🔔🍪', 'tet': '🧧🌸🏮🎆🍊🧨🌼', 'newyear': '🎆🥂🎉🎊✨🕛🍾'}
 
 
 def festive_overlay(im, t, kind):
@@ -464,6 +467,18 @@ def festive_overlay(im, t, kind):
         for i, (x, y) in enumerate(pts):
             on = (int(t * 2.5) + i) % 3 != 0; c = cols[i % 4]
             d.ellipse((x - 14, y - 6, x + 14, y + 26), fill=c + ((255 if on else 110),))
+    elif kind == 'newyear':
+        cols = [(255, 77, 109), (255, 214, 10), (69, 224, 120), (90, 170, 255), (190, 120, 255)]
+        for i in range(70):  # confetti
+            x0, sp, ph = rg.uniform(0, W), rg.uniform(120, 300), rg.uniform(0, 6.28); w_, h_ = rg.uniform(8, 16), rg.uniform(14, 26)
+            x = x0 + 50 * math.sin(t * 1.4 + ph); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20; a = t * 3 + ph
+            d.polygon([(x - w_ * math.cos(a), y - h_ / 2), (x + w_ * math.cos(a), y - h_ / 2), (x + w_ * math.cos(a), y + h_ / 2), (x - w_ * math.cos(a), y + h_ / 2)], fill=cols[i % 5] + (220,))
+        for i in range(7):  # fireworks
+            ph = (t * 0.7 + i * 0.29) % 1.0; x, y = rg.uniform(140, W - 140), rg.uniform(280, 880); rr = 10 + 90 * ph; c = cols[i % 5]
+            for a in range(14):
+                an = a * math.pi / 7; d.ellipse((x + rr * math.cos(an) - 6, y + rr * math.sin(an) - 6, x + rr * math.cos(an) + 6, y + rr * math.sin(an) + 6), fill=c + (int(240 * (1 - ph)),))
+        for k, x in enumerate(range(0, W + 1, 90)):  # gold streamers on top
+            d.line([(x, 0), (x + 20 * math.sin(t * 2 + k), 40 + 16 * (k % 3))], fill=(255, 214, 10, 230), width=6)
     else:
         for i in range(30):
             x0, sp, r, ph = rg.uniform(0, W), rg.uniform(70, 170), rg.uniform(9, 18), rg.uniform(0, 6.28)
@@ -480,6 +495,16 @@ def festive_overlay(im, t, kind):
             for a in range(10):
                 an = a * math.pi / 5; d.ellipse((x + rr * math.cos(an) - 5, y + rr * math.sin(an) - 5, x + rr * math.cos(an) + 5, y + rr * math.sin(an) + 5), fill=(255, 226, 120, int(230 * (1 - ph))))
     im.alpha_composite(ov)
+
+
+def party_hat(im, x, y, size, rot=0):
+    s_ = size / 400; w, h = int(120 * s_ * 2), int(150 * s_ * 2)
+    t = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    d.polygon([(w * 0.5, h * 0.05), (w * 0.9, h * 0.95), (w * 0.1, h * 0.95)], fill='#F59F00', outline='#B36B00')
+    for k in range(3): d.line([(w * (0.34 + 0.12 * k), h * (0.7 - 0.2 * k)), (w * (0.66 - 0.12 * k + 0.0), h * (0.7 - 0.2 * k))], fill='#FFFFFF', width=max(2, int(w * 0.05)))
+    d.ellipse((w * 0.4, 0, w * 0.6, h * 0.14), fill='#FF4D8D')
+    if rot: t = t.rotate(rot, resample=Image.BILINEAR, expand=True)
+    paste_c(im, t, x, y)
 
 
 def santa_hat(im, x, y, size, rot=0):
@@ -559,6 +584,7 @@ class Stage:
                 im.alpha_composite(e2, (int(x - e2.width / 2), int(y + e.height / 2 - e2.height + bob - 10 * k)))
         if over:
             M.paste_emoji(im, over, x + size * 0.36, y - size * 0.55 + 8 * math.sin(t * 5), int(size * 0.42), rot=10 * math.sin(t * 4))
+        if self.fest == 'newyear': party_hat(im, _hat[0] + size * 0.04, _hat[1] - size * 0.05, size, rot=-8 + rot)
         if self.fest == 'noel': santa_hat(im, _hat[0] + (size * 0.06 if who == 'cat' else size * 0.02), _hat[1] - size * 0.03, size, rot=-10 + rot)
         paste_c(im, self.tag_cat if who == 'cat' else self.tag_bot, x, y + size * 0.72)
         for w_, t0, t1, text in _BUBS:  # speech bubble with the spoken line (also helps people watching muted)
