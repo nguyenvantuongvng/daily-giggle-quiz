@@ -49,6 +49,12 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           WORK_DIR: /tmp/giggle
         run: python reel/make.py
+      - name: Khung ngang 16:9 cho YouTube (xen kẽ với Short dọc, video >85 giây luôn là khung ngang)
+        if: success() && github.event.inputs.preview != 'true' && github.event.client_payload.preview != true
+        continue-on-error: true
+        env:
+          WORK_DIR: /tmp/giggle
+        run: python reel/wide.py auto
       - name: Đăng YouTube Shorts (công khai)
         if: success() && github.event.inputs.preview != 'true' && github.event.client_payload.preview != true
         continue-on-error: true
