@@ -54,6 +54,7 @@ def panel(label, idx, total, name, tip, th=('#2E1065', '#C026D3'), accent='#F59E
 
 
 def to_wide(src, dst, label='Puzzle', idx=0, total=0, name='', tip='Think first, then watch the answer!'):
+    M.ensure_fonts()
     pf = f'{WORK}/_panel.png'; panel(label, idx, total, name, tip).save(pf)
     x0 = (WW - FG_W) // 2
     fc = (f'[0:v]split=2[a][b];[a]scale={WW}:{HH}:force_original_aspect_ratio=increase,crop={WW}:{HH},boxblur=40:6,eq=brightness=-0.28:saturation=1.15[bg];'
@@ -64,6 +65,7 @@ def to_wide(src, dst, label='Puzzle', idx=0, total=0, name='', tip='Think first,
 
 
 def intro_card(dst, title, sub, seconds=4):
+    M.ensure_fonts()
     im = _grad('#2E1065', '#C026D3'); d = ImageDraw.Draw(im)
     f1, f2, f3 = M.font(M.TAGFONT, 92), M.font(M.TAGFONT, 50), M.font(M.TAGFONT, 44)
     y = _txt(d, title, f1, WW / 2, 300, '#FFFFFF', 1500)
