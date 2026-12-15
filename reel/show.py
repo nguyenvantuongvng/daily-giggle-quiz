@@ -430,13 +430,78 @@ POST_TEASE = ['Bolt, you owe me a fish snack!', 'Told you it was easy, Bolt!', '
 REACTS = [('hop', '🎉'), ('shake', '💥'), ('spin', '🥴'), ('wobble', '🤯')]
 
 
+# ------------------------------------------------------------------ Noel / Tet specials (auto by date, FESTIVE=noel|tet|none to force)
+def festive(now=None):
+    f = os.environ.get('FESTIVE', '').strip().lower()
+    if f: return None if f in ('none', 'off', '0') else f
+    t = time.gmtime((now or time.time()) + 7 * 3600); md = '%02d-%02d' % (t.tm_mon, t.tm_mday)
+    if '12-10' <= md <= '12-26': return 'noel'
+    if '01-20' <= md <= '02-14': return 'tet'
+    return None
+
+
+FEST_THEMES = {
+    'noel': [('Baloo2.ttf', 700, '#7F1D1D', '#DC2626', '#FFF7F5', '#450A0A', '#F59E0B', '🎄🎁⭐'), ('Nunito.ttf', 800, '#064E3B', '#16A34A', '#F2FFF6', '#052E16', '#E8590C', '❄️🎅🔔'),
+             ('Baloo2.ttf', 700, '#0B1F4B', '#2563EB', '#F2F7FF', '#0B2A55', '#EAB308', '⛄❄️🌟'), ('Grandstander.ttf', 800, '#14532D', '#B91C1C', '#FFF8F5', '#3F0D0D', '#F59E0B', '🦌🍪🎄')],
+    'tet': [('Baloo2.ttf', 700, '#991B1B', '#EF4444', '#FFF8EB', '#4A0D0D', '#F59E0B', '🧧🌸🏮'), ('Nunito.ttf', 800, '#7F1D1D', '#F59E0B', '#FFFBEB', '#450A0A', '#B45309', '🎆🧨🍊'),
+            ('Grandstander.ttf', 800, '#B91C1C', '#FB923C', '#FFF7ED', '#431407', '#D97706', '🌸🐉🏮')],
+}
+FEST_FLOAT = {'noel': '🎄🎁❄️🎅⭐🔔🍪', 'tet': '🧧🌸🏮🎆🍊🧨🌼'}
+
+
+def festive_overlay(im, t, kind):
+    """Falling snow + light garland (Noel) / petals, lanterns and sparkles (Tet). Cheap, drawn per frame."""
+    if not kind: return
+    ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); rg = random.Random(7)
+    if kind == 'noel':
+        for i in range(46):
+            x0, sp, r, ph = rg.uniform(0, W), rg.uniform(90, 230), rg.uniform(4, 11), rg.uniform(0, 6.28)
+            x = x0 + 40 * math.sin(t * 1.1 + ph); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 210 if r > 7 else 150))
+        cols = [(255, 77, 77), (255, 214, 10), (69, 224, 120), (90, 170, 255)]
+        pts = [(i * (W / 14), 28 + 30 * math.sin(i * math.pi / 7 * 1.0) ** 2) for i in range(15)]
+        d.line(pts, fill=(40, 40, 40, 200), width=4)
+        for i, (x, y) in enumerate(pts):
+            on = (int(t * 2.5) + i) % 3 != 0; c = cols[i % 4]
+            d.ellipse((x - 14, y - 6, x + 14, y + 26), fill=c + ((255 if on else 110),))
+    else:
+        for i in range(30):
+            x0, sp, r, ph = rg.uniform(0, W), rg.uniform(70, 170), rg.uniform(9, 18), rg.uniform(0, 6.28)
+            x = x0 + 60 * math.sin(t * 0.9 + ph); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20; a = t * 2 + ph
+            d.ellipse((x - r, y - r * 0.55, x + r, y + r * 0.55), fill=(255, 183, 197, 210)) if int(a) % 2 else d.ellipse((x - r * 0.55, y - r, x + r * 0.55, y + r), fill=(255, 214, 90, 210))
+        for k, x in enumerate((90, W - 90)):  # lanterns swinging at the top
+            sw = 14 * math.sin(t * 1.6 + k * 1.3); cx = x + sw
+            d.line([(x, 0), (cx, 70)], fill=(255, 215, 0, 230), width=5)
+            d.ellipse((cx - 38, 70, cx + 38, 150), fill=(220, 38, 38, 255), outline=(255, 215, 0, 255), width=5)
+            d.rectangle((cx - 16, 62, cx + 16, 74), fill=(255, 215, 0, 255)); d.rectangle((cx - 16, 146, cx + 16, 156), fill=(255, 215, 0, 255))
+            d.line([(cx, 156), (cx + sw * 0.3, 200)], fill=(255, 215, 0, 230), width=5)
+        for i in range(8):  # firework twinkles
+            ph = (t * 0.8 + i * 0.37) % 1.0; x, y = rg.uniform(120, W - 120), rg.uniform(300, 900); rr = 10 + 60 * ph
+            for a in range(10):
+                an = a * math.pi / 5; d.ellipse((x + rr * math.cos(an) - 5, y + rr * math.sin(an) - 5, x + rr * math.cos(an) + 5, y + rr * math.sin(an) + 5), fill=(255, 226, 120, int(230 * (1 - ph))))
+    im.alpha_composite(ov)
+
+
+def santa_hat(im, x, y, size, rot=0):
+    """Little red Santa hat sitting on top of a mascot head (drawn, no emoji)."""
+    s_ = size / 400; w, h = int(150 * s_ * 2), int(110 * s_ * 2)
+    t = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    d.polygon([(w * 0.15, h * 0.78), (w * 0.85, h * 0.78), (w * 0.8, h * 0.45), (w * 0.62, h * 0.18), (w * 0.3, h * 0.3)], fill='#E03131', outline='#A61E1E')
+    d.rounded_rectangle((w * 0.08, h * 0.72, w * 0.92, h * 0.95), int(h * 0.12), fill='#FFFFFF', outline='#DDD')
+    d.ellipse((w * 0.5, h * 0.02, w * 0.5 + h * 0.3, h * 0.02 + h * 0.3), fill='#FFFFFF', outline='#DDD')
+    if rot: t = t.rotate(rot, resample=Image.BILINEAR, expand=True)
+    paste_c(im, t, x, y)
+
+
 class Stage:
     """Nền chuyển động + thanh tiến độ + tên loạt + hai nhân vật."""
     def __init__(self, th, title, title_emoji, total, env, speak, chars=True, char_y=1330, char_size=270):
         self.th, self.total, self.env, self.speak = th, total, env, speak
         self.bg = deco_bg(_KIND_NOW, th)
         rng = random.Random(C * 7 + 1)
+        self.fest = festive()
         pool = list(FLOAT_OF.get(_KIND_NOW, '')) * 2 + list(th[7]) + list(BS_EXTRA)
+        if self.fest: pool = list(FEST_FLOAT[self.fest]) * 4 + pool[:6]
         self.float = [(rng.choice(pool), rng.uniform(0, W), rng.uniform(0, H), rng.uniform(40, 110), rng.uniform(70, 130), rng.uniform(0, 6.28)) for _ in range(16)]
         self.glow = None
         if chars:
@@ -460,6 +525,7 @@ class Stage:
         for ch, x, y, sp, sz, ph in self.float:  # emoji trôi nhẹ lên trên
             yy = (y - sp * t) % (H + 200) - 100; xx = x + 26 * math.sin(t * 0.9 + ph)
             M.paste_emoji(im, ch, xx, yy, int(sz), alpha=0.28)
+        festive_overlay(im, t, self.fest)
         d = ImageDraw.Draw(im)
         d.rounded_rectangle((100, 150, W - 100, 164), 7, fill=(255, 255, 255, 110))
         d.rounded_rectangle((100, 150, 100 + (W - 200) * min(1, t / self.total), 164), 7, fill=self.th[6])
@@ -481,6 +547,7 @@ class Stage:
                 elif kd == 'wobble': rot += 14 * math.sin(p * 26) * (1 - p)
         x += dx; y += dy
         soft_shadow(im, x, y - dy + size * 0.52, size * 0.76, size * 0.1, 60)
+        _hat = (x, y + bob - 10 * k - size * 0.47, size)
         e = _mascot(who, ch, k, size)
         if e is not None:
             sx, sy = (1 + 0.05 * k) * sc, (1 + 0.13 * k) * sc
@@ -492,6 +559,7 @@ class Stage:
                 im.alpha_composite(e2, (int(x - e2.width / 2), int(y + e.height / 2 - e2.height + bob - 10 * k)))
         if over:
             M.paste_emoji(im, over, x + size * 0.36, y - size * 0.55 + 8 * math.sin(t * 5), int(size * 0.42), rot=10 * math.sin(t * 4))
+        if self.fest == 'noel': santa_hat(im, _hat[0] + (size * 0.06 if who == 'cat' else size * 0.02), _hat[1] - size * 0.03, size, rot=-10 + rot)
         paste_c(im, self.tag_cat if who == 'cat' else self.tag_bot, x, y + size * 0.72)
         for w_, t0, t1, text in _BUBS:  # speech bubble with the spoken line (also helps people watching muted)
             if w_ == who and t0 <= t < t1:
@@ -828,6 +896,7 @@ _HK = 'dungsai'
 SEASONS = [  # (from MM-DD, to MM-DD, hooks)
     ('12-01', '12-26', ['Christmas brain teaser incoming!', 'Santa checked this one twice!', 'Unwrap this puzzle before the holidays!', 'Cozy holiday brain break!']),
     ('12-27', '01-02', ['New Year, new puzzle!', 'Start the year with a smart move!', 'Resolution number one: solve this!']),
+    ('01-20', '02-06', ['Happy Lunar New Year, puzzle edition!', 'Lucky red envelope puzzle!', 'Year of the Goat? Solve this to find out!', 'Lunar New Year brain snack!']),
     ('02-07', '02-14', ['Valentine puzzle, with love!', 'Share this one with your Valentine!']),
     ('03-10', '03-17', ["Lucky puzzle for St. Patrick's Day!", 'Feeling lucky? Solve this one!']),
     ('10-20', '10-31', ['Spooky season brain teaser!', 'Trick or treat? Solve it!']),
@@ -1348,6 +1417,8 @@ def build(kind, c, D):
     global _KIND_NOW
     _KIND_NOW = kind; _ACTS.clear(); _BUBS.clear(); _FLASH.clear()
     th = list(BS_THEMES[(C * 5 + sum(map(ord, kind))) % len(BS_THEMES)])
+    _f = festive()
+    if _f and C % 4 != 3: th = list(FEST_THEMES[_f][(C + sum(map(ord, kind))) % len(FEST_THEMES[_f])])  # 3 of 4 videos wear the festival colours
     out = f'{WORK}/final.mp4'
     cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv,
            'matht': make_matht, 'link': make_link, 'trivia': make_trivia, 'cups': make_cups}[kind](th, out, D)
