@@ -5,6 +5,41 @@ import json, os, sys, requests
 WORK = os.environ.get('WORK_DIR', '/tmp/giggle')
 
 
+def playlist_title():
+    """Danh sách phát theo loạt: marathon -> một danh sách riêng; Short/khung ngang -> theo loạt của bài vừa đăng (state.json)."""
+    if os.environ.get('YT_LONG'): return 'Weekend Brain Teaser Challenges'
+    names = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?', 'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?',
+             'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Cup Shuffle (Find the Cat)'}
+    try:
+        st = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'state.json'), encoding='utf8'))
+        return names.get((st.get('history') or [{}])[-1].get('kind', ''))
+    except Exception: return None
+
+
+def add_to_playlist(h, vid_id, privacy):
+    title = playlist_title()
+    if not title: print('Danh sách phát: không biết loạt, bỏ qua'); return
+    full = 'Brain Snack: ' + title if not os.environ.get('YT_LONG') else title
+    api = 'https://www.googleapis.com/youtube/v3/'
+    pid, page = None, None
+    while not pid:
+        r = requests.get(api + 'playlists', params={'part': 'snippet', 'mine': 'true', 'maxResults': 50, **({'pageToken': page} if page else {})}, headers=h, timeout=60)
+        if r.status_code != 200: print('Danh sách phát: không đọc được', r.status_code, r.text[:200], '(token có thể thiếu quyền youtube, cần cấp lại)'); return
+        j = r.json()
+        for it in j.get('items', []):
+            if it['snippet']['title'] == full: pid = it['id']; break
+        page = j.get('nextPageToken')
+        if not page: break
+    if not pid:
+        c = requests.post(api + 'playlists?part=snippet,status', headers=dict(h, **{'Content-Type': 'application/json'}), timeout=60,
+                          data=json.dumps({'snippet': {'title': full, 'description': 'Brain Snack puzzles, riddles and emoji games with Mimi the Cat and Bolt the Robot. New ones every day!', 'defaultLanguage': 'en'}, 'status': {'privacyStatus': 'public' if privacy == 'public' else 'private'}}))
+        if c.status_code != 200: print('Danh sách phát: không tạo được', c.status_code, c.text[:200]); return
+        pid = c.json()['id']; print('Danh sách phát: đã tạo', full)
+    a = requests.post(api + 'playlistItems?part=snippet', headers=dict(h, **{'Content-Type': 'application/json'}), timeout=60,
+                      data=json.dumps({'snippet': {'playlistId': pid, 'resourceId': {'kind': 'youtube#video', 'videoId': vid_id}}}))
+    print('Danh sách phát:', full, '←', vid_id, 'OK' if a.status_code == 200 else f'lỗi {a.status_code} {a.text[:200]}')
+
+
 def main():
     cid, sec, rt = (os.environ.get(k) for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'))
     if not (cid and sec and rt): print('YouTube: chưa có khóa, bỏ qua'); return 0
@@ -29,7 +64,10 @@ def main():
         g = requests.get('https://www.googleapis.com/youtube/v3/videos', params={'part': 'status', 'id': vid_id}, headers=h, timeout=60).json()
         real = g['items'][0]['status'].get('privacyStatus', '?') + ('/' + g['items'][0]['status'].get('uploadStatus', ''))
     except Exception as e: real = 'không đọc được: ' + str(e)[:80]
-    print('YouTube: đã đăng', vid_id, 'yêu cầu', body['status']['privacyStatus'], '→ thực tế', real); return 0
+    print('YouTube: đã đăng', vid_id, 'yêu cầu', body['status']['privacyStatus'], '→ thực tế', real)
+    try: add_to_playlist(h, vid_id, body['status']['privacyStatus'])
+    except Exception as e: print('Danh sách phát: lỗi', str(e)[:200])
+    return 0
 
 
 if __name__ == '__main__':
