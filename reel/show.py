@@ -1372,6 +1372,9 @@ _ITEMS = [('cat', '😺'), ('puppy', '🐶'), ('bunny', '🐰'), ('panda', '🐼
           ('unicorn', '🦄'), ('duck', '🦆'), ('hamster', '🐹'),
           ('octopus', '🐙'), ('lion', '🦁'), ('tiger', '🐯'), ('piggy', '🐷'), ('cow', '🐮'), ('owl', '🦉'), ('turtle', '🐢'), ('whale', '🐳'), ('koala', '🐨'), ('ghost', '👻'),
           ('pizza', '🍕'), ('donut', '🍩'), ('strawberry', '🍓'), ('star', '⭐'), ('diamond', '💎'), ('rocket', '🚀'), ('gift', '🎁'), ('ladybug', '🐞'), ('dino', '🦖'), ('alien', '👽')]
+_TREASURE = [('gold coin', '🪙'), ('money bag', '💰'), ('golden key', '🔑'), ('crown', '👑'), ('ring', '💍'), ('trophy', '🏆'), ('cash', '💵'), ('gold medal', '🥇'),
+             ('magic wand', '🪄'), ('birthday cake', '🎂'), ('balloon', '🎈'), ('red heart', '❤️'), ('lightbulb', '💡'), ('treasure map', '🗺️'), ('golden ticket', '🎫'), ('guitar', '🎸'),
+             ('soccer ball', '⚽'), ('candy', '🍬'), ('rose', '🌹'), ('camera', '📸')]
 _SAME = ['#1C7ED6', '#2F9E44', '#AE3EC9', '#E8590C', '#0CA678', '#D6336C', '#F59F00', '#E03131']
 
 
@@ -1402,7 +1405,7 @@ def _hammer(phi, alpha=1.0):
 
 def make_cups(th, out, D):
     rg = random.Random(KC * 53 + 7)
-    names = rg.sample(_ITEMS, 5); pal = rg.sample(_CUPC + ['#D6336C', '#E8590C'], 6); sm = rg.sample(_SAME, 3)
+    names = rg.sample(_TREASURE, 2) + rg.sample(_ITEMS, 3); rg.shuffle(names); pal = rg.sample(_CUPC + ['#D6336C', '#E8590C'], 6); sm = rg.sample(_SAME, 3)
     extra = KC % 3
     base = [dict(n=3, m=3, d0=0.70, think=3.0, same=False, gag=False), dict(n=4, m=5, d0=0.55, think=3.0, same=False, gag=True),
             dict(n=4, m=7, d0=0.45, think=3.5, same=True, gag=False), dict(n=5, m=8, d0=0.36, think=3.5, same=True, gag=True),
