@@ -5,5 +5,19 @@
   "on": false,
   "from": 23,
   "to": 5
+ },
+ "wide": {
+  "mode": "auto",
+  "every": 2,
+  "series": []
+ },
+ "marathon": {
+  "on": true,
+  "sat": true,
+  "sun": true
+ },
+ "yt": {
+  "upload": true,
+  "playlists": true
  }
 }
