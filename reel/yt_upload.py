@@ -1,6 +1,6 @@
 """Đăng video lên YouTube Shorts (chế độ riêng tư) bằng YouTube Data API v3.
 Cần 3 secret: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN. Thiếu thì bỏ qua, không làm hỏng bước đăng Facebook."""
-import json, os, sys, requests
+import json, os, sys, time, requests
 
 WORK = os.environ.get('WORK_DIR', '/tmp/giggle')
 
@@ -35,9 +35,19 @@ def add_to_playlist(h, vid_id, privacy):
                           data=json.dumps({'snippet': {'title': full, 'description': 'Brain Snack puzzles, riddles and emoji games with Mimi the Cat and Bolt the Robot. New ones every day!', 'defaultLanguage': 'en'}, 'status': {'privacyStatus': 'public' if privacy == 'public' else 'private'}}))
         if c.status_code != 200: print('Danh sách phát: không tạo được', c.status_code, c.text[:200]); return
         pid = c.json()['id']; print('Danh sách phát: đã tạo', full)
-    a = requests.post(api + 'playlistItems?part=snippet', headers=dict(h, **{'Content-Type': 'application/json'}), timeout=60,
-                      data=json.dumps({'snippet': {'playlistId': pid, 'resourceId': {'kind': 'youtube#video', 'videoId': vid_id}}}))
-    print('Danh sách phát:', full, '←', vid_id, 'OK' if a.status_code == 200 else f'lỗi {a.status_code} {a.text[:200]}')
+    body = json.dumps({'snippet': {'playlistId': pid, 'resourceId': {'kind': 'youtube#video', 'videoId': vid_id}}})
+    for k in range(4):
+        a = requests.post(api + 'playlistItems?part=snippet', headers=dict(h, **{'Content-Type': 'application/json'}), timeout=60, data=body)
+        if a.status_code == 200: break
+        if a.status_code in (404, 409, 500, 503) and k < 3: time.sleep(8 * (k + 1)); continue
+        break
+    ok = a.status_code == 200
+    if not ok and a.status_code == 409:  # maybe it is already in there
+        try:
+            q = requests.get(api + 'playlistItems', params={'part': 'id', 'playlistId': pid, 'videoId': vid_id}, headers=h, timeout=60).json()
+            ok = bool(q.get('items'))
+        except Exception: pass
+    print('Danh sách phát:', full, '←', vid_id, 'OK' if ok else f'lỗi {a.status_code} {a.text[:600]}')
 
 
 def _cfg():
