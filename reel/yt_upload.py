@@ -40,7 +40,13 @@ def add_to_playlist(h, vid_id, privacy):
     print('Danh sách phát:', full, '←', vid_id, 'OK' if a.status_code == 200 else f'lỗi {a.status_code} {a.text[:200]}')
 
 
+def _cfg():
+    try: return json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config.json'), encoding='utf8')).get('yt') or {}
+    except Exception: return {}
+
+
 def main():
+    if not os.environ.get('YT_LONG') and _cfg().get('upload') is False: print('Bảng điều khiển: tải lên YouTube đang tắt, bỏ qua.'); return 0
     cid, sec, rt = (os.environ.get(k) for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'))
     if not (cid and sec and rt): print('YouTube: chưa có khóa, bỏ qua'); return 0
     vid, meta = os.environ.get('YT_VIDEO', f'{WORK}/final.mp4'), os.environ.get('YT_META', f'{WORK}/youtube.txt')
@@ -65,7 +71,9 @@ def main():
         real = g['items'][0]['status'].get('privacyStatus', '?') + ('/' + g['items'][0]['status'].get('uploadStatus', ''))
     except Exception as e: real = 'không đọc được: ' + str(e)[:80]
     print('YouTube: đã đăng', vid_id, 'yêu cầu', body['status']['privacyStatus'], '→ thực tế', real)
-    try: add_to_playlist(h, vid_id, body['status']['privacyStatus'])
+    try:
+        if _cfg().get('playlists', True): add_to_playlist(h, vid_id, body['status']['privacyStatus'])
+        else: print('Danh sách phát: tắt từ bảng điều khiển')
     except Exception as e: print('Danh sách phát: lỗi', str(e)[:200])
     return 0
 
