@@ -128,16 +128,21 @@ function _file(path) {
 }
 function api(op, a) {
   a = a || {};
-  if (op === 'info') { var t = _today(); return { plan: CFG.WEEK_PLAN, times: { weekday: CFG.WEEKDAY_TIMES, weekend: CFG.WEEKEND_TIMES }, epoch: CFG.EPOCH, tz: CFG.TZ, think: CFG.THINK, day: t.day, wd: t.wd, now: _kindNow(), hasToken: !!_props().getProperty('GH_TOKEN'), hasPage: !!_props().getProperty('PAGE_ID') }; }
-  if (op === 'state') { var s = {}, c = {}; try { s = JSON.parse(_file('state.json').text || '{}'); } catch (e) {} try { c = JSON.parse(_file('config.json').text || '{}'); } catch (e) {} return { counter: s.counter || 0, kcount: s.kcount || {}, history: (s.history || []).slice(-25).reverse(), config: c }; }
-  if (op === 'runs') { var r = _gh('/actions/runs?per_page=12'); return (r.json && r.json.workflow_runs || []).map(function (x) { return { name: x.name, status: x.status, conclusion: x.conclusion, at: x.created_at, url: x.html_url }; }); }
+  if (op === 'info') { var t = _today(); return { plan: CFG.WEEK_PLAN, times: { weekday: CFG.WEEKDAY_TIMES, weekend: CFG.WEEKEND_TIMES }, epoch: CFG.EPOCH, tz: CFG.TZ, think: CFG.THINK, day: t.day, wd: t.wd, hm: t.hm, now: _kindNow(), hasToken: !!_props().getProperty('GH_TOKEN'), hasPage: !!_props().getProperty('PAGE_ID') }; }
+  if (op === 'state') { var s = {}, c = {}; try { s = JSON.parse(_file('state.json').text || '{}'); } catch (e) {} try { c = JSON.parse(_file('config.json').text || '{}'); } catch (e) {} return { counter: s.counter || 0, kcount: s.kcount || {}, history: (s.history || []).slice(-40).reverse(), config: c }; }
+  if (op === 'runs') { var r = _gh('/actions/runs?per_page=20'); return (r.json && r.json.workflow_runs || []).map(function (x) { return { name: x.name, status: x.status, conclusion: x.conclusion, at: x.created_at, url: x.html_url }; }); }
   if (op === 'log') return JSON.parse(_props().getProperty('LOG') || '[]');
   if (op === 'dispatch') { return _send(!!a.preview, !!a.force, a.kind); }
   if (op === 'setConfig') {
     var f = _file('config.json'), cfg = {}; try { cfg = JSON.parse(f.text || '{}'); } catch (e) {}
-    ['paused', 'disabled', 'quiet'].forEach(function (k) { if (a[k] !== undefined) cfg[k] = a[k]; });
+    ['paused', 'disabled', 'quiet', 'wide', 'marathon', 'yt'].forEach(function (k) { if (a[k] !== undefined) cfg[k] = a[k]; });
     var res = _gh('/contents/config.json', 'put', { message: 'panel: update config', content: Utilities.base64Encode(JSON.stringify(cfg, null, 1), Utilities.Charset.UTF_8), sha: f.sha, branch: 'main' });
     return { ok: res.code === 200 || res.code === 201, config: cfg };
+  }
+  if (op === 'marathon') {
+    var mr = _gh('/actions/workflows/marathon.yml/dispatches', 'post', { ref: 'main', inputs: { publish: a.publish ? 'true' : 'false' } });
+    _log('marathon publish=' + !!a.publish + ' -> HTTP ' + mr.code);
+    return mr.code === 204 ? { ok: true } : { ok: false, error: 'GitHub answered ' + mr.code + (mr.code === 403 || mr.code === 404 ? ' (token needs Actions: read and write)' : '') };
   }
   if (op === 'setupTriggers') { SETUP_TRIGGERS(); return ScriptApp.getProjectTriggers().length; }
   if (op === 'triggers') return ScriptApp.getProjectTriggers().length;
