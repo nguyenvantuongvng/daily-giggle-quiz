@@ -7,9 +7,9 @@
   "to": 5
  },
  "wide": {
-  "mode": "auto",
   "every": 2,
-  "series": []
+  "series": [],
+  "mode": "off"
  },
  "marathon": {
   "sun": true,
