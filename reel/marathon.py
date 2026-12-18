@@ -12,7 +12,16 @@ PLAN_B = ['emoji', 'dungsai', 'link', 'odd', 'trivia', 'meo', 'vuatv', 'matht', 
 NAMES = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib', 'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Cup Shuffle'}
 
 
+def allowed():
+    """Bảng điều khiển: marathon on/off và từng ngày Thứ Bảy/Chủ nhật (chỉ áp dụng cho lần chạy theo lịch)."""
+    if os.environ.get('GITHUB_EVENT_NAME') != 'schedule': return True
+    mc = wide.cfg().get('marathon') or {}
+    wd = time.gmtime(time.time() + 7 * 3600).tm_wday  # 5 = Saturday, 6 = Sunday (Vietnam time)
+    return bool(mc.get('on', True)) and bool(mc.get('sat' if wd == 5 else 'sun', True))
+
+
 def main():
+    if not allowed(): print('Bảng điều khiển: marathon đang tắt cho hôm nay, bỏ qua.'); return
     st = M.load_state(); n = int(st.get('marathon', 0)) + 1
     os.makedirs(WORK, exist_ok=True); parts = []
     plan = PLAN_B if n % 2 == 0 else PLAN
