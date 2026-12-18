@@ -443,7 +443,9 @@ def festive(now=None):
 
 FEST_THEMES = {
     'noel': [('Baloo2.ttf', 700, '#7F1D1D', '#DC2626', '#FFF7F5', '#450A0A', '#F59E0B', '🎄🎁⭐'), ('Nunito.ttf', 800, '#064E3B', '#16A34A', '#F2FFF6', '#052E16', '#E8590C', '❄️🎅🔔'),
-             ('Baloo2.ttf', 700, '#0B1F4B', '#2563EB', '#F2F7FF', '#0B2A55', '#EAB308', '⛄❄️🌟'), ('Grandstander.ttf', 800, '#14532D', '#B91C1C', '#FFF8F5', '#3F0D0D', '#F59E0B', '🦌🍪🎄')],
+             ('Baloo2.ttf', 700, '#0B1F4B', '#2563EB', '#F2F7FF', '#0B2A55', '#EAB308', '⛄❄️🌟'), ('Grandstander.ttf', 800, '#14532D', '#B91C1C', '#FFF8F5', '#3F0D0D', '#F59E0B', '🦌🍪🎄'),
+             ('Baloo2.ttf', 700, '#3B0764', '#BE185D', '#FFF5FB', '#2E0A4F', '#B45309', '🎄✨🎁'), ('Nunito.ttf', 800, '#134E4A', '#0D9488', '#F0FFFC', '#042F2E', '#B91C1C', '🧦🍬❄️'),
+             ('Grandstander.ttf', 800, '#78350F', '#D97706', '#FFFBEB', '#451A03', '#B91C1C', '🔔🕯️🌟'), ('Baloo2.ttf', 700, '#0C4A6E', '#0891B2', '#F0FBFF', '#082F49', '#DC2626', '🛷🦌❄️')],
     'tet': [('Baloo2.ttf', 700, '#991B1B', '#EF4444', '#FFF8EB', '#4A0D0D', '#F59E0B', '🧧🌸🏮'), ('Nunito.ttf', 800, '#7F1D1D', '#F59E0B', '#FFFBEB', '#450A0A', '#B45309', '🎆🧨🍊'),
             ('Grandstander.ttf', 800, '#B91C1C', '#FB923C', '#FFF7ED', '#431407', '#D97706', '🌸🐉🏮')],
 }
@@ -452,11 +454,111 @@ FEST_THEMES['newyear'] = [('Baloo2.ttf', 700, '#0F172A', '#4C1D95', '#F8F5FF', '
 FEST_FLOAT = {'noel': '🎄🎁❄️🎅⭐🔔🍪', 'tet': '🧧🌸🏮🎆🍊🧨🌼', 'newyear': '🎆🥂🎉🎊✨🕛🍾'}
 
 
+_NV = 0  # Noel look 0..5 (set per video in build; env NOEL_V forces one)
+_BC = [(239, 68, 68), (250, 204, 21), (34, 197, 94), (59, 130, 246), (236, 72, 153), (249, 115, 22)]
+
+
+def _star4(d, x, y, r, fill):
+    k = r * 0.28; d.polygon([(x, y - r), (x + k, y - k), (x + r, y), (x + k, y + k), (x, y + r), (x - k, y + k), (x - r, y), (x - k, y - k)], fill=fill)
+
+
+def _noel_extra(ov, d, t, rg, v):
+    """Five more Noel looks so the festive videos do not all look the same."""
+    if v == 1:  # pine garland on top + little trees and snowy ground at the bottom
+        d.rectangle((0, 0, W, 14), fill=(22, 101, 52, 245))
+        for i in range(0, W + 60, 54):
+            y = 10 + 8 * math.sin(i / 54 * 1.4); d.polygon([(i - 36, y), (i + 36, y), (i, y + 62)], fill=(22, 120, 60, 240))
+        for i in range(0, W, 108):
+            c = _BC[(i // 108) % 6]; on = (int(t * 2) + i // 108) % 2 == 0
+            d.ellipse((i + 40, 58, i + 66, 88), fill=c + ((255 if on else 140),))
+        for k in range(8):
+            bx = 62 + k * 136; hh = 150 + 36 * (k % 3); base = H - 36
+            for j in range(3):
+                w_ = 78 - j * 18; top = base - hh * (1 - j * 0.28) - 6; d.polygon([(bx - w_, base - j * hh * 0.28), (bx + w_, base - j * hh * 0.28), (bx, top)], fill=(15, 118, 62, 245))
+            d.rectangle((bx - 9, base, bx + 9, base + 22), fill=(120, 72, 30, 255))
+            for j in range(7):
+                lx = bx + (j - 3) * 15; ly = base - 24 - j * (hh / 8) % hh; on = (int(t * 3) + j + k) % 3 != 0
+                d.ellipse((lx - 6, ly - 6, lx + 6, ly + 6), fill=_BC[(j + k) % 6] + ((255 if on else 90),))
+            _star4(d, bx, base - hh - 14, 20 + 5 * math.sin(t * 4 + k), (255, 224, 80, 255))
+        d.rounded_rectangle((-20, H - 40, W + 20, H + 30), 30, fill=(255, 255, 255, 240))
+        for i in range(26):
+            x0, sp, r, ph = rg.uniform(0, W), rg.uniform(60, 150), rg.uniform(3, 7), rg.uniform(0, 6.28)
+            x = x0 + 30 * math.sin(t + ph); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20; d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 200))
+    elif v == 2:  # candy-cane frame, bows, falling gifts and sweets (emoji added after)
+        for side in (0, 1):
+            x0 = 0 if side == 0 else W - 30
+            for k in range(-1, H // 56 + 2):
+                y0 = k * 56 + (t * 40) % 56; d.polygon([(x0, y0), (x0 + 30, y0 - 22), (x0 + 30, y0 + 6), (x0, y0 + 28)], fill=(220, 38, 38, 235))
+            d.rectangle((x0 + (28 if side == 0 else 0), 0, x0 + (30 if side == 0 else 2), H), fill=(255, 255, 255, 120))
+        for cx in (70, W - 70):
+            for sx in (-1, 1): d.ellipse((cx + sx * 36 - 30, 40, cx + sx * 36 + 30, 96), fill=(220, 38, 38, 255), outline=(255, 255, 255, 255), width=4)
+            d.ellipse((cx - 16, 52, cx + 16, 84), fill=(185, 28, 28, 255), outline=(255, 255, 255, 255), width=4)
+        for i in range(16):
+            x0, sp, r, ph = rg.uniform(40, W - 40), rg.uniform(50, 120), rg.uniform(3, 6), rg.uniform(0, 6.28)
+            x = x0 + 24 * math.sin(t * 0.8 + ph); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20; d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 190))
+    elif v == 3:  # aurora, moon, twinkling stars
+        a = Image.new('RGBA', (270, 110), (0, 0, 0, 0)); ad = ImageDraw.Draw(a)
+        for k, c in enumerate(((80, 255, 170), (110, 160, 255), (210, 120, 255))):
+            pts = [(x, 28 + 16 * k + 13 * math.sin(x / 26 + t * 0.9 + k * 1.7) + 7 * math.sin(x / 11 - t * 1.3)) for x in range(0, 271, 6)]
+            ad.line(pts, fill=c + (150,), width=22)
+        a = a.filter(ImageFilter.GaussianBlur(7)).resize((W, 440), Image.BILINEAR); ov.alpha_composite(a, (0, 0))
+        for i in range(34):
+            x, y = rg.uniform(20, W - 20), rg.uniform(10, 420); tw = 0.5 + 0.5 * math.sin(t * 3 + i * 1.9)
+            _star4(d, x, y, 5 + 8 * tw * (i % 3 == 0), (255, 255, 235, int(90 + 160 * tw)))
+        d.ellipse((W - 190, 60, W - 100, 150), fill=(255, 244, 200, 255)); d.ellipse((W - 168, 50, W - 80, 140), fill=(24, 16, 64, 255))
+        for i in range(20):
+            x0, sp, r, ph = rg.uniform(0, W), rg.uniform(40, 100), rg.uniform(2, 5), rg.uniform(0, 6.28)
+            x = x0 + 30 * math.sin(t * 0.7 + ph); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20; d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 190))
+    elif v == 4:  # hanging baubles that swing + slow snowflakes
+        for i, (x, ln) in enumerate(((90, 150), (250, 270), (430, 190), (640, 310), (820, 210), (990, 130))):
+            sw = 0.16 * math.sin(t * 1.5 + i * 1.1); bx = x + ln * math.sin(sw); by = ln * math.cos(sw); c = _BC[i % 6]
+            d.line([(x, 0), (bx, by)], fill=(235, 235, 235, 220), width=3)
+            d.rectangle((bx - 10, by - 8, bx + 10, by + 4), fill=(255, 214, 10, 255)); d.ellipse((bx - 34, by, bx + 34, by + 68), fill=c + (255,), outline=(255, 255, 255, 200), width=3)
+            d.ellipse((bx - 18, by + 12, bx - 6, by + 26), fill=(255, 255, 255, 190))
+            d.arc((bx - 34, by + 22, bx + 34, by + 54), 0, 180, fill=(255, 255, 255, 170), width=4)
+        for i in range(16):
+            x0, sp, r, ph = rg.uniform(0, W), rg.uniform(50, 110), rg.uniform(9, 17), rg.uniform(0, 6.28)
+            x = x0 + 40 * math.sin(t * 0.6 + ph); y = (rg.uniform(0, H) + sp * t) % (H + 60) - 30
+            for a_ in range(3):
+                an = a_ * math.pi / 3 + t * 0.4 + ph; d.line([(x - r * math.cos(an), y - r * math.sin(an)), (x + r * math.cos(an), y + r * math.sin(an))], fill=(255, 255, 255, 215), width=3)
+    elif v == 5:  # holly corners, glitter stars, shooting star
+        for sx in (0, 1):
+            cx = 70 if sx == 0 else W - 70; d2 = 1 if sx == 0 else -1
+            for k in range(3): d.ellipse((cx + d2 * k * 38 - 18, 22 + k * 10 - 36, cx + d2 * k * 38 + 62, 22 + k * 10 + 36), fill=(21, 128, 61, 245), outline=(10, 80, 40, 255))
+            for k in range(3): d.ellipse((cx + d2 * (k * 14 - 14) - 12, 30 + k * 4 - 12, cx + d2 * (k * 14 - 14) + 12, 30 + k * 4 + 12), fill=(220, 38, 38, 255))
+        for i in range(28):
+            x, y = rg.uniform(30, W - 30), rg.uniform(120, H - 60); tw = max(0, math.sin(t * 2.6 + i * 2.3)); _star4(d, x, y, 4 + 15 * tw, (255, 226, 120, int(60 + 190 * tw)))
+        ph = (t / 3.2) % 1.0
+        if ph < 0.4:
+            q = ph / 0.4; x1, y1 = W * (0.1 + 0.7 * q), 260 + 520 * q
+            for k in range(14): d.ellipse((x1 - k * 24 - 7 + 8 * k * 0.0, y1 - k * 16 - 7, x1 - k * 24 + 7, y1 - k * 16 + 7), fill=(255, 245, 200, int(255 * (1 - k / 14))))
+            _star4(d, x1, y1, 20, (255, 255, 255, 255))
+        for i in range(22):
+            x0, sp, r, ph2 = rg.uniform(0, W), rg.uniform(60, 130), rg.uniform(3, 6), rg.uniform(0, 6.28)
+            x = x0 + 26 * math.sin(t * 0.8 + ph2); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20; d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 185))
+
+
+def _noel_emoji(im, t, v):
+    if v == 2:
+        rg = random.Random(11)
+        for i, ch in enumerate('🎁🍬🍭🎁🍪🍬🎁🍭'):
+            x0, sp = rg.uniform(70, W - 70), rg.uniform(90, 170); x = x0 + 34 * math.sin(t * 0.9 + i * 1.7); y = (rg.uniform(0, H) + sp * t) % (H + 160) - 80
+            M.paste_emoji(im, ch, x, y, int(rg.uniform(70, 110)), rot=int(24 * math.sin(t * 1.3 + i)), alpha=0.9)
+    elif v == 3:
+        x = (t * 150) % (W + 500) - 250; y = 120 + 22 * math.sin(t * 1.6)
+        M.paste_emoji(im, '🦌', x - 80, y, 86); M.paste_emoji(im, '🦌', x - 160, y + 6, 78); M.paste_emoji(im, '🛷', x + 10, y + 6, 100)
+    elif v == 5:
+        for k, cx in enumerate((70, W - 70)):
+            sw = 16 * math.sin(t * 2.2 + k * 1.2); M.paste_emoji(im, '🔔', cx + (30 if k == 0 else -30) + sw, 118, 92, rot=int(-sw * 1.5))
+
+
 def festive_overlay(im, t, kind):
     """Falling snow + light garland (Noel) / petals, lanterns and sparkles (Tet). Cheap, drawn per frame."""
     if not kind: return
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); rg = random.Random(7)
-    if kind == 'noel':
+    if kind == 'noel' and _NV:
+        _noel_extra(ov, d, t, rg, _NV)
+    elif kind == 'noel':
         for i in range(46):
             x0, sp, r, ph = rg.uniform(0, W), rg.uniform(90, 230), rg.uniform(4, 11), rg.uniform(0, 6.28)
             x = x0 + 40 * math.sin(t * 1.1 + ph); y = (rg.uniform(0, H) + sp * t) % (H + 40) - 20
@@ -495,6 +597,7 @@ def festive_overlay(im, t, kind):
             for a in range(10):
                 an = a * math.pi / 5; d.ellipse((x + rr * math.cos(an) - 5, y + rr * math.sin(an) - 5, x + rr * math.cos(an) + 5, y + rr * math.sin(an) + 5), fill=(255, 226, 120, int(230 * (1 - ph))))
     im.alpha_composite(ov)
+    if kind == 'noel' and _NV: _noel_emoji(im, t, _NV)
 
 
 def party_hat(im, x, y, size, rot=0):
@@ -1444,6 +1547,8 @@ def build(kind, c, D):
     _KIND_NOW = kind; _ACTS.clear(); _BUBS.clear(); _FLASH.clear()
     th = list(BS_THEMES[(C * 5 + sum(map(ord, kind))) % len(BS_THEMES)])
     _f = festive()
+    global _NV
+    _NV = int(os.environ.get('NOEL_V', (C * 5 + sum(map(ord, kind))) % 6)) if _f == 'noel' else 0
     if _f and C % 4 != 3: th = list(FEST_THEMES[_f][(C + sum(map(ord, kind))) % len(FEST_THEMES[_f])])  # 3 of 4 videos wear the festival colours
     out = f'{WORK}/final.mp4'
     cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv,
