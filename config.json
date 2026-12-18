@@ -12,9 +12,9 @@
   "series": []
  },
  "marathon": {
-  "sat": true,
-  "on": false,
-  "sun": true
+  "sun": true,
+  "on": true,
+  "sat": true
  },
  "yt": {
   "upload": true,
