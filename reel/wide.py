@@ -11,6 +11,12 @@ WW, HH = 1920, 1080
 FG_W = 608  # 9:16 clip scaled to the frame height
 
 
+def cfg():
+    """config.json (bảng điều khiển): wide = {mode: auto|off|all, every: 2..5, series: [..]}."""
+    try: return json.load(open(os.path.join(M.ROOT, 'config.json'), encoding='utf8'))
+    except Exception: return {}
+
+
 def dur(p):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]).decode().strip())
 
@@ -87,8 +93,11 @@ def wide_auto(min_sec=85):
     try:
         st = M.load_state(); kind = (st.get('history') or [{}])[-1].get('kind', ''); kc = int((st.get('kcount') or {}).get(kind, 1)) - 1  # counter was already advanced after publishing
     except Exception as e: print('state?', e)
+    w = cfg().get('wide') or {}; mode = w.get('mode', 'auto'); every = max(2, int(w.get('every', 2) or 2)); ser = w.get('series')
     only = os.environ.get('WIDE_SERIES', 'all').strip().lower()
-    alt = kc % 2 == 1 and (only == 'all' or kind in only.split(','))
+    if mode == 'off': print('wide: tắt từ bảng điều khiển, giữ Short dọc:', kind); return
+    ok_series = (only == 'all' or kind in only.split(',')) and (not ser or kind in ser)
+    alt = mode == 'all' and ok_series or (mode == 'auto' and ok_series and kc % every == every - 1)
     if d <= min_sec and not alt: print('stays a vertical Short:', kind, kc, round(d), 's'); return
     dst = f'{WORK}/final_wide.mp4'; to_wide(src, dst, label=(KIND_NAME.get(kind, 'Brain teaser')), name='Think first, then see the answer!')
     meta = f'{WORK}/youtube.txt'; meta2 = f'{WORK}/youtube_wide.txt'
