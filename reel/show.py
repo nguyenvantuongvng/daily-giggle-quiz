@@ -1410,8 +1410,13 @@ def make_cups(th, out, D):
     base = [dict(n=3, m=3, d0=0.70, think=3.0, same=False, gag=False), dict(n=4, m=5, d0=0.55, think=3.0, same=False, gag=True),
             dict(n=4, m=7, d0=0.45, think=3.5, same=True, gag=False), dict(n=5, m=8, d0=0.36, think=3.5, same=True, gag=True),
             dict(n=6, m=11, d0=0.27, think=4.0, same=True, gag=False)]
-    tr = Track(); tr.put(sfx_pop(), 0.0)
-    e = tr.put(say(hook('cups') + ' Find the hidden surprise!', CAT_VOICES, 'in', CAT_RATE, CAT_PITCH), 0.25, 'cat'); t = e + 0.2
+    tr = Track(); HK = 2.7; HH = 1.35  # cold open: Bolt guesses wrong and gets bonked (HK = its length, HH = the hit)
+    tr.put(sfx_whoosh(), 0.0); tr.put(sfx_pop(), 0.35)
+    tr.put(say('Is it this one? Beep!', BOT_VOICES, 'hk1', '+8%', '-6Hz', robot=True), 0.1, 'bot')
+    tr.put(sfx_whoosh() * 0.8, HH - 0.3); tr.put(sfx_buzz(), HH); tr.put(sfx_boom() * 0.9, HH); tr.put(sfx_pop(), HH + 0.05); flash(HH)
+    tr.put(say('Ouch! My circuits!', BOT_VOICES, 'hk2', '+0%', '-6Hz', robot=True), HH + 0.2, 'bot')
+    tr.put(sfx_whoosh(), HK - 0.15)
+    e = tr.put(say(hook('cups') + ' Find the hidden surprise!', CAT_VOICES, 'in', CAT_RATE, CAT_PITCH), HK + 0.25, 'cat'); t = e + 0.2
     R = []
     for r, B in enumerate(base):
         n, m, d0, think = B['n'], B['m'] + (extra if r else 0), B['d0'], B['think']; nm, em = names[r]
@@ -1462,7 +1467,43 @@ def make_cups(th, out, D):
 
     def sx(n, s): sp = min(300, 940 / n); return W / 2 + (s - (n - 1) / 2) * sp
 
+    def cold_open(t):
+        im = st.base(t); n = 3; sp = min(300, 940 / n); cw = int(min(230, sp * 0.8)); chh = int(cw * 1.15); xt = sx(n, 1); yt = YT - chh - 130
+        pal = R[0]['pal']; lift = 0.0
+        if 0.45 <= t < 0.85: lift = 0.8 * ease((t - 0.45) / 0.3)
+        elif 0.85 <= t < HH + 0.9: lift = 0.8 if t < HH + 0.5 else 0.8 * (1 - ease((t - HH - 0.5) / 0.4))
+        for c in range(3):
+            x = sx(n, c); lf = lift if c == 1 else 0.0
+            if c == 1 and lf > 0.02: M.paste_emoji(im, '💨', x, YT - cw * 0.35, int(cw * 0.6))
+            paste_c(im, _cup_img(cw, pal[c]), x, YT - chh / 2 - lf * chh * 1.1); soft_shadow(im, x, YT + 10, cw, 16, 70)
+        hx0, hy0 = 830, 1330
+        if t < 0.5: p = ease(t / 0.5); bx = hx0 + (xt - hx0) * p; by = hy0 + (yt - hy0) * p - 180 * math.sin(math.pi * p)
+        else: bx, by = xt, yt + 8 * math.sin(t * 9)
+        over = '❓' if t < HH else '💫'
+        if HH - 0.35 <= t < HH + 1.2:
+            if t < HH - 0.1: phi = 125 - 45 * ease((t - (HH - 0.35)) / 0.25)
+            elif t < HH: phi = 80 * (1 - ((t - (HH - 0.1)) / 0.1) ** 2)
+            else: phi = 0
+            hm = _hammer(phi); pvx, pvy = xt + 360, by - 20
+            if t >= HH:
+                u = t - HH; bx += 22 * math.sin(u * 55) * max(0, 1 - u / 0.6); by += 28 * max(0, 1 - u / 0.2) + 6 * math.sin(u * 20)
+        else: hm = None
+        st.char(im, 'cat', '😹' if t >= HH + 0.1 else '😺', t, over=None); st.char(im, 'bot', '🤖', t, over=over, x=bx, y=by, size=int(240 + (50 * max(0, 1 - (t - HH) / 0.25) if t >= HH else 0)))
+        if hm: _paste_clip(im, hm, pvx, pvy)
+        if HH <= t < HH + 1.3:
+            u = t - HH; paste_c(im, bonk, xt, by - 175, (1.5 if u < 0.2 else 1.15) * ease_back(u / 0.2))
+            for k in range(6):
+                a = k * 1.05 + u * 6; rr = 70 + 120 * min(1, u / 0.5); M.paste_emoji(im, '⭐' if k % 2 else '💥', xt + rr * math.cos(a), by - 20 + rr * 0.6 * math.sin(a), 56, alpha=max(0, 1 - u / 1.2))
+            if u < 0.5:  # camera shake + zoom punch
+                sh = 26 * (1 - u / 0.5); z = 1 + 0.09 * (1 - u / 0.5); dx, dy = int(sh * math.sin(u * 90)), int(sh * math.cos(u * 70))
+                cw_, ch_ = int(W / z), int(H / z); im2 = im.crop(((W - cw_) // 2 + dx, (H - ch_) // 2 + dy, (W + cw_) // 2 + dx, (H + ch_) // 2 + dy)).resize((W, H), Image.BILINEAR); im.paste(im2)
+        if t >= HH + 0.9: paste_c(im, hkp, W / 2, 1060, ease_back((t - HH - 0.9) / 0.3))
+        return im
+
+    hkp = pill('Can YOU find the hidden surprise?', 40, '#FFFFFF', th[5], '🔍')
+
     def draw(t):
+        if t < HK: return cold_open(t)
         im = st.base(t)
         r = 0
         for k, q in enumerate(R):
@@ -1530,7 +1571,7 @@ def make_cups(th, out, D):
         return im
 
     g1, g3 = R[1]['G'], R[3]['G']
-    encode(draw, total, audio, out, shots=(R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, g1['open'] + 0.5, g1['hit'] + 0.3, R[2]['sw'][2][0] + 0.1, g3['hit'] + 0.3, R[4]['sw'][3][0] + 0.1, R[4]['t_rv'] + 0.6))
+    encode(draw, total, audio, out, shots=(0.4, HH - 0.15, HH + 0.1, HH + 0.45, HH + 1.1, HK + 0.3, R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, g1['open'] + 0.5, g1['hit'] + 0.3, R[2]['sw'][2][0] + 0.1, g3['hit'] + 0.3, R[4]['sw'][3][0] + 0.1, R[4]['t_rv'] + 0.6))
     cap = ("🥤 Cup Shuffle! Watch the cups, follow the hidden surprise, and tell us which cup it is under.\n\n⏱️ 5 rounds, getting faster and trickier! How many rounds did you find? Comment 1 to 5, plus your cup numbers!\n\n"
            "#BrainSnack #CupShuffle #ShellGame #EyeTest #BrainTeaser")
     return cap, f'cups-{KC % 9}-' + ''.join(str(q['fs']) for q in R)
