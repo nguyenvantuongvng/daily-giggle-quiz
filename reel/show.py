@@ -1403,13 +1403,40 @@ def _hammer(phi, alpha=1.0):
     return im
 
 
+def _head_hit(im, x, y, size, u):
+    """Comic hit on the robot's head: starburst + shock ring + a lump that swells. u = seconds since the hit."""
+    if u < 0: return
+    hx, hy = x - 0.06 * size, y - 0.43 * size; ov = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    if u < 0.35:
+        k = u / 0.35; al = int(255 * (1 - k)); R_ = size * (0.35 + 0.9 * k)
+        pts = []
+        for i in range(24):
+            r_ = R_ if i % 2 == 0 else R_ * 0.45; a_ = i * math.pi / 12 + 0.2; pts.append((hx + r_ * math.cos(a_), hy + r_ * math.sin(a_)))
+        d.polygon(pts, fill=(255, 235, 59, al), outline=(255, 255, 255, al))
+        d.ellipse((hx - R_ * 1.3, hy - R_ * 1.3, hx + R_ * 1.3, hy + R_ * 1.3), outline=(255, 255, 255, al), width=10)
+        for i in range(10):
+            a_ = i * math.pi / 5 + 0.1; d.line([(hx + R_ * 1.35 * math.cos(a_), hy + R_ * 1.35 * math.sin(a_)), (hx + R_ * 1.8 * math.cos(a_), hy + R_ * 1.8 * math.sin(a_))], fill=(255, 255, 255, al), width=7)
+    g = min(1.0, u / 0.25); lr = size * 0.13 * (0.4 + 0.6 * g) * (1 + 0.06 * math.sin(u * 14))
+    lx, ly = x + 0.14 * size, y - 0.5 * size
+    d.ellipse((lx - lr, ly - lr * 0.9, lx + lr, ly + lr * 0.9), fill=(255, 120, 130, 255), outline=(190, 40, 60, 255), width=5)
+    d.ellipse((lx - lr * 0.55, ly - lr * 0.6, lx - lr * 0.05, ly - lr * 0.15), fill=(255, 215, 220, 220))
+    for i in range(3): d.line([(lx - lr * 0.5 + i * lr * 0.5, ly - lr * 1.15), (lx - lr * 0.6 + i * lr * 0.6, ly - lr * 1.5)], fill=(190, 40, 60, 255), width=4)
+    im.alpha_composite(ov)
+
+
+def _shake(im, u, dur=0.5, amp=26, zoom=0.09):
+    if not 0 <= u < dur: return
+    k = 1 - u / dur; z = 1 + zoom * k; dx, dy = int(amp * k * math.sin(u * 90)), int(amp * k * math.cos(u * 70)); cw_, ch_ = int(W / z), int(H / z)
+    im.paste(im.crop(((W - cw_) // 2 + dx, (H - ch_) // 2 + dy, (W + cw_) // 2 + dx, (H + ch_) // 2 + dy)).resize((W, H), Image.BILINEAR))
+
+
 def make_cups(th, out, D):
     rg = random.Random(KC * 53 + 7)
     names = rg.sample(_TREASURE, 2) + rg.sample(_ITEMS, 3); rg.shuffle(names); pal = rg.sample(_CUPC + ['#D6336C', '#E8590C'], 6); sm = rg.sample(_SAME, 3)
     extra = KC % 3
-    base = [dict(n=3, m=3, d0=0.70, think=3.0, same=False, gag=False), dict(n=4, m=5, d0=0.55, think=3.0, same=False, gag=True),
-            dict(n=4, m=7, d0=0.45, think=3.5, same=True, gag=False), dict(n=5, m=8, d0=0.36, think=3.5, same=True, gag=True),
-            dict(n=6, m=11, d0=0.27, think=4.0, same=True, gag=False)]
+    base = [dict(n=3, m=3, d0=0.70, think=3.0, same=False, gag=False), dict(n=4, m=5, d0=0.55, think=3.0, same=False, gag=False),
+            dict(n=4, m=7, d0=0.45, think=3.5, same=True, gag=True), dict(n=5, m=8, d0=0.36, think=3.5, same=True, gag=False),
+            dict(n=6, m=11, d0=0.27, think=4.0, same=True, gag=True)]
     tr = Track(); HK = 2.7; HH = 1.35  # cold open: Bolt guesses wrong and gets bonked (HK = its length, HH = the hit)
     tr.put(sfx_whoosh(), 0.0); tr.put(sfx_pop(), 0.35)
     tr.put(say('Is it this one? Beep!', BOT_VOICES, 'hk1', '+8%', '-6Hz', robot=True), 0.1, 'bot')
@@ -1490,13 +1517,12 @@ def make_cups(th, out, D):
         else: hm = None
         st.char(im, 'cat', '😹' if t >= HH + 0.1 else '😺', t, over=None); st.char(im, 'bot', '🤖', t, over=over, x=bx, y=by, size=int(240 + (50 * max(0, 1 - (t - HH) / 0.25) if t >= HH else 0)))
         if hm: _paste_clip(im, hm, pvx, pvy)
+        if t >= HH: _head_hit(im, bx, by, 240, t - HH)
         if HH <= t < HH + 1.3:
             u = t - HH; paste_c(im, bonk, xt, by - 175, (1.5 if u < 0.2 else 1.15) * ease_back(u / 0.2))
             for k in range(6):
                 a = k * 1.05 + u * 6; rr = 70 + 120 * min(1, u / 0.5); M.paste_emoji(im, '⭐' if k % 2 else '💥', xt + rr * math.cos(a), by - 20 + rr * 0.6 * math.sin(a), 56, alpha=max(0, 1 - u / 1.2))
-            if u < 0.5:  # camera shake + zoom punch
-                sh = 26 * (1 - u / 0.5); z = 1 + 0.09 * (1 - u / 0.5); dx, dy = int(sh * math.sin(u * 90)), int(sh * math.cos(u * 70))
-                cw_, ch_ = int(W / z), int(H / z); im2 = im.crop(((W - cw_) // 2 + dx, (H - ch_) // 2 + dy, (W + cw_) // 2 + dx, (H + ch_) // 2 + dy)).resize((W, H), Image.BILINEAR); im.paste(im2)
+            _shake(im, u, 0.6, 34, 0.12)
         if t >= HH + 0.9: paste_c(im, hkp, W / 2, 1060, ease_back((t - HH - 0.9) / 0.3))
         return im
 
@@ -1568,10 +1594,11 @@ def make_cups(th, out, D):
         if botx is None: st.char(im, 'bot', '🤖', t, over=over)
         else: st.char(im, 'bot', '🤖', t, over=over, x=botx, y=boty, size=bsize)
         if hamr: _paste_clip(im, hamr[0], hamr[1], hamr[2])
+        if G and botx is not None and G['hit'] <= t < G['ret'] + 0.4: _head_hit(im, botx, boty, bsize, t - G['hit']); _shake(im, t - G['hit'], 0.5, 22, 0.07)
         return im
 
-    g1, g3 = R[1]['G'], R[3]['G']
-    encode(draw, total, audio, out, shots=(0.4, HH - 0.15, HH + 0.1, HH + 0.45, HH + 1.1, HK + 0.3, R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, g1['open'] + 0.5, g1['hit'] + 0.3, R[2]['sw'][2][0] + 0.1, g3['hit'] + 0.3, R[4]['sw'][3][0] + 0.1, R[4]['t_rv'] + 0.6))
+    g1, g3 = R[2]['G'], R[4]['G']
+    encode(draw, total, audio, out, shots=(0.4, HH - 0.15, HH + 0.1, HH + 0.45, HH + 1.1, HK + 0.3, R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, g1['open'] + 0.5, g1['hit'] + 0.3, R[1]['sw'][2][0] + 0.1, g3['hit'] + 0.3, R[3]['sw'][3][0] + 0.1, R[4]['t_rv'] + 0.6))
     cap = ("🥤 Cup Shuffle! Watch the cups, follow the hidden surprise, and tell us which cup it is under.\n\n⏱️ 5 rounds, getting faster and trickier! How many rounds did you find? Comment 1 to 5, plus your cup numbers!\n\n"
            "#BrainSnack #CupShuffle #ShellGame #EyeTest #BrainTeaser")
     return cap, f'cups-{KC % 9}-' + ''.join(str(q['fs']) for q in R)
