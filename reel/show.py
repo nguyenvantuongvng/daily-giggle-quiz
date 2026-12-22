@@ -29,16 +29,16 @@ THINK = 8.0  # seconds for viewers to think (Apps Script can send data.think)
 # 04:00 = 4pm ET / 9pm UK, 08:00 = 8pm ET / 5pm PT, 19:00 = 7am ET / 12pm UK, 21:00 = 9am ET (weekend only), 23:00 = 11am ET / 4pm UK.
 # MUST match CFG in appscript/Code.gs.
 WEEK_PLAN = [
-    ['cups', 'odd', 'trivia', 'emoji'],                 # Mon
-    ['link', 'meo', 'cups', 'trivia'],                  # Tue
-    ['dungsai', 'emoji', 'matht', 'vuatv'],             # Wed
-    ['trivia', 'link', 'meo', 'odd'],                   # Thu
-    ['tienganh', 'cups', 'emoji', 'matht'],             # Fri
-    ['cups', 'odd', 'trivia', 'matht', 'vuatv'],        # Sat
-    ['emoji', 'dungsai', 'link', 'meo', 'tienganh'],    # Sun
+    ['cups', 'odd', 'trivia', 'contest', 'emoji'],      # Mon
+    ['link', 'meo', 'cups', 'contest', 'trivia'],       # Tue
+    ['dungsai', 'emoji', 'matht', 'contest', 'vuatv'],  # Wed
+    ['trivia', 'link', 'meo', 'contest', 'odd'],        # Thu
+    ['tienganh', 'cups', 'emoji', 'contest', 'matht'],  # Fri
+    ['cups', 'odd', 'trivia', 'contest', 'vuatv'],      # Sat
+    ['emoji', 'cups', 'link', 'meo', 'tienganh'],       # Sun
 ]
 WEEK_EPOCH = '2026-12-14'  # a Monday
-DAY_TIMES = [[(4, 0), (8, 0), (19, 0), (23, 0)]] * 5 + [[(4, 0), (8, 0), (19, 0), (21, 0), (23, 0)]] * 2
+DAY_TIMES = [[(4, 0), (8, 0), (19, 0), (21, 0), (23, 0)]] * 7
 KIND_VI = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?',
            'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'contest': 'The Big Contest', 'cups': 'Cup Shuffle'}
 GUESS_DEFAULT = ('Hmm... is it a banana?', 'Hmm... is it a banana?')
