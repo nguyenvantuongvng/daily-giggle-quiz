@@ -1707,6 +1707,25 @@ def _paddle(n, col='#E03131'):
     return im
 
 
+_CT_POOL = {
+    'stage': ['😀', '😮', '😄', '🤩', '😎', '🥳', '😃', '🤠', '😍', '😆', '🧐', '🙂'],
+    'class': ['👦', '👧', '🧒', '🤓', '😴', '🤪', '😎', '🙂', '😅', '🥱'],
+    'family': ['👶', '🐶', '🐱', '👦', '👧', '🐰', '🐥', '👴', '👵', '🦜', '🐹'],
+    'live': ['🥳', '😮', '🤩', '😄', '😎', '😃', '🙌', '🤳', '😍', '🤯'],
+}
+_CT_TRAITS = ['jump', 'wave', 'phone', 'cheer100', 'happycry', 'faint', 'jump', 'wave']
+_CT_ENTR = ['left', 'right', 'drop', 'zoom', 'spin']
+
+
+def _curtain(im, p):
+    if p >= 1: return
+    d = ImageDraw.Draw(im); half = int(W / 2 * (1 - p))
+    for x0, x1 in ((0, half), (W - half, W)):
+        d.rectangle((x0, 250, x1, 1620), fill='#B0182B')
+        for xx in range(x0, x1, 36): d.rectangle((xx, 250, xx + 12, 1620), fill='#8E1020')
+    d.rectangle((half - 8, 250, half, 1620), fill='#F2C94C'); d.rectangle((W - half, 250, W - half + 8, 1620), fill='#F2C94C')
+
+
 def make_contest(th, out, D):
     data = _ct_data()
     rid = os.environ.get('RID') or D.get('rid')
@@ -1715,20 +1734,28 @@ def make_contest(th, out, D):
     else:
         ep = data[spread_idx('contest', [(e['id'] + ' ' + e['title'],) for e in data], KC, 4)]
     mode = (os.environ.get('MODE') or D.get('mode') or ep['mode']).strip().lower(); mode = mode if mode in _CT_MODES else ep['mode']
-    cfg = _CT_MODES[mode]; cs = ep['c']; n = len(cs); rng = random.Random(KC * 7 + 3)
+    cfg = _CT_MODES[mode]; cs = ep['c']; n = len(cs); rng = random.Random(KC * 7 + 3); idn = len(ep['id'])
+    rr = random.Random(KC * 13 + sum(map(ord, ep['id'])))
+    hstyle = os.environ.get('HOOK') or ['teaser', 'count', 'poll'][(KC + idn) % 3]
+    gb = (KC + idn) % 3 == 0 and n >= 3                      # Golden Buzzer cho thí sinh số 2
     # ---- âm thanh và mốc thời gian
-    tr = Track(); tr.put(sfx_whoosh(), 0.0)
+    tr = Track(); tr.put(sfx_whoosh(), 0.0); tr.put(sfx_clap(1.6, KC) * 0.5, 0.2)
     e = tr.put(say(ep['hook'], CAT_VOICES, 'hk', CAT_RATE, CAT_PITCH), 0.25, 'cat'); t_h = e + 0.15
     tr.put(sfx_riser(0.5), t_h - 0.1); tr.put(sfx_bonk(), t_h + 0.4)
+    cd_t = [0.5 + k * max(0.4, (t_h - 1.4) / 3) for k in range(3)]
+    if hstyle == 'count':
+        for x_ in cd_t: tr.put(sfx_ting(), x_)
+    if hstyle == 'teaser': tr.put(sfx_siren(1.2), max(0.3, t_h - 1.6) * 0.6)
     segs = []; t = t_h + 0.95
     for i, cn in enumerate(cs):
-        tw = i == n - 1; s = dict(i=i, tw=tw, t0=t, cn=cn)
+        tw = i == n - 1; s = dict(i=i, tw=tw, t0=t, cn=cn, gold=bool(gb and i == 1))
         if tw: tr.put(sfx_scratch(), t - 0.05)
         tr.put(sfx_whoosh(), t)
         e = tr.put(say(cn['line'], CAT_VOICES, f'c{i}', CAT_RATE, CAT_PITCH), t + 0.3, 'cat'); s['t_line'] = e
         if cn.get('popup'): s['t_pop'] = t + 0.3 + 0.55 * (e - t - 0.3); tr.put(sfx_ring(1.4), s['t_pop'])
-        ts = e + 0.3; s['t_sc'] = ts; s['scores'] = [10, 10, 10] if tw else [rng.choice([8, 9, 9, 10]) for _ in range(3)]
+        ts = e + 0.3; s['t_sc'] = ts; s['scores'] = [10, 10, 10] if (tw or s['gold']) else [rng.choice([8, 9, 9, 10]) for _ in range(3)]
         for k in range(3): tr.put(sfx_ting(), ts + k * 0.2)
+        if s['gold']: tr.put(sfx_win(), ts)
         if not tw:
             tr.put(sfx_clap(1.8, i + KC) * 0.8, ts)
             eb = tr.put(say(cn['bot'] or 'Wow!', BOT_VOICES, f'b{i}', '+0%', '-6Hz', robot=True), ts + 0.9, 'bot'); t = eb + 0.45; s['cheer'] = (ts, t)
@@ -1749,74 +1776,145 @@ def make_contest(th, out, D):
     texts = [_wrap_img(s['cn']['show'], 60, ink, 840, 3, 800) for s in segs]
     win_pill = pill(ep['winner'], 58, '#E8590C', '#FFFFFF', '🥇')
     pops = [(pill(s['cn']['popup'], 62, '#262626', '#FFFFFF', s['cn'].get('popup_emoji', '📞')), pill('CALLING...', 34, '#2F9E44', '#FFFFFF')) if s['cn'].get('popup') else None for s in segs]
-    rej = pill('DECLINE', 52, '#E03131', '#FFFFFF', '❌')
+    rej = pill('DECLINE', 52, '#E03131', '#FFFFFF', '❌'); gb_p = pill('GOLDEN BUZZER!', 62, '#F2B705', '#3B2A00', '🌟')
+    wait_p = pill(f'WAIT FOR CONTESTANT {n}...', 44, '#E03131', '#FFFFFF', '😱'); who_p = pill('WHO WINS?', 56, '#E8590C', '#FFFFFF', '❓')
+    num_imgs = [_wrap_img(str(3 - k), 420, '#E8590C', 500, 1, 900) for k in range(3)]
+    poll_p = [pill(str(k + 1), 70, _JCOL[k], '#FFFFFF') for k in range(3)]
+    siren = [Image.new('RGBA', (70, H), c) for c in ((224, 49, 49, 120), (28, 126, 214, 120))]
+    gold_flash = Image.new('RGBA', (W, H), (255, 215, 0, 255))
     _jr = random.Random(KC * 31 + sum(map(ord, ep['id']))); _pool = list(cfg['judges']); _jr.shuffle(_pool); jud = _pool[:3]
     _ci = _jr.sample(range(len(_JCOL)), 3); paddles = [{k: _paddle(k, _JCOL[c]) for k in range(5, 11)} for c in _ci]
     jbg = []
     for c in _ci:
         b = Image.new('RGBA', (190, 190), (0, 0, 0, 0)); ImageDraw.Draw(b).ellipse((6, 6, 184, 184), fill=_JBG[c], outline=_JCOL[c], width=8); jbg.append(b)
-    JX = [260, 540, 820]; crowd = list(cfg['crowd'])
-    live_p = pill('LIVE', 30, '#E03131', '#FFFFFF', '🔴'); cardy = 700; run_dir = [-1, 1, 1]
+    jt = rr.sample(['clapper', 'crier', 'stander'], 3); fainter = rr.randrange(3)
+    front = [(rr.choice(_CT_POOL[mode]), rr.choice(_CT_TRAITS)) for _ in range(7)]; back = [rr.choice(_CT_POOL[mode]) for _ in range(6)]
+    ent = [_CT_ENTR[(KC + i + idn) % 5] for i in range(n)]
+    JX = [260, 540, 820]; live_p = pill('LIVE', 30, '#E03131', '#FFFFFF', '🔴'); cardy = 700; run_dir = [-1, 1, 1]
+    ticker = None; tk_w = 1
+    if mode == 'live':
+        _f = M.font(M.TAGFONT, 44, 800); _u = 'LIVE FROM THE BIG CONTEST   \u2022   WHO WILL WIN?   \u2022   '; tk_w = int(_f.getlength(_u)) + 1
+        ticker = Image.new('RGBA', (tk_w * 3 + W, 60), (0, 0, 0, 0)); _d = ImageDraw.Draw(ticker)
+        for _k in range(4 + W // tk_w): _d.text((_k * tk_w, 4), _u, font=_f, fill='#FFFFFF')
+
+    def judges(im, t, s, ru, intro):
+        for k in range(3):
+            jx = JX[k]; jy = 1115; face = jud[k][0]; rot = 0; extra = None; sc_t = 0 if intro else s['t_sc'] + k * 0.2
+            if ru >= 0:
+                if k == fainter: q = min(1.0, ru * 3); face = '😵'; rot = 85 * q; jy += 40 * q; extra = 'stars'
+                else: face = '😱'; jx += run_dir[k] * (ru * 260 + ru ** 2 * 1500) * (1.0 if k != 1 else 0.7); jy -= abs(math.sin(ru * 18 + k)) * 60
+            elif intro: face = '🤨' if k == 1 else '😐'
+            elif t >= sc_t:
+                sc = s['scores'][k]; uu = t - sc_t
+                if s['tw']: face = '😳'
+                else:
+                    face = '🤩' if sc >= 10 else '😍' if sc == 9 else '😎'
+                    if jt[k] == 'stander' and sc >= 9 and uu < 1.6: jy -= 40 * abs(math.sin(uu * 9))
+                    if jt[k] == 'crier' and sc >= 9: face = '😂'; extra = 'tears'
+                    if jt[k] == 'clapper': extra = 'clap'
+            if -150 < jx < W + 150:
+                paste_c(im, jbg[k], jx, jy + 4); M.paste_emoji(im, face, jx, jy, 120, rot=rot)
+                if jud[k][1]: M.paste_emoji(im, jud[k][1], jx + 6, jy - 82, 72, rot=-8 if k != 1 else 6)
+                if extra == 'tears': M.paste_emoji(im, '💦', jx + 66, jy + 14, 54, rot=20)
+                elif extra == 'clap': M.paste_emoji(im, '👏', jx, jy + 92 - 14 * abs(math.sin(t * 12 + k)), 64, rot=8 * math.sin(t * 20))
+                elif extra == 'stars': M.paste_emoji(im, '💫', jx + 40 * math.cos(t * 9), jy - 100, 70, rot=t * 200)
+                if not intro and ru < 0 and t >= sc_t: paste_c(im, paddles[k][s['scores'][k]], jx, 1275, ease_back((t - sc_t) / 0.25))
+                elif not intro and ru >= 0 and k != fainter and -150 < jx < W + 150: paste_c(im, paddles[k][s['scores'][k]], jx, 1275)
+
+    def crowd_draw(im, t, s, cheer, ru, intro):
+        frozen = (not intro) and s['tw'] and (t - s['t0']) > 0.3 and ru < 0; party = ru >= 1.4; panic = 0 <= ru < 1.4; act0 = cheer or party or (intro and t < 1.8)
+        for q, ch in enumerate(back):
+            x = 100 + q * 168; y = 1362 - (22 * abs(math.sin(t * 8 + q * 1.3)) if act0 else 3 * math.sin(t * 2 + q))
+            M.paste_emoji(im, '😱' if panic else '🥳' if party else '😶' if frozen else ch, x, y, 84)
+        for q, (ch, tt) in enumerate(front):
+            x = 140 + q * 133; y = 1445 - (((36 + (24 if tt == 'jump' else 0)) * abs(math.sin(t * 9 + q))) if act0 else (0 if frozen else 6 * math.sin(t * 2 + q)))
+            face = ch; rot = 0; dx = 0
+            if panic:
+                face = '😵' if tt == 'faint' else '😱'; dx = 6 * math.sin(t * 40 + q)
+                if tt == 'faint': rot = 80 * min(1, ru * 3); y += 25 * min(1, ru * 3)
+            elif party: face = '🥳'
+            elif frozen: face = '😶'
+            elif act0 and tt == 'happycry': face = '😂'
+            M.paste_emoji(im, face, x + dx, y, 112, rot=rot)
+            if act0 and not frozen and not panic:
+                if tt == 'wave': M.paste_emoji(im, '👋', x + 52, y - 78, 56, rot=28 * math.sin(t * 14 + q))
+                elif tt == 'cheer100': M.paste_emoji(im, '💯', x, y - 95 - 14 * abs(math.sin(t * 7 + q)), 60)
+                elif tt == 'happycry': M.paste_emoji(im, '💦', x + 54, y + 10, 44, rot=20)
+                elif q % 2 == 0: M.paste_emoji(im, '👏', x, y - 85 - 30 * abs(math.sin(t * 7 + q)), 56, alpha=0.9)
+            if tt == 'phone' and ru < 0 and not frozen: M.paste_emoji(im, '📱', x + 6, y - 92, 54, rot=-10)
 
     def draw(t):
         im = st.base(t); im.alpha_composite(prop)
         shake = None
         if t_run <= t < t_run + 0.6: u_ = t - t_run; shake = (16 * math.exp(-u_ * 4) * math.sin(u_ * 70), 12 * math.exp(-u_ * 4) * math.cos(u_ * 60))
-        if t < segs[0]['t0']:  # ----- mở đầu: tên hội thi
+        if t < segs[0]['t0']:  # ----- mở đầu: tên hội thi, kiểu hook đổi theo tập
             paste_c(im, card0, W / 2, cardy, 0.9 + 0.1 * ease_back(t / 0.4))
-            paste_c(im, title_img, W / 2, cardy - 20, 0.85 + 0.15 * ease_back((t - 0.2) / 0.4) + 0.02 * math.sin(t * 9))
+            show_title = hstyle != 'count' or t >= t_h - 0.9
+            if show_title: paste_c(im, title_img, W / 2, cardy - 20, 0.85 + 0.15 * ease_back((t - (0.2 if hstyle != 'count' else t_h - 0.9)) / 0.4) + 0.02 * math.sin(t * 9))
             M.paste_emoji(im, '🏆', W / 2, cardy - 300, int(130 + 14 * math.sin(t * 6)))
-            if mode == 'live': paste_c(im, live_p, 230, 360 + 14 * math.sin(t * 5))
+            if hstyle == 'count' and not show_title:
+                for k in range(3):
+                    if cd_t[k] <= t < (cd_t[k + 1] if k < 2 else t_h - 0.9): paste_c(im, num_imgs[k], W / 2, cardy - 20, 0.6 + 0.4 * ease_back((t - cd_t[k]) / 0.25))
+            if hstyle == 'poll' and t > 0.9:
+                paste_c(im, who_p, W / 2, 345, ease_back((t - 0.9) / 0.3))
+                for k in range(3): paste_c(im, poll_p[k], W / 2 + (k - 1) * 260, cardy + 245 + 12 * math.sin(t * 6 + k), ease_back((t - 1.1 - 0.15 * k) / 0.3))
+            if mode == 'live':
+                paste_c(im, live_p, 230, 360 + 14 * math.sin(t * 5))
+                bar = Image.new('RGBA', (W, 64), (224, 49, 49, 235)); im.alpha_composite(bar, (0, 990)); im.alpha_composite(ticker.crop((int(t * 260) % tk_w, 0, int(t * 260) % tk_w + W, ticker.height)), (0, 993))
+            elif mode == 'class': M.paste_emoji(im, '🔔', W - 170, 330, 120, rot=26 * math.sin(t * 26) * math.exp(-t * 1.4))
+            elif mode == 'family':
+                d_ = ImageDraw.Draw(im)
+                for xx in range(0, W + 90, 90): d_.polygon([(xx, 262), (xx + 80, 262), (xx + 40, 340 + 8 * math.sin(t * 3 + xx))], fill=_JCOL[(xx // 90) % len(_JCOL)])
+            if mode == 'stage': _curtain(im, min(1.0, max(0.0, (t - 0.5) / 1.0)))
+            judges(im, t, None, -1, True); crowd_draw(im, t, None, False, -1, True)
+            if hstyle == 'teaser' and t > 0.4:
+                paste_c(im, wait_p, W / 2, 345, ease_back((t - 0.4) / 0.3)); fl = int(t * 4) % 2
+                im.alpha_composite(siren[fl], (0, 0)); im.alpha_composite(siren[1 - fl], (W - 70, 0))
+                if t > t_h * 0.5:
+                    xr = -120 + (t - t_h * 0.5) / (t_h * 0.5 + 0.6) * (W + 240); M.paste_emoji(im, '💨', xr - 90, 1125, 80); M.paste_emoji(im, '😱', xr, 1115, 100)
             st.char(im, 'cat', '😺', t, x=W / 2, y=1500, size=400, boost=1.3)
-            cheer = False; ru = -1
         else:
             s = [x for x in segs if t >= x['t0']][-1]; u = t - s['t0']; fin = t >= t_run + 0.6
-            paste_c(im, card0, W / 2, cardy, 1.0)
-            if mode == 'live': paste_c(im, live_p if int(t * 2) % 2 == 0 else live_p, 230, 352)
+            paste_c(im, card0, W / 2, cardy, 1.0 + (0.04 * min(1.0, u / 2.5) if s['tw'] else 0.0))
+            if mode == 'live': paste_c(im, live_p, 230, 352)
             if fin:  # kết: huy chương vàng
                 uu = t - (t_run + 0.6); paste_c(im, win_pill, W / 2, 345, ease_back(uu / 0.3))
                 M.paste_emoji(im, '🥇', W / 2, cardy - 40, int(300 * max(0.05, ease_back(uu / 0.4))), rot=8 * math.sin(t * 5)); M.paste_emoji(im, '🎉', W / 2 - 300, cardy + 120, 120, rot=-12); M.paste_emoji(im, '🎉', W / 2 + 300, cardy + 120, 120, rot=12)
             else:
                 paste_c(im, banners[s['i']], W / 2, 345, ease_back(u / 0.3))
-                ems = s['cn']['scene'].split(); k = len(ems)
+                ems = s['cn']['scene'].split(); k = len(ems); es = ent[s['i']]
                 for j, ch in enumerate(ems):
-                    p = ease_back((u - 0.15 - 0.12 * j) / 0.35); sz = 300 if k == 1 else 235 if k == 2 else 200
-                    M.paste_emoji(im, ch, W / 2 + (j - (k - 1) / 2) * (310 if k == 2 else 270), cardy - 80 + 8 * math.sin(t * 3 + j), int(sz * max(0.05, p)), rot=7 * math.sin(t * 5 + j), alpha=min(1.0, max(0.0, p * 3)))
-                paste_c(im, texts[s['i']], W / 2, cardy + 215, ease_back((u - 0.5) / 0.3))
+                    ph = min(1.0, max(0.0, (u - 0.1 - 0.12 * j) / 0.45)); e_ = 1 - (1 - ph) ** 3; sz = 300 if k == 1 else 235 if k == 2 else 200
+                    dx = dy = 0; rot = 7 * math.sin(t * 5 + j); sc_ = 1.0
+                    if es == 'left': dx = -900 * (1 - e_)
+                    elif es == 'right': dx = 900 * (1 - e_)
+                    elif es == 'drop': dy = -800 * (1 - ease_back(ph)) if ph > 0 else -800
+                    elif es == 'spin': rot += 540 * (1 - e_); sc_ = e_
+                    else: sc_ = ease_back(ph)
+                    M.paste_emoji(im, ch, W / 2 + (j - (k - 1) / 2) * (310 if k == 2 else 270) + dx, cardy - 80 + 8 * math.sin(t * 3 + j) + dy, int(sz * max(0.05, sc_)), rot=rot, alpha=min(1.0, max(0.0, ph * 4)))
+                paste_c(im, texts[s['i']], W / 2, cardy + 215, ease_back((u - 0.7) / 0.3))
                 pp = pops[s['i']]
                 if pp and s['t_pop'] <= t < s['t_sc']:
                     uu = t - s['t_pop']; py = 520 + 12 * math.sin(t * 38) * (1 if t < s['t_sc'] - 0.1 else 0); paste_c(im, pp[1], W / 2, py - 85, ease_back(uu / 0.2)); paste_c(im, pp[0], W / 2, py, ease_back(uu / 0.25))
                 elif pp and s['t_sc'] <= t: paste_c(im, rej, W / 2, 520, ease_back((t - s['t_sc']) / 0.2))
-            # ----- ban giám khảo
+                if s['gold'] and s['t_sc'] <= t < s['t_sc'] + 1.8:
+                    uu = t - s['t_sc']
+                    if uu < 0.5: g_ = gold_flash.copy(); g_.putalpha(int(130 * (1 - uu / 0.5))); im.alpha_composite(g_)
+                    paste_c(im, gb_p, W / 2, 452, ease_back(uu / 0.25)); confetti(im, uu, seed=KC + 11)
             ru = t - t_run if t >= t_run else -1
-            for k in range(3):
-                jx = JX[k]; jy = 1115; face = jud[k][0]
-                if ru >= 0:
-                    face = '😱'; jx += run_dir[k] * (ru * 260 + ru ** 2 * 1500) * (1.0 if k != 1 else 0.7); jy -= abs(math.sin(ru * 18 + k)) * 60
-                elif t >= s['t_sc'] + k * 0.2 and s['tw']: face = '😳'
-                if -150 < jx < W + 150:
-                    paste_c(im, jbg[k], jx, jy + 4)
-                    M.paste_emoji(im, face, jx, jy, 120)
-                    if jud[k][1]: M.paste_emoji(im, jud[k][1], jx + 6, jy - 82, 72, rot=-8 if k != 1 else 6)
-                if t >= s['t_sc'] + k * 0.2 and -150 < jx < W + 150:
-                    paste_c(im, paddles[k][s['scores'][k]], jx, 1275 - (jy - 1115) * 0, ease_back((t - s['t_sc'] - k * 0.2) / 0.25))
-            # ----- khán giả
-            cheer = 'cheer' in s and s['cheer'][0] <= t < s['cheer'][1]; frozen = s['tw'] and u > 0.3
-            for q, ch in enumerate(crowd):
-                x = 140 + q * 133; y = 1445 - (36 * abs(math.sin(t * 9 + q)) if cheer else (0 if frozen else 6 * math.sin(t * 2 + q)))
-                face = '😱' if t >= t_run else '😶' if frozen else ch
-                M.paste_emoji(im, face, x + (6 * math.sin(t * 40 + q) if t >= t_run else 0), y, 112)
-                if cheer and q % 2 == 0: M.paste_emoji(im, '👏', x, y - 85 - 30 * abs(math.sin(t * 7 + q)), 56, alpha=0.9)
+            judges(im, t, s, ru, False)
+            cheer = 'cheer' in s and s['cheer'][0] <= t < s['cheer'][1]
+            crowd_draw(im, t, s, cheer, ru, False)
             cat = '🙀' if t >= t_run else '😸' if cheer else '😺'
             st.char(im, 'cat', cat, t, boost=1.2); st.char(im, 'bot', '🤖', t, over='😱' if t >= t_run else '👏' if cheer else '🤨')
             if fin: confetti(im, t - (t_run + 0.6), seed=KC + 3)
         if shake: im = im.transform(im.size, Image.AFFINE, (1, 0, shake[0], 0, 1, shake[1]), resample=Image.BILINEAR)
         return im
 
-    encode(draw, total, audio, out, shots=(t_h * 0.6, segs[0]['t0'] + 1.6, segs[0]['t_sc'] + 1.0, segs[-1]['t0'] + 1.2, segs[-1].get('t_pop', segs[-1]['t0'] + 1) + 0.6, segs[-1]['t_sc'] + 0.3, t_run + 0.5, t_win))
+    encode(draw, total, audio, out, shots=(t_h * 0.35, t_h * 0.8, segs[0]['t0'] + 0.4, segs[0]['t0'] + 1.6, segs[0]['t_sc'] + 1.0, segs[1]['t_sc'] + 0.4, segs[-1]['t0'] + 1.2, segs[-1].get('t_pop', segs[-1]['t0'] + 1) + 0.6, segs[-1]['t_sc'] + 0.3, t_run + 0.5, t_run + 1.8, t_win))
     rows = '\n'.join(f"{['1️⃣', '2️⃣', '3️⃣'][i]} {c['label'].title()}: {c['show']}" for i, c in enumerate(cs[:-1]))
     cap = (f"🏆 THE {ep['title']} CONTEST! Who will win?\n\n{rows}\n3️⃣ ...and the last contestant makes the judges run away! 😂\n\n"
-           "👇 Which contestant would YOU pick? Tell us your own winning moment in the comments!\n\n#BrainSnack #Contest #Funny #Relatable " + ep.get('tags', ''))
+           "👇 Which contestant would YOU pick? Tell us your own winning moment in the comments!\n\n#BrainSnack " + ep.get('tags', '#Contest #Funny #Relatable'))
     return cap, f"contest-{ep['id']}-{mode}"
 
 
