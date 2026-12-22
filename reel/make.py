@@ -513,6 +513,25 @@ def main():
     now = time.time()
     if not PREVIEW and not FORCE and now - float(st.get('last_time', 0)) < 40 * 60:
         print('Vừa đăng cách đây dưới 40 phút, bỏ qua (dùng force để ép).'); return
+    if not PREVIEW and not FORCE:  # one post per slot: GitHub cron and Apps Script both fire, whoever comes second skips
+        try:
+            import calendar, show as _s0
+
+            def _slot(ts, tol):
+                vn = ts + 7 * 3600; day = int(vn // 86400) - _s0._epoch_day(); nm = (vn % 86400) / 60; best = None
+                for d in (day - 1, day, day + 1):
+                    if d < 0: continue
+                    for i, (h, m) in enumerate(_s0.DAY_TIMES[d % 7]):
+                        df = abs((d - day) * 1440 + h * 60 + m - nm)
+                        if best is None or df < best[0]: best = (df, (d, i))
+                return best[1] if best and best[0] <= tol else None
+            cur = _slot(now, 90)
+            if cur is not None:
+                for h in st.get('history', [])[-12:]:
+                    if h.get('video') == 'yt-only' or not h.get('t'): continue
+                    if _slot(calendar.timegm(time.strptime(h['t'], '%Y-%m-%d %H:%M')), 45) == cur:
+                        print('Khung giờ này đã có bài (', h.get('kind'), h['t'], 'UTC), bỏ qua để không đăng đôi.'); return
+        except Exception as e: print('Slot guard lỗi (bỏ qua):', e)
     kind = str(P.get('kind') or os.environ.get('IN_KIND') or '').strip().lower()
     if not kind and os.environ.get('EVENT_NAME') == 'schedule':  # GitHub cron: pick the series of the nearest slot (Vietnam time)
         import show as _sh
@@ -533,7 +552,7 @@ def main():
         if kind and kind in (cfg.get('disabled') or []): print('Bảng điều khiển: loạt', kind, 'đang tắt, bỏ qua.'); return
         if q.get('on') and ((q.get('from', 23) <= hr or hr < q.get('to', 5)) if q.get('from', 23) > q.get('to', 5) else (q.get('from', 23) <= hr < q.get('to', 5))):
             print('Bảng điều khiển: đang trong giờ im lặng, bỏ qua.'); return
-    if kind in ('meo', 'odd', 'emoji', 'dungsai', 'quyluat', 'tienganh', 'vuatv', 'matht', 'link', 'trivia', 'cups'):  # BẢN MỚI: gameshow Mèo Vui + Robot Tây (reel/show.py)
+    if kind in ('meo', 'odd', 'emoji', 'dungsai', 'quyluat', 'tienganh', 'vuatv', 'matht', 'link', 'trivia', 'cups', 'contest'):  # BẢN MỚI: gameshow Mèo Vui + Robot Tây (reel/show.py)
         import show
         D = P.get('data') or {}
         if isinstance(D, str): D = json.loads(D or '{}')
