@@ -109,7 +109,7 @@ def wide_auto(min_sec=85):
 
 
 KIND_NAME = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?', 'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?',
-             'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Cup Shuffle'}
+             'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Cup Shuffle', 'contest': 'The Big Contest'}
 
 
 if __name__ == '__main__':
