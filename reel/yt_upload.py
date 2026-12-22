@@ -9,7 +9,7 @@ def playlist_title():
     """Danh sách phát theo loạt: marathon -> một danh sách riêng; Short/khung ngang -> theo loạt của bài vừa đăng (state.json)."""
     if os.environ.get('YT_LONG'): return 'Weekend Brain Teaser Challenges'
     names = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?', 'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?',
-             'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Cup Shuffle (Find the Cat)'}
+             'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'cups': 'Cup Shuffle (Find the Cat)', 'contest': 'The Big Contest'}
     try:
         st = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'state.json'), encoding='utf8'))
         return names.get((st.get('history') or [{}])[-1].get('kind', ''))
