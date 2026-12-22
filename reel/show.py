@@ -1914,7 +1914,7 @@ def make_contest(th, out, D):
     encode(draw, total, audio, out, shots=(t_h * 0.35, t_h * 0.8, segs[0]['t0'] + 0.4, segs[0]['t0'] + 1.6, segs[0]['t_sc'] + 1.0, segs[1]['t_sc'] + 0.4, segs[-1]['t0'] + 1.2, segs[-1].get('t_pop', segs[-1]['t0'] + 1) + 0.6, segs[-1]['t_sc'] + 0.3, t_run + 0.5, t_run + 1.8, t_win))
     rows = '\n'.join(f"{['1️⃣', '2️⃣', '3️⃣'][i]} {c['label'].title()}: {c['show']}" for i, c in enumerate(cs[:-1]))
     cap = (f"🏆 THE {ep['title']} CONTEST! Who will win?\n\n{rows}\n3️⃣ ...and the last contestant makes the judges run away! 😂\n\n"
-           "👇 Which contestant would YOU pick? Tell us your own winning moment in the comments!\n\n#BrainSnack " + ep.get('tags', '#Contest #Funny #Relatable'))
+           "👇 " + ep.get('cta', "Which contestant would YOU pick? Tell us in the comments!") + "\n\n#BrainSnack " + ep.get('tags', '#Contest #Funny #Relatable'))
     return cap, f"contest-{ep['id']}-{mode}"
 
 
