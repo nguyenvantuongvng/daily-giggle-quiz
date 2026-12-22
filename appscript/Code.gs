@@ -1,21 +1,21 @@
 /** Daily Giggle Quiz - Apps Script scheduler (English bot for a Western audience).
  *  Hosts: Mimi the Cat and Bolt the Robot. No Sheet needed: content lives in the repo (data/en_content.json).
  *  Script Properties to set once: GH_TOKEN (GitHub token with Contents write), PAGE_ID (Facebook Page ID).
- *  Run SETUP_TRIGGERS once. Weekly plan: 30 videos, 7 series. The plan below MUST match WEEK_PLAN in reel/show.py.
+ *  Run SETUP_TRIGGERS once. Weekly plan: 35 videos, 8 series. The plan below MUST match WEEK_PLAN in reel/show.py.
  *  Times are Vietnam time (script clock): 04:00 = 4pm ET / 9pm UK, 08:00 = 8pm ET / 5pm PT, 19:00 = 7am ET / 12pm UK,
  *  21:00 = 9am ET (weekend only), 23:00 = 11am ET / 4pm UK. */
 var CFG = {
   GH_REPO: 'nguyenvantuongvng/daily-giggle-quiz',
-  WEEKDAY_TIMES: [[4, 0], [8, 0], [19, 0], [23, 0]],
+  WEEKDAY_TIMES: [[4, 0], [8, 0], [19, 0], [21, 0], [23, 0]],
   WEEKEND_TIMES: [[4, 0], [8, 0], [19, 0], [21, 0], [23, 0]],
   WEEK_PLAN: [
-    ['cups', 'odd', 'trivia', 'emoji'],
-    ['link', 'meo', 'cups', 'trivia'],
-    ['dungsai', 'emoji', 'matht', 'vuatv'],
-    ['trivia', 'link', 'meo', 'odd'],
-    ['tienganh', 'cups', 'emoji', 'matht'],
-    ['cups', 'odd', 'trivia', 'matht', 'vuatv'],
-    ['emoji', 'dungsai', 'link', 'meo', 'tienganh']
+    ['cups', 'odd', 'trivia', 'contest', 'emoji'],
+    ['link', 'meo', 'cups', 'contest', 'trivia'],
+    ['dungsai', 'emoji', 'matht', 'contest', 'vuatv'],
+    ['trivia', 'link', 'meo', 'contest', 'odd'],
+    ['tienganh', 'cups', 'emoji', 'contest', 'matht'],
+    ['cups', 'odd', 'trivia', 'contest', 'vuatv'],
+    ['emoji', 'cups', 'link', 'meo', 'tienganh']
   ],
   EPOCH: '2026-12-14',   // a Monday (Vietnam date)
   THINK: 8,              // seconds for viewers to think (4-12)
