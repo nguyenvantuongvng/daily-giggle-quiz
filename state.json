@@ -1,6 +1,6 @@
 {
- "counter": 68,
- "last_time": 1798027358.4861083,
+ "counter": 69,
+ "last_time": 1798034876.9749987,
  "pending": [],
  "history": [
   {
@@ -546,6 +546,14 @@
    "post": "122108258655582818",
    "video": "1833356441247905",
    "t": "2026-12-23 12:02"
+  },
+  {
+   "kind": "contest",
+   "id": "contest-stubborn-class",
+   "n": 68,
+   "post": "122108297385582818",
+   "video": "2408643429987841",
+   "t": "2026-12-23 14:07"
   }
  ],
  "kcount": {
@@ -559,7 +567,7 @@
   "dungsai": 4,
   "vuatv": 3,
   "odd": 8,
-  "contest": 2
+  "contest": 3
  },
  "marathon": 3
 }
