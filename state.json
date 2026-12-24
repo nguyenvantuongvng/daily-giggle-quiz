@@ -1,6 +1,6 @@
 {
- "counter": 74,
- "last_time": 1798116263.1120484,
+ "counter": 75,
+ "last_time": 1798121277.606298,
  "pending": [],
  "history": [
   {
@@ -594,6 +594,14 @@
    "post": "122108649051582818",
    "video": "1560104016038475",
    "t": "2026-12-24 12:44"
+  },
+  {
+   "kind": "contest",
+   "id": "contest-patient-family",
+   "n": 74,
+   "post": "122108672607582818",
+   "video": "1638322434717576",
+   "t": "2026-12-24 14:07"
   }
  ],
  "kcount": {
@@ -607,7 +615,7 @@
   "dungsai": 4,
   "vuatv": 4,
   "odd": 9,
-  "contest": 3
+  "contest": 4
  },
  "marathon": 3
 }
