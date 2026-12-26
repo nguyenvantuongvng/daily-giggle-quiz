@@ -1,6 +1,6 @@
 {
- "counter": 84,
- "last_time": 1798286544.9350128,
+ "counter": 85,
+ "last_time": 1798294068.1218984,
  "pending": [],
  "history": [
   {
@@ -674,6 +674,14 @@
    "post": "122109370497582818",
    "video": "1512718817733847",
    "t": "2026-12-26 12:02"
+  },
+  {
+   "kind": "contest",
+   "id": "contest-diet-stage+cta",
+   "n": 84,
+   "post": "122109407439582818",
+   "video": "4508877036039984",
+   "t": "2026-12-26 14:07"
   }
  ],
  "kcount": {
@@ -687,7 +695,7 @@
   "dungsai": 4,
   "vuatv": 4,
   "odd": 11,
-  "contest": 5
+  "contest": 6
  },
  "marathon": 4
 }
