@@ -1,6 +1,6 @@
 {
- "counter": 94,
- "last_time": 1798459354.8741405,
+ "counter": 95,
+ "last_time": 1798466886.1470654,
  "pending": [],
  "history": [
   {
@@ -754,6 +754,14 @@
    "post": "122110138257582818",
    "video": "1016920151067036",
    "t": "2026-12-28 12:02"
+  },
+  {
+   "kind": "contest",
+   "id": "contest-excuse-stage",
+   "n": 94,
+   "post": "122110178421582818",
+   "video": "1715627636844504",
+   "t": "2026-12-28 14:08"
   }
  ],
  "kcount": {
@@ -767,7 +775,7 @@
   "dungsai": 4,
   "vuatv": 5,
   "odd": 12,
-  "contest": 6
+  "contest": 7
  },
  "marathon": 5
 }
