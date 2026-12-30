@@ -1,6 +1,6 @@
 {
- "counter": 104,
- "last_time": 1798632148.7817018,
+ "counter": 105,
+ "last_time": 1798639672.3273573,
  "pending": [],
  "history": [
   {
@@ -834,6 +834,14 @@
    "post": "122110875681582818",
    "video": "2547335266076020",
    "t": "2026-12-30 12:02"
+  },
+  {
+   "kind": "contest",
+   "id": "contest-karaoke-stage",
+   "n": 104,
+   "post": "122110911147582818",
+   "video": "1753353363032388",
+   "t": "2026-12-30 14:07"
   }
  ],
  "kcount": {
@@ -847,7 +855,7 @@
   "dungsai": 5,
   "vuatv": 5,
   "odd": 12,
-  "contest": 8
+  "contest": 9
  },
  "marathon": 5
 }
