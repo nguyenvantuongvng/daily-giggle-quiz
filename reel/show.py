@@ -1433,11 +1433,10 @@ def _shake(im, u, dur=0.5, amp=26, zoom=0.09):
 
 def make_cups(th, out, D):
     rg = random.Random(KC * 53 + 7)
-    names = rg.sample(_TREASURE, 2) + rg.sample(_ITEMS, 3); rg.shuffle(names); pal = rg.sample(_CUPC + ['#D6336C', '#E8590C'], 6); sm = rg.sample(_SAME, 3)
+    names = rg.sample(_TREASURE, 1) + rg.sample(_ITEMS, 2); rg.shuffle(names); pal = rg.sample(_CUPC + ['#D6336C', '#E8590C'], 6); sm = rg.sample(_SAME, 3)
     extra = KC % 3
     base = [dict(n=3, m=3, d0=0.70, think=3.0, same=False, gag=False), dict(n=4, m=5, d0=0.55, think=3.0, same=False, gag=False),
-            dict(n=4, m=7, d0=0.45, think=3.5, same=True, gag=True), dict(n=5, m=8, d0=0.36, think=3.5, same=True, gag=False),
-            dict(n=6, m=11, d0=0.27, think=4.0, same=True, gag=True)]
+            dict(n=5, m=9, d0=0.36, think=4.0, same=True, gag=True)]
     tr = Track(); HK = 2.7; HH = 1.35  # cold open: Bolt guesses wrong and gets bonked (HK = its length, HH = the hit)
     tr.put(sfx_whoosh(), 0.0); tr.put(sfx_pop(), 0.35)
     tr.put(say('Is it this one? Beep!', BOT_VOICES, 'hk1', '+8%', '-6Hz', robot=True), 0.1, 'bot')
@@ -1455,10 +1454,9 @@ def make_cups(th, out, D):
                 j = rg.choice([x for x in range(n) if x != i]); sw.append((i, j)); occ[i], occ[j] = occ[j], occ[i]
             fs = occ.index(cat0)
             if fs != cat0: break
-        line = [f'Round one. Find the {nm}!', f'Round two. Find the {nm}. Faster!', f'Round three. Now the cups all look the same. Find the {nm}!',
-                f'Round four. Find the {nm}. Even faster!', f'Final round. Find the {nm}. Super fast!'][r]
+        line = [f'Round one. Find the {nm}!', f'Round two. Find the {nm}. Faster!', f'Final round. Now the cups all look the same. Find the {nm}!'][r]
         t0 = t; tr.put(sfx_whoosh(), t); e = tr.put(say(line, CAT_VOICES, f'r{r}', CAT_RATE, CAT_PITCH), t + 0.1, 'cat')
-        if r in (2, 4): e = tr.put(say(['', '', 'Wait, the cups look identical now?!', '', 'My eyes are spinning! Beep!'][r], BOT_VOICES, f'q{r}', '+0%', '-6Hz', robot=True), e + 0.1, 'bot'); act('bot', e - 0.9, 'wobble', 1.0)
+        if r == 2: e = tr.put(say('Wait, the cups look identical now?!', BOT_VOICES, f'q{r}', '+0%', '-6Hz', robot=True), e + 0.1, 'bot'); act('bot', e - 0.9, 'wobble', 1.0)
         t_lift = e + 0.2
         tr.put(sfx_pop(), t_lift); tr.put(sfx_pop(), t_lift + 1.3)
         tt = t_lift + 1.7; swl = []
@@ -1474,9 +1472,9 @@ def make_cups(th, out, D):
             t_rv = G['end'] + 0.1
         tr.put(sfx_drumroll(1.2) * 0.8, t_rv - 1.2); tr.put(sfx_boom(), t_rv); flash(t_rv); act('cat', t_rv + 0.1, 'hop', 0.9)
         tr.put(sfx_ting(), t_rv); tr.put(sfx_win(), t_rv + 0.05)
-        if r < 4: e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, f'a{r}', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
+        if r < 2: e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, f'a{r}', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
         else:
-            e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, 'a4', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
+            e = tr.put(say(f'Cup number {fs + 1}! The {nm}!', CAT_VOICES, 'a2', CAT_RATE, CAT_PITCH), t_rv + 0.1, 'cat')
             e = tr.put(say('Beep boop, I lost track of everything!', BOT_VOICES, 'a5', '+0%', '-6Hz', robot=True), e + 0.1, 'bot')
         R.append(dict(n=n, cat0=cat0, fs=fs, sw=swl, t0=t0, t_lift=t_lift, t_th=t_th, t_rv=t_rv, think=think, t_end=e + 0.9, G=G, same=B['same'], nm=nm, em=em,
                       col=sm[(r - 2) % 3] if B['same'] else None, pal=pal)); t = e + 0.9
@@ -1486,8 +1484,8 @@ def make_cups(th, out, D):
     audio, env = tr.mix(total)
     st = Stage(th, f'CUP SHUFFLE · #{KC + 1}', '🥤', total, env, tr.speak)
     labels = [pill(str(k + 1), 44, '#FFFFFF', th[5]) for k in range(6)]
-    tags = ['', ' · FASTER', ' · SAME CUPS!', ' · FASTER!', ' · SUPER FAST!']
-    banners = [pill(f'ROUND {i + 1}/5 · FIND THE {q["nm"].upper()}{tags[i]}', 34, th[6], '#FFFFFF', q['em']) for i, q in enumerate(R)]
+    tags = ['', ' · FASTER', ' · SAME CUPS!']
+    banners = [pill(f'ROUND {i + 1}/3 · FIND THE {q["nm"].upper()}{tags[i]}', 34, th[6], '#FFFFFF', q['em']) for i, q in enumerate(R)]
     revp = [pill(f'CUP {q["fs"] + 1}!', 54, '#2BAE66', '#FFFFFF', q['em']) for q in R]
     cdl = pill('Comment the cup number!', 32, '#FFFFFF', th[5]); bonk = pill('BONK!', 76, '#F03E3E', '#FFFFFF')
     end_p = pill('How many rounds did you get?', 44, th[6], '#FFFFFF', '⏱️'); nxt = teaser(); end_e = pill(f'{nxt[0]} · {nxt[1]}', 32, '#FFFFFF', th[5], '⏰')
@@ -1598,9 +1596,9 @@ def make_cups(th, out, D):
         if G and botx is not None and G['hit'] <= t < G['ret'] + 0.4: _head_hit(im, botx, boty, bsize, t - G['hit']); _shake(im, t - G['hit'], 0.5, 22, 0.07)
         return im
 
-    g1, g3 = R[2]['G'], R[4]['G']
-    encode(draw, total, audio, out, shots=(0.4, HH - 0.15, HH + 0.1, HH + 0.45, HH + 1.1, HK + 0.3, R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, g1['open'] + 0.5, g1['hit'] + 0.3, R[1]['sw'][2][0] + 0.1, g3['hit'] + 0.3, R[3]['sw'][3][0] + 0.1, R[4]['t_rv'] + 0.6))
-    cap = ("🥤 Cup Shuffle! Watch the cups, follow the hidden surprise, and tell us which cup it is under.\n\n⏱️ 5 rounds, getting faster and trickier! How many rounds did you find? Comment 1 to 5, plus your cup numbers!\n\n"
+    g1 = R[2]['G']
+    encode(draw, total, audio, out, shots=(0.4, HH - 0.15, HH + 0.1, HH + 0.45, HH + 1.1, HK + 0.3, R[0]['t_lift'] + 0.7, R[1]['sw'][1][0] + 0.15, R[1]['sw'][2][0] + 0.1, g1['open'] + 0.5, g1['hit'] + 0.3, R[2]['t_rv'] + 0.6))
+    cap = ("🥤 Cup Shuffle! Watch the cups, follow the hidden surprise, and tell us which cup it is under.\n\n⏱️ 3 rounds, getting faster and trickier - the last one has identical cups! How many rounds did you find? Comment 1 to 3, plus your cup numbers!\n\n"
            "#BrainSnack #CupShuffle #ShellGame #EyeTest #BrainTeaser")
     return cap, f'cups-{KC % 9}-' + ''.join(str(q['fs']) for q in R)
 
