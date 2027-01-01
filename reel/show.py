@@ -3,6 +3,7 @@ Hosts: Mimi the Cat and Bolt the Robot. Series (internal kind -> public name):
   odd = Odd Emoji Out | emoji = Emoji Charades | meo = Cat's Riddles | quyluat = Pattern Pop
   dungsai = Fact or Fib | vuatv = Word Scramble | tienganh = Would You Rather
 Builds the video only; make.py posts it (Facebook Reel + Story, YouTube Short)."""
+import re
 import subprocess, os, sys, json, math, random, subprocess, asyncio, time
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -1937,10 +1938,20 @@ def _beat_rounds(rng):
     return out
 
 
+_BEAT_Q = [
+    ('How is your mouth doing now? 😛', 'Tied in knots or still smooth? Tell us!', 'Phew... how is your mouth feeling now? Still working?'),
+    ('Did your tongue survive round 4? 👅', 'Rate your tongue from 1 to 10!', 'Did your tongue survive round four? Rate it from one to ten!'),
+    ('Which round tied YOUR tongue in a knot? 🪢', 'Round 1, 2, 3 or 4? Tell us!', 'Which round tied your tongue in a knot? Tell us in the comments!'),
+    ('Which word tripped you up the most? 🤪', 'Type it below if you dare!', 'Which word tripped you up the most? Type it below, if you dare!'),
+    ('Is your mouth sore yet? 😂', 'Tag a friend who cannot say it fast!', 'Is your mouth sore yet? Tag a friend who cannot say it fast!'),
+    ('Did you sound like a robot by round 4? 🤖', 'Or like a very confused cat? 🐱', 'Did you sound like a robot by round four? Or a very confused cat?'),
+]
+
+
 def make_beat(th, out, D):
     rid = str(os.environ.get('RID') or D.get('rid') or '').strip()
     st_ = next((x for x in BEAT if x[0] == rid), None) or BEAT[spread_idx('beat', [(x[1],) for x in BEAT], KC, gap=6)]
-    tk = st_[1].split(); ws, em = tk[0::2], tk[1::2]; rounds = _beat_rounds(random.Random(KC * 53 + sum(map(ord, st_[0]))))
+    tk = st_[1].split(); ws, em = tk[0::2], tk[1::2]; bq = _BEAT_Q[(KC * 5 + sum(map(ord, st_[0]))) % len(_BEAT_Q)]; rounds = _beat_rounds(random.Random(KC * 53 + sum(map(ord, st_[0]))))
     tr = Track(); vw = [say(w_ + '!', CAT_VOICES, f'w{i}', '+0%', '+10Hz') for i, w_ in enumerate(ws)]
     intro = ['Say it on the beat! Twist your tongue and you lose!', 'Your turn!', 'The words are gone! Faster!', 'Super speed!']
     t = 0.0; R = []
@@ -1955,7 +1966,7 @@ def make_beat(th, out, D):
         R.append(r); t = r['t1']
     t_e = t; tr.put(sfx_scratch(), t_e)
     e = tr.put(say(f'{ws[0]}, {ws[0]}, {ws[0]}... Oh no, my tongue!', BOT_VOICES, 'rb', '+10%', '-6Hz', robot=True), t_e + 0.15, 'bot')
-    e = tr.put(say('Who at home can finish all four rounds?', CAT_VOICES, 'ask', '+8%', '+10Hz'), e + 0.05, 'cat'); total = e + 0.5
+    e = tr.put(say(bq[2], CAT_VOICES, 'ask', '+8%', '+10Hz'), e + 0.05, 'cat'); total = e + 0.5
     audio, env = tr.mix(total)
     st = Stage(th, 'SAY IT ON THE BEAT', '🥁', total, env, tr.speak, char_y=1440, char_size=290)
     CW, CHH, X0, Y0 = 240, 330, 60, 480; f = M.font(M.TAGFONT, 50, 800)
@@ -1969,7 +1980,7 @@ def make_beat(th, out, D):
         return im
     cells = {(i, on, w_): cell(i, on, w_) for i in range(4) for on in (0, 1) for w_ in (0, 1)}
     tags = [pill(x, 46, c, '#FFFFFF') for x, c in (('ROUND 1 · LISTEN TO MIMI', '#2F9E44'), ('ROUND 2 · YOUR TURN', '#1C7ED6'), ('ROUND 3 · NO WORDS', '#E8590C'), ('ROUND 4 · SUPER SPEED', '#E03131'))]
-    endc = card('Who at home can finish all 4 rounds?', 'Tell us how far you got!', th[0], th[1], th[4], th[5], th[6], maxh=460)
+    endc = card(re.sub(r'[^\x00-\x7f]+', '', bq[0]).strip(), re.sub(r'[^\x00-\x7f]+', '', bq[1]).strip(), th[0], th[1], th[4], th[5], th[6], maxh=460)
 
     def draw(t):
         im = st.base(t)
@@ -1991,7 +2002,7 @@ def make_beat(th, out, D):
 
     encode(draw, total, audio, out, shots=(0.1, R[0]['go'] + R[0]['b'] * 2.3, R[1]['go'] + 1, R[2]['go'] + 0.9, R[3]['go'] + 0.7, t_e + 0.8))
     return (f"🥁 Say it on the beat: {', '.join(a + ' ' + b for a, b in zip(ws, em))}\nFour rounds, faster each time, and from round 3 the words disappear. Twist your tongue and you lose! 😂\n\n"
-            "👇 Who at home can finish all 4 rounds?\n\n#BrainSnack #SayTheWord #TongueTwister"), 'beat-' + st_[0]
+            "👇 " + bq[0] + "\n\n#BrainSnack #SayTheWord #TongueTwister"), 'beat-' + st_[0]
 
 
 def build(kind, c, D):
