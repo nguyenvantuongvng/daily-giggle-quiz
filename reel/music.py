@@ -176,3 +176,18 @@ def timeup(g=0.5):
     """Hết giờ ở màn cuối: tiếng trượt xuống 'ngao ngán' rồi im."""
     tt = _t(0.7); f = 700 * np.exp(-tt * 2.2)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 4) * g
+
+
+def beat_loop(lead, n, b, lv=0):
+    """Beat for "Say It On The Beat": lead warm-up beats + n reading beats, each b seconds long. Synthesised."""
+    L = lead + n; out = np.zeros(int(SR * (L * b + 0.05))); rng = np.random.default_rng(11 + lv); key = 45 + 2 * lv
+    riff = (0, 3, 7, 10, 7, 3, 5, 7)
+    for k in range(L):
+        at = k * b; go = k >= lead
+        _add(out, _kick(0.6 if go else 0.4), at)
+        if k % 2: _add(out, _clap(rng, 0.34), at)
+        for h in range(2): _add(out, _hat(rng, 0.10), at + h * b / 2)
+        _add(out, _bass(_hz(key + (0, 0, 5, 7)[(k // 2) % 4]), min(0.4, b), 0.30), at)
+        _add(out, _marimba(_hz(key + 24 + riff[k % 8]), 0.25, 0.20), at); _add(out, _marimba(_hz(key + 24 + riff[(k + 3) % 8]), 0.2, 0.12), at + b / 2)
+        if not go and k >= lead - 4: tt = _t(0.07); _add(out, np.sin(2 * np.pi * (1320 if k == lead - 1 else 880) * tt) * np.exp(-tt * 30) * 0.35, at)
+    return out * 0.62
