@@ -1,6 +1,6 @@
 {
- "counter": 111,
- "last_time": 1798823139.21563,
+ "counter": 112,
+ "last_time": 1798837615.7031496,
  "pending": [],
  "history": [
   {
@@ -890,6 +890,14 @@
    "post": "122111557731582818",
    "video": "3061465724218410",
    "t": "2027-01-01 17:05"
+  },
+  {
+   "kind": "contest",
+   "id": "contest-brave-stage+cta",
+   "n": 111,
+   "post": "122111604099582818",
+   "video": "1132650806496815",
+   "t": "2027-01-01 21:06"
   }
  ],
  "kcount": {
@@ -903,7 +911,7 @@
   "dungsai": 5,
   "vuatv": 6,
   "odd": 13,
-  "contest": 10
+  "contest": 11
  },
  "marathon": 5
 }
