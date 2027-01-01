@@ -3,7 +3,7 @@ on:
   repository_dispatch:
     types: [dang_tin]
   schedule:
-    - cron: '3 17,1 * * *'
+    - cron: '3 17,21,1 * * *'
   workflow_dispatch:
     inputs:
       preview:
