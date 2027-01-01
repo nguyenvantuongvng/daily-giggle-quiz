@@ -34,13 +34,13 @@ WEEK_PLAN = [
     ['contest', 'matht'],  # Wed
     ['odd', 'emoji'],      # Thu
     ['contest', 'odd'],    # Fri
-    ['emoji', 'contest'],  # Sat
-    ['matht', 'meo'],      # Sun
+    ['emoji', 'beat'],     # Sat
+    ['matht', 'beat'],     # Sun
 ]
 WEEK_EPOCH = '2026-12-14'  # a Monday
 DAY_TIMES = [[(0, 0), (8, 0)]] * 7
 KIND_VI = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?',
-           'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'contest': 'The Big Contest', 'cups': 'Cup Shuffle'}
+           'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'contest': 'The Big Contest', 'cups': 'Cup Shuffle', 'beat': 'Say It On The Beat'}
 GUESS_DEFAULT = ('Hmm... is it a banana?', 'Hmm... is it a banana?')
 
 
@@ -306,9 +306,9 @@ BS_THEMES = [  # (font, weight, top, bottom, card fill, card text, accent, backg
     ('Mali-Bold.ttf', None, '#0F172A', '#0EA5A4', '#EFFFFE', '#042F2E', '#F97316', '🛸👽🌌'),
     ('Baloo2.ttf', 700, '#9D174D', '#FB923C', '#FFF7F2', '#500724', '#0EA5E9', '🍉🍦🌴'),
 ]
-PATTERN_OF = {'contest': 'rays', 'cups': 'rays', 'odd': 'checker', 'meo': 'stars', 'emoji': 'dots', 'dungsai': 'stripes', 'tienganh': 'split', 'vuatv': 'letters',
+PATTERN_OF = {'beat': 'dots', 'contest': 'rays', 'cups': 'rays', 'odd': 'checker', 'meo': 'stars', 'emoji': 'dots', 'dungsai': 'stripes', 'tienganh': 'split', 'vuatv': 'letters',
               'matht': 'symbols', 'link': 'rings', 'trivia': 'spot', 'quyluat': 'symbols'}
-FLOAT_OF = {'contest': '🏆🥇🎤🏅📣', 'cups': '🥤🎯✨🎪🎲', 'odd': '🔍👀🧐💡🔦', 'meo': '🐟🧶🐾🐱🥛', 'emoji': '😎🎬🎭🎨🎤', 'dungsai': '🤔❓💭🧐📰', 'tienganh': '🤷🤯👍👎🗳',
+FLOAT_OF = {'beat': '🥁🎵🎶👄🗣️', 'contest': '🏆🥇🎤🏅📣', 'cups': '🥤🎯✨🎪🎲', 'odd': '🔍👀🧐💡🔦', 'meo': '🐟🧶🐾🐱🥛', 'emoji': '😎🎬🎭🎨🎤', 'dungsai': '🤔❓💭🧐📰', 'tienganh': '🤷🤯👍👎🗳',
             'vuatv': '🔤📚🧩🎓', 'matht': '➕➖➗🧮🔢', 'link': '🔗🧩🎯💡', 'trivia': '🧠🏆🎓💡🌍', 'quyluat': '🔢🧮💡🔮'}
 BS_EXTRA = '🎉✨🌈🎈🥳💥'
 _KIND_NOW = KIND
@@ -1919,6 +1919,81 @@ def make_contest(th, out, D):
 
 
 
+# ------------------------------------------------------------------ Say It On The Beat: 4 look-alike-sounding words, read aloud on the beat, faster each round (synthesised music)
+BEAT = [('ship', 'ship 🚢 sheep 🐑 shop 🛍️ shoe 👟'), ('bear', 'bear 🐻 pear 🍐 chair 🪑 hair 💇'), ('cat', 'cat 🐱 hat 🎩 bat 🦇 rat 🐀'), ('tree', 'bee 🐝 tea 🍵 key 🔑 tree 🌳'),
+        ('moon', 'moon 🌙 spoon 🥄 balloon 🎈 broom 🧹'), ('fish', 'fish 🐟 dish 🍽️ wish 🌠 brush 🖌️'), ('cake', 'cake 🍰 snake 🐍 lake 🏞️ steak 🥩'), ('star', 'star ⭐ car 🚗 jar 🫙 guitar 🎸'),
+        ('boat', 'boat ⛵ goat 🐐 coat 🧥 note 🎵'), ('socks', 'socks 🧦 fox 🦊 box 📦 rocks 🪨'), ('whale', 'whale 🐋 nail 💅 snail 🐌 mail ✉️'), ('ring', 'ring 💍 king 👑 wing 🪽 string 🧵'),
+        ('light', 'light 💡 kite 🪁 night 🌙 flight ✈️'), ('bug', 'bug 🐞 mug ☕ jug 🫗 hug 🤗'), ('sun', 'sun ☀️ bun 🥯 run 🏃 fun 🎉'), ('two', 'two 2️⃣ shoe 👟 glue 🧴 zoo 🦓'),
+        ('mouse', 'mouse 🐭 house 🏠 spouse 💑 blouse 👚'), ('ghost', 'ghost 👻 toast 🍞 coast 🏖️ post 📮'), ('dog', 'dog 🐶 frog 🐸 log 🪵 fog 🌫️'), ('bread', 'bread 🍞 bed 🛏️ red 🔴 head 🗣️')]
+_BEAT_BPM = (104, 122, 142, 164)
+
+
+def _beat_rounds(rng):
+    out = [[0, 0, 1, 1, 2, 2, 3, 3], [0, 1, 2, 3, 0, 1, 2, 3]]
+    for _ in range(2):  # last two rounds are shuffled, never the same picture twice in a row
+        while True:
+            o = [0, 0, 1, 1, 2, 2, 3, 3]; rng.shuffle(o)
+            if all(a != b for a, b in zip(o, o[1:])) and o not in out: out.append(o); break
+    return out
+
+
+def make_beat(th, out, D):
+    rid = str(os.environ.get('RID') or D.get('rid') or '').strip()
+    st_ = next((x for x in BEAT if x[0] == rid), None) or BEAT[spread_idx('beat', [(x[1],) for x in BEAT], KC, gap=6)]
+    tk = st_[1].split(); ws, em = tk[0::2], tk[1::2]; rounds = _beat_rounds(random.Random(KC * 53 + sum(map(ord, st_[0]))))
+    tr = Track(); vw = [say(w_ + '!', CAT_VOICES, f'w{i}', '+0%', '+10Hz') for i, w_ in enumerate(ws)]
+    intro = ['Say it on the beat! Twist your tongue and you lose!', 'Your turn!', 'The words are gone! Faster!', 'Super speed!']
+    t = 0.0; R = []
+    for i, order in enumerate(rounds):
+        b = 60.0 / _BEAT_BPM[i]; x = say(intro[i], CAT_VOICES, f'in{i}', '+8%', '+10Hz')
+        lead = max(4, int(math.ceil((len(x) / SR + 0.1) / b))) if i == 0 else 4  # warm-up beats
+        r = dict(t0=t, b=b, go=t + lead * b, order=order); r['t1'] = r['go'] + 8 * b
+        tr.put(x if i == 0 else x[:int(SR * lead * b)], t + 0.02, 'cat'); tr.put(music.beat_loop(lead, 8, b, i), t)
+        if i == 0:
+            for k, o in enumerate(order):
+                v = vw[o][:int(SR * b * 1.05)].copy(); m = min(len(v), 600); v[-m:] *= np.linspace(1, 0, m); tr.put(v, r['go'] + k * b, 'cat')
+        R.append(r); t = r['t1']
+    t_e = t; tr.put(sfx_scratch(), t_e)
+    e = tr.put(say(f'{ws[0]}, {ws[0]}, {ws[0]}... Oh no, my tongue!', BOT_VOICES, 'rb', '+10%', '-6Hz', robot=True), t_e + 0.15, 'bot')
+    e = tr.put(say('Who at home can finish all four rounds?', CAT_VOICES, 'ask', '+8%', '+10Hz'), e + 0.05, 'cat'); total = e + 0.5
+    audio, env = tr.mix(total)
+    st = Stage(th, 'SAY IT ON THE BEAT', '🥁', total, env, tr.speak, char_y=1440, char_size=290)
+    CW, CHH, X0, Y0 = 240, 330, 60, 480; f = M.font(M.TAGFONT, 50, 800)
+    def cell(i, on, word):
+        im = Image.new('RGBA', (CW, CHH), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((8, 8, CW - 8, CHH - 8), 36, fill='#FFE066' if on else '#FFFFFF', outline='#E8590C' if on else th[6], width=12 if on else 5)
+        M.paste_emoji(im, em[i], CW / 2, 128 if word else CHH / 2, 168 if word else 186)
+        if word:
+            fs = f if len(ws[i]) <= 7 else M.font(M.TAGFONT, 40, 800)
+            d.text((CW / 2, 268), ws[i], font=fs, fill='#1B1B2F', anchor='mm')
+        return im
+    cells = {(i, on, w_): cell(i, on, w_) for i in range(4) for on in (0, 1) for w_ in (0, 1)}
+    tags = [pill(x, 46, c, '#FFFFFF') for x, c in (('ROUND 1 · LISTEN TO MIMI', '#2F9E44'), ('ROUND 2 · YOUR TURN', '#1C7ED6'), ('ROUND 3 · NO WORDS', '#E8590C'), ('ROUND 4 · SUPER SPEED', '#E03131'))]
+    endc = card('Who at home can finish all 4 rounds?', 'Tell us how far you got!', th[0], th[1], th[4], th[5], th[6], maxh=460)
+
+    def draw(t):
+        im = st.base(t)
+        if t < t_e:
+            ri = max(i for i, r in enumerate(R) if t >= r['t0']); r = R[ri]; u = t - r['t0']; b = r['b']; wd = 1 if ri < 2 else 0
+            k = int((t - r['go']) / b) if t >= r['go'] else -1; ph = ((t - r['t0']) % b) / b
+            paste_c(im, tags[ri], W / 2, 395, 1 + 0.06 * (1 - ph))
+            for q in range(8):
+                p = 1.0 if ri == 0 else ease_back((u - q * b * 0.3) / 0.18)  # pictures pop in during the warm-up
+                if q == k: p = 1.13 - 0.10 * ph
+                if q != k and p > 0.02: paste_c(im, cells[(r['order'][q], 0, wd)], X0 + (q % 4) * CW + CW / 2, Y0 + (q // 4) * (CHH + 10) + CHH / 2, p)
+            if 0 <= k < 8: paste_c(im, cells[(r['order'][k], 1, wd)], X0 + (k % 4) * CW + CW / 2, Y0 + (k // 4) * (CHH + 10) + CHH / 2, 1.13 - 0.10 * ph)
+            y = 1440 - 34 * abs(math.sin(math.pi * u / b))  # both hosts bounce on the beat
+            st.char(im, 'cat', '😸' if ri < 2 else '🙀', t, y=y); st.char(im, 'bot', '🤖', t, y=1440 - 34 * abs(math.cos(math.pi * u / b)), over='💦' if ri > 1 else '🎵')
+        else:
+            u = t - t_e; paste_c(im, endc, W / 2, 780, 0.6 + 0.4 * ease_back(u / 0.3))
+            st.char(im, 'cat', '😹', t); st.char(im, 'bot', '🤖', t, over='😵')
+        return im
+
+    encode(draw, total, audio, out, shots=(0.1, R[0]['go'] + R[0]['b'] * 2.3, R[1]['go'] + 1, R[2]['go'] + 0.9, R[3]['go'] + 0.7, t_e + 0.8))
+    return (f"🥁 Say it on the beat: {', '.join(a + ' ' + b for a, b in zip(ws, em))}\nFour rounds, faster each time, and from round 3 the words disappear. Twist your tongue and you lose! 😂\n\n"
+            "👇 Who at home can finish all 4 rounds?\n\n#BrainSnack #SayTheWord #TongueTwister"), 'beat-' + st_[0]
+
+
 def build(kind, c, D):
     """Build one video. Returns (video path, caption, content id)."""
     global C, THINK, KC
@@ -1938,7 +2013,7 @@ def build(kind, c, D):
     if _f and C % 4 != 3: th = list(FEST_THEMES[_f][(C + sum(map(ord, kind))) % len(FEST_THEMES[_f])])  # 3 of 4 videos wear the festival colours
     out = f'{WORK}/final.mp4'
     cap, cid = {'meo': make_meo, 'odd': make_odd, 'emoji': make_emoji, 'dungsai': make_dungsai, 'quyluat': make_quyluat, 'tienganh': make_tienganh, 'vuatv': make_vuatv,
-           'matht': make_matht, 'link': make_link, 'trivia': make_trivia, 'cups': make_cups, 'contest': make_contest}[kind](th, out, D)
+           'matht': make_matht, 'link': make_link, 'trivia': make_trivia, 'cups': make_cups, 'contest': make_contest, 'beat': make_beat}[kind](th, out, D)
     if D.get('cta'):
         try:
             V = _append_cta(out, th); cid = str(cid) + '+cta'
