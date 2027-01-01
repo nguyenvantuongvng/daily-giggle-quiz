@@ -25,20 +25,20 @@ PAGE_NAME = 'Brain Snack'
 
 THINK = 8.0  # seconds for viewers to think (Apps Script can send data.think)
 
-# Weekly schedule, 14 posts (2 a day; weak series paused: trivia, link, dungsai, vuatv, tienganh, cups). Slot times are Vietnam time (the Apps Script clock) chosen for US/UK prime time:
-# 00:00 = 12pm ET / 9am PT / 5pm UK (lunch break), 08:00 = 8pm ET / 5pm PT / 1am UK (US evening peak).
+# Weekly schedule, 21 posts (3 a day; weak series paused: trivia, link, dungsai, vuatv, tienganh, cups). Slot times are Vietnam time (the Apps Script clock) chosen for US/UK prime time:
+# 00:00 = 12pm ET / 9am PT / 5pm UK (lunch break), 04:00 = 4pm ET / 1pm PT / 9pm UK (after school/work), 08:00 = 8pm ET / 5pm PT (US evening peak).
 # MUST match CFG in appscript/Code.gs.
 WEEK_PLAN = [
-    ['odd', 'contest'],    # Mon
-    ['emoji', 'odd'],      # Tue
-    ['contest', 'matht'],  # Wed
-    ['odd', 'emoji'],      # Thu
-    ['contest', 'odd'],    # Fri
-    ['emoji', 'beat'],     # Sat
-    ['matht', 'beat'],     # Sun
+    ['odd', 'emoji', 'contest'],    # Mon
+    ['emoji', 'beat', 'odd'],       # Tue
+    ['contest', 'matht', 'odd'],    # Wed
+    ['odd', 'meo', 'emoji'],        # Thu
+    ['contest', 'matht', 'beat'],   # Fri
+    ['emoji', 'contest', 'beat'],   # Sat
+    ['matht', 'meo', 'odd'],        # Sun
 ]
 WEEK_EPOCH = '2026-12-14'  # a Monday
-DAY_TIMES = [[(0, 0), (8, 0)]] * 7
+DAY_TIMES = [[(0, 0), (4, 0), (8, 0)]] * 7
 KIND_VI = {'odd': 'Odd Emoji Out', 'meo': "Cat's Riddles", 'emoji': 'Emoji Charades', 'quyluat': 'Pattern Pop', 'dungsai': 'Fact or Fib?',
            'vuatv': 'Word Scramble', 'tienganh': 'Would You Rather?', 'matht': 'Math Trap', 'link': 'Word Link', 'trivia': 'Trivia Time', 'contest': 'The Big Contest', 'cups': 'Cup Shuffle', 'beat': 'Say It On The Beat'}
 GUESS_DEFAULT = ('Hmm... is it a banana?', 'Hmm... is it a banana?')
